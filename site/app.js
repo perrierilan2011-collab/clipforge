@@ -224,7 +224,12 @@ const translations = {
 
 const supported = ['fr', 'en'];
 const params = new URLSearchParams(window.location.search);
-const stored = window.localStorage.getItem('clipforge-lang');
+let stored = null;
+try {
+  stored = window.localStorage.getItem('clipforge-lang');
+} catch {
+  stored = null;
+}
 const initial = supported.includes(params.get('lang'))
   ? params.get('lang')
   : supported.includes(stored)
@@ -254,10 +259,18 @@ function applyLanguage(lang) {
     button.setAttribute('aria-pressed', String(active));
   });
 
-  window.localStorage.setItem('clipforge-lang', lang);
-  const url = new URL(window.location.href);
-  url.searchParams.set('lang', lang);
-  window.history.replaceState({}, '', url);
+  try {
+    window.localStorage.setItem('clipforge-lang', lang);
+  } catch {
+    /* file:// or private mode: language still applies for this page */
+  }
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.set('lang', lang);
+    window.history.replaceState({}, '', url);
+  } catch {
+    /* ignore URL updates in restricted contexts */
+  }
 }
 
 document.querySelectorAll('[data-lang]').forEach((button) => {
