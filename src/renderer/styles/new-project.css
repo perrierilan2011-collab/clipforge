@@ -107,6 +107,9 @@
 .reframe-card span { font-size: 9.5px; line-height: 1.4; color: var(--text-faint); }
 .reframe-card:hover { border-color: var(--border-strong); }
 .reframe-card.is-active { border-color: rgba(142, 171, 255, 0.48); background: rgba(77, 124, 255, 0.11); color: var(--violet-pale); }
+.effect-montage { margin-bottom: 10px; padding: 9px 9px 8px; border-radius: 10px; border: 1px solid rgba(255,255,255,.07); background: rgba(255,255,255,.025); }
+.effect-montage-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 11.5px; font-weight: 600; color: var(--text); }
+.effect-montage .hint { margin-top: 6px; }
 .effects-list { display: flex; flex-direction: column; gap: 4px; }
 .check-row { display: flex; align-items: center; gap: 9px; padding: 7px 8px; border-radius: 8px; font-size: 11.5px; color: var(--text-dim); cursor: pointer; transition: background 0.14s, color 0.14s; }
 .check-row:hover { background: rgba(255, 255, 255, 0.035); color: var(--text); }

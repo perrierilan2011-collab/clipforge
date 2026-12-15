@@ -38,6 +38,7 @@ import type {
   AspectRatio,
   ClipStyle,
   GenerationParams,
+  MontageIntensity,
   SourceValidation,
   SubtitleStyle,
 } from '../../shared/types';
@@ -80,7 +81,7 @@ export function NewProjectPage() {
     quality: settings.exportQuality,
     style: settings.defaultStyle,
     reframe: 'auto',
-    effects: { zoom: false, fade: true, vignette: false },
+    effects: { zoom: true, fade: true, vignette: false, montage: 'dynamic' },
     subtitlesEnabled: true,
     subtitlePreset: settings.subtitleStyle.preset,
     reviewBeforeRender: false,
@@ -637,6 +638,24 @@ export function NewProjectPage() {
 
               <div className="param-block">
                 <div className="param-label">{t('new.effects')}</div>
+                <div className="effect-montage">
+                  <div className="effect-montage-head">
+                    <span>{t('new.montage')}</span>
+                    <Segmented
+                      size="sm"
+                      options={
+                        [
+                          { value: 'off', label: t('new.montage.off') },
+                          { value: 'soft', label: t('new.montage.soft') },
+                          { value: 'dynamic', label: t('new.montage.dynamic') },
+                        ] as { value: MontageIntensity; label: string }[]
+                      }
+                      value={params.effects.montage ?? 'dynamic'}
+                      onChange={(montage) => patch({ effects: { ...params.effects, montage } })}
+                    />
+                  </div>
+                  <p className="hint">{t('new.montageDesc')}</p>
+                </div>
                 <div className="effects-list">
                   <label className="check-row">
                     <input

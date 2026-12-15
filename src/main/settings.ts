@@ -336,7 +336,7 @@ export function defaultGenerationParams(settings: Settings): GenerationParams {
     quality: settings.exportQuality,
     style: settings.defaultStyle,
     reframe: 'auto',
-    effects: { zoom: false, fade: true, vignette: false },
+    effects: { zoom: true, fade: true, vignette: false, montage: 'dynamic' },
     subtitlesEnabled: true,
     subtitlePreset: settings.subtitleStyle.preset,
     reviewBeforeRender: false,
@@ -368,6 +368,10 @@ export function normalizeGenerationParams(input: Partial<GenerationParams> | und
       zoom: !!p.effects?.zoom,
       fade: p.effects?.fade !== false,
       vignette: !!p.effects?.vignette,
+      montage:
+        p.effects?.montage === 'off' || p.effects?.montage === 'soft' || p.effects?.montage === 'dynamic'
+          ? p.effects.montage
+          : 'dynamic',
     },
     subtitlesEnabled: p.subtitlesEnabled !== false,
     subtitlePreset,

@@ -12,8 +12,8 @@ Tout le traitement s'effectue sur la machine : aucune API payante, aucun envoi d
 - **Transcription locale** : faster-whisper, horodatage mot par mot et découpage en phrases.
 - **Analyse IA locale** : Ollama analyse le transcript et propose des passages autonomes (début, fin, score, raison, titre, accroche, description, hashtags). Repli heuristique intégré si Ollama est indisponible.
 - **Passages éditables** : ajustement des bornes, titre, accroche, description et hashtags avant le rendu final.
-- **Montage intégré** : éditeur de clip dans le projet pour découper au dixième de seconde, choisir un cadrage automatique ou manuel, zoomer et déplacer l’image, avec aperçu rendu.
-- **Sous-titres** : 10 styles prédéfinis (Minimaliste, TikTok, Gaming, Podcast, Cinématique, Professionnel, Karaoké, Néon, Bulle, Vlog), sélecteur de police avec aperçu direct, presets personnalisés illimités, personnalisation complète (taille, couleurs, contour, ombre, position, bandeau, animation), mise en évidence du mot prononcé, césure de lignes partagée entre l’aperçu et le rendu ASS.
+- **Montage intégré** : éditeur de clip dans le projet pour découper au dixième de seconde, choisir un cadrage automatique ou manuel, zoomer et déplacer l’image, avec aperçu rendu. Le montage IA ajoute des punch-ins rythmés sur les débuts de phrase et les mots forts (intensités Doux / Dynamique, désactivables).
+- **Sous-titres** : 18 styles prédéfinis (Minimaliste, TikTok, Gaming, Podcast, Cinématique, Professionnel, Karaoké, Néon, Bulle, Vlog, Netflix, Impact, Rose, Mono tech, Éditorial, Luxe, Comic, Brutal), sélecteur de police avec aperçu direct, presets personnalisés illimités, personnalisation complète (taille, couleurs, contour, ombre, position, bandeau, animation), mise en évidence du mot prononcé, césure de lignes partagée entre l’aperçu et le rendu ASS.
 - **Publication automatique** : comptes et dossiers illimités, YouTube, TikTok, Instagram, Facebook, X, Threads, LinkedIn, Discord, Telegram et webhook universel. Un dossier relie des comptes à un projet ; chaque clip terminé est planifié avec délai, variation aléatoire, limite quotidienne, modèles de titre/légende, nouvelles tentatives et notification. Les identifiants sont chiffrés avec le coffre-fort Windows.
 - **Hooks plus pertinents** : consignes de rédaction renforcées, filtrage des formules creuses et classement des accroches par concrétude, sans déduplication entre passages.
 - **Rendu MP4** : coupe précise, recadrage 9:16 / 16:9 / 1:1, suivi de visage (YuNet/Haar) avec repli centré, incrustation ASS via libass, effets zoom/fondu/vignette.
@@ -24,13 +24,13 @@ Tout le traitement s'effectue sur la machine : aucune API payante, aucun envoi d
 - **File d'attente** : plusieurs projets, traitement séquentiel ou parallèle, pause/reprise/annulation, progression en 8 étapes.
 - **Arrière-plan** : fermeture de la fenêtre = réduction dans la zone de notification, traitement continu, notifications Windows, sauvegarde de l'état et reprise après interruption.
 - **Interface FR / EN** : interface sombre simplifiée, navigation latérale épurée, assistant d'installation bilingue avec choix de la langue au premier lancement, réparation des composants.
-- **Site bilingue** : page de téléchargement et d’installation FR/EN dans `site/`, prête pour un déploiement Vercel sans configuration (GitHub Pages conservé en secours).
+- **Site bilingue** : page de téléchargement et d’installation FR/EN dans `site/`, guides de connexion illustrés par réseau (`site/guides.html`) et déploiement GitHub Pages automatique.
 
 ---
 
 ## Installation (utilisateur final)
 
-1. Télécharger `ClipForge-Setup-1.2.0.exe` depuis le dossier `release/` ou depuis la page GitHub Releases.
+1. Télécharger `ClipForge-Setup-1.3.0.exe` depuis le dossier `release/` ou depuis la page GitHub Releases.
 2. Lancer l'installateur personnalisé : il reprend la langue de Windows (français / anglais), propose le dossier d'installation et crée les raccourcis.
 3. Au premier démarrage, l'**assistant d'installation** propose de télécharger les composants officiels :
    - FFmpeg (avec libass)
@@ -73,7 +73,7 @@ npm run dist:dir     # build + version non empaquetée dans release/win-unpacked
 L'installateur est généré ici :
 
 ```
-release/ClipForge-Setup-1.2.0.exe
+release/ClipForge-Setup-1.3.0.exe
 ```
 
 ### Site web

@@ -72,7 +72,7 @@ export function Select<T extends string>({
   menuWidth?: number;
 }) {
   const [open, setOpen] = useState(false);
-  const [rect, setRect] = useState<{ left: number; top: number; width: number } | null>(null);
+  const [rect, setRect] = useState<{ left: number; top: number; width: number; maxHeight: number } | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const selected = options.find((option) => option.value === value);
@@ -81,12 +81,15 @@ export function Select<T extends string>({
     const r = triggerRef.current?.getBoundingClientRect();
     if (!r) return;
     const width = Math.max(menuWidth ?? r.width, 160);
-    const below = window.innerHeight - r.bottom;
-    const up = below < 260 && r.top > below;
+    const spaceBelow = window.innerHeight - r.bottom - 8;
+    const spaceAbove = r.top - 8;
+    const up = spaceBelow < 260 && spaceAbove > spaceBelow;
+    const maxHeight = Math.max(96, Math.min(288, up ? spaceAbove : spaceBelow));
     setRect({
       left: Math.min(Math.max(8, r.left), Math.max(8, window.innerWidth - width - 8)),
-      top: up ? Math.max(8, r.top - 288) : r.bottom + 6,
+      top: up ? Math.max(8, r.top - maxHeight - 6) : r.bottom + 6,
       width,
+      maxHeight,
     });
   };
 
@@ -107,15 +110,22 @@ export function Select<T extends string>({
         triggerRef.current?.focus();
       }
     };
-    const onScroll = () => setOpen(false);
+    const onScroll = (event: Event) => {
+      // Scrolling inside the menu must never close it. We only close when the
+      // page behind the menu scrolls, otherwise long lists are impossible to use.
+      const target = event.target;
+      if (target instanceof Node && menuRef.current?.contains(target)) return;
+      setOpen(false);
+    };
+    const onResize = () => setOpen(false);
     window.addEventListener('mousedown', onDown);
     window.addEventListener('keydown', onKey);
-    window.addEventListener('resize', onScroll);
+    window.addEventListener('resize', onResize);
     window.addEventListener('scroll', onScroll, true);
     return () => {
       window.removeEventListener('mousedown', onDown);
       window.removeEventListener('keydown', onKey);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', onResize);
       window.removeEventListener('scroll', onScroll, true);
     };
   }, [open]);
@@ -151,7 +161,8 @@ export function Select<T extends string>({
             ref={menuRef}
             className="select-menu"
             role="listbox"
-            style={{ left: rect.left, top: rect.top, width: rect.width }}
+            style={{ left: rect.left, top: rect.top, width: rect.width, maxHeight: rect.maxHeight }}
+            onWheel={(event) => event.stopPropagation()}
           >
             {options.map((option) => (
               <button

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import {
   AlertTriangle,
+  BookOpen,
   CalendarClock,
   Check,
   ChevronLeft,
@@ -32,6 +33,7 @@ import {
   getSocialPlatform,
   SOCIAL_PLATFORMS,
   socialFieldLabel,
+  socialGuideUrl,
   socialText,
 } from '../../shared/social';
 import type {
@@ -407,6 +409,15 @@ export function SocialPage() {
                       >
                         {testingId === account.id ? <Spinner size={14} /> : <TestTube2 size={14} />}
                         {testingId === account.id ? t('social.testing') : t('social.test')}
+                      </button>
+                      <button
+                        type="button"
+                        className="icon-btn"
+                        title={t('social.connectionGuide')}
+                        aria-label={t('social.connectionGuide')}
+                        onClick={() => void window.clipforge.app.openExternal(socialGuideUrl(account.platform))}
+                      >
+                        <BookOpen size={15} />
                       </button>
                       <button
                         type="button"
@@ -967,17 +978,26 @@ function AccountModal({
           {SOCIAL_PLATFORMS.map((item) => {
             const Icon = PLATFORM_ICONS[item.id] ?? Share2;
             return (
-              <button
-                key={item.id}
-                type="button"
-                className="social-platform-choice"
-                style={platformStyle(item.id)}
-                onClick={() => choosePlatform(item.id)}
-              >
-                <span className="social-platform-choice-icon"><Icon size={22} /></span>
-                <strong>{item.name}</strong>
-                <span>{socialText(item.tagline, language)}</span>
-              </button>
+              <div key={item.id} className="social-platform-choice-wrap" style={platformStyle(item.id)}>
+                <button
+                  type="button"
+                  className="social-platform-choice"
+                  onClick={() => choosePlatform(item.id)}
+                >
+                  <span className="social-platform-choice-icon"><Icon size={22} /></span>
+                  <strong>{item.name}</strong>
+                  <span>{socialText(item.tagline, language)}</span>
+                </button>
+                <button
+                  type="button"
+                  className="social-platform-guide"
+                  title={t('social.connectionGuide')}
+                  aria-label={`${item.name} — ${t('social.connectionGuide')}`}
+                  onClick={() => void window.clipforge.app.openExternal(socialGuideUrl(item.id))}
+                >
+                  <BookOpen size={13} />
+                </button>
+              </div>
             );
           })}
         </div>
@@ -991,6 +1011,14 @@ function AccountModal({
               <strong>{definition?.name}</strong>
               <span>{socialText(definition?.tagline, language)}</span>
             </div>
+            <button
+              type="button"
+              className="btn btn-outline btn-sm social-guide-btn"
+              onClick={() => void window.clipforge.app.openExternal(socialGuideUrl(platform))}
+            >
+              <BookOpen size={14} />
+              {t('social.connectionGuide')}
+            </button>
             {definition?.helpUrl && (
               <button
                 type="button"

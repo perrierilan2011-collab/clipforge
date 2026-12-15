@@ -4,6 +4,7 @@ const translations = {
     'nav.features': 'Fonctionnalités',
     'nav.workflow': 'Utilisation',
     'nav.install': 'Installation',
+    'nav.guides': 'Guides',
     'nav.faq': 'FAQ',
     'nav.github': 'GitHub',
     'meta.title': 'ClipForge — Studio de clipping local pour Windows',
@@ -15,9 +16,9 @@ const translations = {
       'ClipForge repère les meilleurs moments, les découpe, les recadre et incruste des sous-titres animés. Associez un dossier de publication et chaque clip terminé part automatiquement sur vos réseaux. Le rendu reste 100 % local.',
     'hero.download': 'Télécharger pour Windows',
     'hero.how': 'Voir comment ça marche',
-    'hero.meta': 'Version 1.2.0 · Installateur ≈ 120 Mo · Gratuit',
+    'hero.meta': 'Version 1.3.0 · Installateur ≈ 120 Mo · Gratuit',
     'hero.point1': 'Analyse IA locale avec Ollama',
-    'hero.point2': '10 styles de sous-titres + presets illimités',
+    'hero.point2': '18 styles de sous-titres + presets illimités',
     'hero.point3': 'Publication automatique sur tous vos réseaux',
     'features.eyebrow': 'Fonctionnalités',
     'features.title': 'Tout ce qu’il faut pour publier plus vite',
@@ -29,12 +30,12 @@ const translations = {
     'feature.hooks.title': 'Des hooks vraiment pertinents',
     'feature.hooks.desc':
       'L’IA locale cherche l’idée forte, le chiffre réel ou la tension du passage. Pas de promesses inventées.',
-    'feature.subs.title': '10 styles de sous-titres',
+    'feature.subs.title': '18 styles de sous-titres',
     'feature.subs.desc':
-      'Minimaliste, TikTok, Gaming, Podcast, Cinématique, Karaoké, Néon… Choisissez la police avec aperçu direct et créez vos propres presets, en nombre illimité.',
-    'feature.edit.title': 'Montage direct dans le projet',
+      'Minimaliste, TikTok, Gaming, Podcast, Netflix, Impact, Mono tech, Luxe, Brutal… Choisissez la police avec aperçu direct et créez vos propres presets, en nombre illimité.',
+    'feature.edit.title': 'Montage IA et zooms rythmés',
     'feature.edit.desc':
-      'Découpez au dixième de seconde, choisissez le cadrage, zoomez et déplacez l’image sans quitter ClipForge.',
+      'L’IA place des zooms de relance sur les débuts de phrase et les mots forts, en douceur ou en dynamique. Découpez au dixième, choisissez le cadrage et déplacez l’image sans quitter ClipForge.',
     'feature.queue.title': 'File d’attente et arrière-plan',
     'feature.queue.desc':
       'Lancez plusieurs projets, mettez en pause, reprenez. ClipForge continue même fenêtre fermée et vous notifie.',
@@ -70,7 +71,7 @@ const translations = {
     'install.lead':
       'L’installateur inclut l’interface et les outils nécessaires. Les composants lourds sont téléchargés au premier lancement.',
     'install.step1.title': 'Téléchargez l’installateur',
-    'install.step1.desc': 'Fichier ClipForge-Setup-1.2.0.exe, environ 120 Mo.',
+    'install.step1.desc': 'Fichier ClipForge-Setup-1.3.0.exe, environ 120 Mo.',
     'install.step2.title': 'Laissez-vous guider',
     'install.step2.desc':
       'L’installateur personnalisé s’adapte à la langue de Windows, propose le dossier d’installation et crée les raccourcis.',
@@ -80,7 +81,7 @@ const translations = {
     'install.step4.title': 'Importez votre première vidéo',
     'install.step4.desc':
       'ClipForge est prêt. Vous pouvez fermer la fenêtre pendant un rendu : il continue en arrière-plan.',
-    'install.card.title': 'ClipForge 1.2.0',
+    'install.card.title': 'ClipForge 1.3.0',
     'install.card.desc': 'Windows 10 ou 11 · 64 bits · environ 120 Mo · gratuit',
     'install.card.download': 'Télécharger le .exe',
     'install.card.releases': 'Toutes les versions',
@@ -120,6 +121,7 @@ const translations = {
     'band.download': 'Télécharger ClipForge',
     'footer.note': 'Studio de clipping local pour Windows. Vos vidéos restent chez vous.',
     'footer.releases': 'Versions',
+    'footer.guides': 'Guides de connexion',
     'footer.install': 'Installation',
   },
   en: {
@@ -127,6 +129,7 @@ const translations = {
     'nav.features': 'Features',
     'nav.workflow': 'How it works',
     'nav.install': 'Install',
+    'nav.guides': 'Guides',
     'nav.faq': 'FAQ',
     'nav.github': 'GitHub',
     'meta.title': 'ClipForge — Local clipping studio for Windows',
@@ -138,9 +141,9 @@ const translations = {
       'ClipForge finds the best moments, cuts them, reframes them and burns in animated subtitles. Link a publishing folder and every finished clip goes straight to your networks. Rendering stays 100% local.',
     'hero.download': 'Download for Windows',
     'hero.how': 'See how it works',
-    'hero.meta': 'Version 1.2.0 · Installer ≈ 120 MB · Free',
+    'hero.meta': 'Version 1.3.0 · Installer ≈ 120 MB · Free',
     'hero.point1': 'Local AI analysis with Ollama',
-    'hero.point2': '10 subtitle styles + unlimited presets',
+    'hero.point2': '18 subtitle styles + unlimited presets',
     'hero.point3': 'Automatic publishing to all your networks',
     'features.eyebrow': 'Features',
     'features.title': 'Everything you need to publish faster',
@@ -152,12 +155,12 @@ const translations = {
     'feature.hooks.title': 'Hooks that actually fit',
     'feature.hooks.desc':
       'Local AI looks for the strong idea, the real number or the tension in the passage. No invented promises.',
-    'feature.subs.title': '10 subtitle styles',
+    'feature.subs.title': '18 subtitle styles',
     'feature.subs.desc':
-      'Minimal, TikTok, Gaming, Podcast, Cinematic, Karaoke, Neon… Pick a font with a live preview and create your own presets, with no limit.',
-    'feature.edit.title': 'Edit inside the project',
+      'Minimal, TikTok, Gaming, Podcast, Netflix, Impact, Mono tech, Luxury, Brutal… Pick a font with a live preview and create your own presets, with no limit.',
+    'feature.edit.title': 'AI editing and rhythmic zooms',
     'feature.edit.desc':
-      'Trim to the tenth of a second, choose the framing, zoom and move the image without leaving ClipForge.',
+      'AI adds punch-in zooms on sentence starts and strong words, softly or dynamically. Trim to the tenth, choose the framing and move the image without leaving ClipForge.',
     'feature.queue.title': 'Queue and background mode',
     'feature.queue.desc':
       'Run several projects, pause and resume. ClipForge keeps going with the window closed and notifies you.',
@@ -193,7 +196,7 @@ const translations = {
     'install.lead':
       'The installer includes the interface and required tools. Larger components are downloaded on first launch.',
     'install.step1.title': 'Download the installer',
-    'install.step1.desc': 'ClipForge-Setup-1.2.0.exe, around 120 MB.',
+    'install.step1.desc': 'ClipForge-Setup-1.3.0.exe, around 120 MB.',
     'install.step2.title': 'Follow the custom installer',
     'install.step2.desc':
       'The branded installer matches the Windows language, lets you pick the install folder and creates the shortcuts.',
@@ -203,7 +206,7 @@ const translations = {
     'install.step4.title': 'Import your first video',
     'install.step4.desc':
       'ClipForge is ready. You can close the window during a render: it keeps running in the background.',
-    'install.card.title': 'ClipForge 1.2.0',
+    'install.card.title': 'ClipForge 1.3.0',
     'install.card.desc': 'Windows 10 or 11 · 64-bit · around 120 MB · free',
     'install.card.download': 'Download the .exe',
     'install.card.releases': 'All versions',
@@ -243,6 +246,7 @@ const translations = {
     'band.download': 'Download ClipForge',
     'footer.note': 'Local clipping studio for Windows. Your videos stay with you.',
     'footer.releases': 'Releases',
+    'footer.guides': 'Connection guides',
     'footer.install': 'Install',
   },
 };

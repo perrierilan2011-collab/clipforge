@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Guides illustrés pour connecter YouTube, TikTok, Instagram, Facebook, X, Threads, LinkedIn, Discord, Telegram et un webhook à ClipForge."
+    />
+    <meta property="og:title" content="ClipForge — Guides de connexion réseau" />
+    <meta
+      property="og:description"
+      content="Chaque réseau expliqué étape par étape, avec les champs exacts à copier dans ClipForge et les erreurs fréquentes."
+    />
+    <meta property="og:image" content="assets/logo-wide.jpg" />
+    <meta name="theme-color" content="#09090d" />
+    <title>ClipForge — Guides de connexion réseau</title>
+    <link rel="icon" href="assets/icon-256.png" type="image/png" />
+    <link rel="apple-touch-icon" href="assets/icon-256.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="guides.css" />
+    <script defer src="guides.js"></script>
+  </head>
+  <body class="guides-page">
+    <a class="skip-link" href="#main">Aller au contenu</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="index.html" aria-label="ClipForge">
+          <img src="assets/icon-128.png" alt="" width="36" height="36" />
+          <span>ClipForge</span>
+        </a>
+
+        <nav class="nav" aria-label="Navigation">
+          <a href="index.html">Accueil</a>
+          <a href="guides.html" class="is-current">Guides</a>
+          <a href="index.html#install">Installation</a>
+          <a href="index.html#faq">FAQ</a>
+        </nav>
+
+        <div class="header-actions">
+          <a
+            class="btn btn-sm btn-primary"
+            href="https://github.com/perrierilan2011-collab/clipforge/releases/latest/download/ClipForge-Setup-1.3.0.exe"
+          >
+            Télécharger
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="guide-hero">
+        <div class="wrap">
+          <span class="eyebrow"><span class="dot"></span> Aide à la connexion · 10 réseaux</span>
+          <h1>Connectez vos comptes.<br /><em>Sans y passer la soirée.</em></h1>
+          <p class="lead">
+            Chaque réseau a ses propres règles, ses portails et ses pièges. Ces guides reprennent
+            les clics, les champs exacts à copier dans ClipForge et les erreurs les plus fréquentes.
+            Les captures sont des schémas annotés : les portails changent souvent, mais la logique
+            reste la même.
+          </p>
+          <div class="guide-hero-chips">
+            <span class="guide-chip"><i></i> Guides détaillés en français</span>
+            <span class="guide-chip"><i></i> Champs à copier dans l’app</span>
+            <span class="guide-chip warn"><i></i> Les jetons restent chiffrés sur votre PC</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="wrap guides-layout">
+        <aside class="guides-nav" id="guides-nav" aria-label="Guides par réseau">
+          <div class="guides-nav-title">Choisir un réseau</div>
+        </aside>
+
+        <div class="guides-main">
+          <div class="guides-intro">
+            <span>
+              <strong>Comment lire ce guide :</strong> les encadrés bleus donnent les valeurs à
+              coller dans ClipForge. Les encadrés jaunes signalent les limitations des API des
+              réseaux. Ne partagez jamais un jeton ou un secret : ce sont des mots de passe.
+            </span>
+          </div>
+
+          <div id="guides-root"></div>
+
+          <div class="guides-footer-note">
+            <strong>Besoin d’aide supplémentaire ?</strong> Ouvrez ClipForge, allez dans
+            <strong>Réseaux sociaux → Comptes → Ajouter un compte</strong>, choisissez le réseau,
+            puis cliquez sur <strong>Guide de connexion</strong>. Le même guide s’ouvre directement
+            sur la bonne section. Pour les réseaux non listés, utilisez le compte
+            <strong>Webhook / universel</strong> avec Make, Zapier, n8n ou Buffer.
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <div class="footer-brand">
+          <img src="assets/icon-64.png" alt="" width="28" height="28" />
+          <span>ClipForge</span>
+          <span class="footer-version">v1.3.0</span>
+        </div>
+        <p>Studio de clipping local pour Windows. Vos vidéos restent chez vous.</p>
+        <div class="footer-links">
+          <a href="index.html">Accueil</a>
+          <a href="https://github.com/perrierilan2011-collab/clipforge" target="_blank" rel="noreferrer">GitHub</a>
+          <a href="https://github.com/perrierilan2011-collab/clipforge/releases" target="_blank" rel="noreferrer">Versions</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

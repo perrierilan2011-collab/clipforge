@@ -8,10 +8,15 @@ export type HwAccel = 'auto' | 'nvenc' | 'amf' | 'qsv' | 'cpu';
 export type WhisperModelId = 'tiny' | 'base' | 'small' | 'medium' | 'large-v3';
 export type SourceType = 'youtube' | 'file';
 
+export type MontageIntensity = 'off' | 'soft' | 'dynamic';
+
 export interface EffectsOptions {
+  /** Slow cinematic push-in across the clip. */
   zoom: boolean;
   fade: boolean;
   vignette: boolean;
+  /** AI-driven rhythmic punch-ins synced to sentence and emphasis timing. */
+  montage: MontageIntensity;
 }
 
 export interface GenerationParams {

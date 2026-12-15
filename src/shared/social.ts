@@ -214,6 +214,13 @@ export const SOCIAL_PLATFORMS: SocialPlatformDefinition[] = [
   },
 ];
 
+/** Illustrated connection guides published with the website. */
+export const SOCIAL_GUIDES_URL = 'https://perrierilan2011-collab.github.io/clipforge/guides.html';
+
+export function socialGuideUrl(platformId: SocialPlatformId): string {
+  return `${SOCIAL_GUIDES_URL}#${platformId}`;
+}
+
 const byId = new Map(SOCIAL_PLATFORMS.map((platform) => [platform.id, platform]));
 
 export function getSocialPlatform(id: string): SocialPlatformDefinition | undefined {

@@ -487,6 +487,38 @@
   gap: 10px;
 }
 
+.social-platform-choice-wrap {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+.social-platform-choice-wrap .social-platform-choice {
+  width: 100%;
+}
+
+.social-platform-guide {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(10, 10, 14, 0.55);
+  color: var(--text-faint);
+  cursor: pointer;
+  transition: color 0.14s, border-color 0.14s, background 0.14s;
+}
+
+.social-platform-guide:hover {
+  color: var(--accent-pale);
+  border-color: rgba(142, 171, 255, 0.35);
+  background: rgba(77, 124, 255, 0.12);
+}
+
 .social-platform-choice {
   display: flex;
   flex-direction: column;
@@ -534,9 +566,14 @@
 .social-account-form-head {
   display: flex;
   align-items: center;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 10px;
   padding-bottom: 13px;
   border-bottom: 1px solid var(--border);
+}
+
+.social-guide-btn {
+  margin-left: auto;
 }
 
 .social-account-form-head > div {

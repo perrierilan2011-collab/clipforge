@@ -6,6 +6,7 @@ import type {
   ClipEdit,
   ClipStyle,
   GenerationParams,
+  MontageIntensity,
   Project,
   RenderParams,
   Settings,
@@ -64,6 +65,75 @@ function safeUnlink(file: string | null | undefined): void {
   } catch {
     // ignore
   }
+}
+
+/**
+ * Pick the moments where a punch-in feels natural: sentence starts, emphatic
+ * words and a musical fallback cadence when the transcript is sparse.
+ */
+function buildPunchTimes(
+  words: WordTiming[],
+  start: number,
+  end: number,
+  intensity: MontageIntensity,
+): number[] {
+  const duration = Math.max(0.5, end - start);
+  const local = words
+    .filter((word) => word.end > start && word.start < end)
+    .map((word) => ({
+      text: word.word.trim(),
+      start: Math.max(0, word.start - start),
+      end: Math.min(duration, word.end - start),
+    }))
+    .sort((a, b) => a.start - b.start);
+
+  const times: number[] = [];
+  const push = (value: number) => {
+    const time = Math.max(0.08, Math.min(duration - 0.35, value));
+    if (times.every((existing) => Math.abs(existing - time) > 0.62)) times.push(time);
+  };
+
+  if (local.length) push(0.12);
+  for (let index = 1; index < local.length; index++) {
+    const previous = local[index - 1];
+    const current = local[index];
+    if (current.start - previous.end >= 0.34) push(current.start);
+  }
+  for (const word of local) {
+    const letters = word.text.replace(/[^\p{L}\p{N}]/gu, '');
+    const emphatic = /[!?]$/.test(word.text) || (letters.length >= 7 && /^[\p{Lu}\p{N}]/u.test(word.text));
+    if (emphatic) push(word.start);
+  }
+
+  // Guarantee a minimum rhythm even when the transcript has very few pauses.
+  const cadence = intensity === 'dynamic' ? 2.4 : 3.4;
+  for (let time = 1.1; time < duration - 0.5; time += cadence) push(time);
+
+  return times.slice(0, 16).sort((a, b) => a - b);
+}
+
+/**
+ * Build the FFmpeg zoompan expression: an optional slow push-in plus decaying
+ * zoom punches. The decay keeps the motion smooth instead of a hard jump cut.
+ */
+function buildSmartZoomExpr(
+  opts: { duration: number; fps: number; slowZoom: boolean; montage: MontageIntensity; punchTimes: number[] },
+): string | null {
+  const frames = Math.max(1, Math.round(opts.duration * opts.fps));
+  const baseAmount = opts.slowZoom ? 0.05 : 0;
+  const pulseAmount =
+    opts.montage === 'dynamic' ? 0.075 : opts.montage === 'soft' ? 0.042 : 0;
+  if (baseAmount <= 0 && pulseAmount <= 0) return null;
+
+  const decay = opts.montage === 'dynamic' ? 0.24 : 0.34;
+  const fps = Number(opts.fps.toFixed(3));
+  let expression = `1+${baseAmount}*on/${frames}`;
+  if (pulseAmount > 0) {
+    for (const time of opts.punchTimes) {
+      expression += `+${pulseAmount}*if(gte(on/${fps},${time.toFixed(2)}),exp(-(on/${fps}-${time.toFixed(2)})/${decay}),0)`;
+    }
+  }
+  return `min(${expression},1.17)`;
 }
 
 export async function renderClip(opts: RenderClipOptions): Promise<RenderClipResult> {
@@ -189,12 +259,22 @@ export async function renderClip(opts: RenderClipOptions): Promise<RenderClipRes
   }
 
   const filters: string[] = [cropFilter, `scale=${outW}:${outH}:flags=lanczos`, 'setsar=1'];
-  if (params.effects.zoom && duration > 1) {
-    const totalFrames = Math.max(1, Math.round(duration * srcFps));
-    const zoomRange = 0.045;
-    filters.push(
-      `zoompan=z='min(1+${zoomRange}*on/${totalFrames},${1 + zoomRange})':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=${outW}x${outH}:fps=${Number(srcFps.toFixed(3))}`,
-    );
+  const montage = params.effects.montage ?? 'dynamic';
+  if (duration > 1 && (params.effects.zoom || montage !== 'off')) {
+    const punchTimes = montage === 'off' ? [] : buildPunchTimes(opts.words, start, end, montage);
+    const zoomExpr = buildSmartZoomExpr({
+      duration,
+      fps: srcFps,
+      slowZoom: params.effects.zoom,
+      montage,
+      punchTimes,
+    });
+    if (zoomExpr) {
+      filters.push(
+        `zoompan=z='${zoomExpr}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=${outW}x${outH}:fps=${Number(srcFps.toFixed(3))}`,
+      );
+      log('debug', 'render', `Smart montage: ${punchTimes.length} punch-ins, intensity=${montage}`);
+    }
   }
   if (params.effects.vignette) filters.push('vignette=angle=PI/5');
   if (useSubtitles) {
