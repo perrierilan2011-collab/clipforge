@@ -554,22 +554,30 @@ export function PresetGrid({
   activePreset,
   onSelect,
   onDelete,
+  compact = false,
 }: {
   presets: SubtitlePresetView[];
   activePreset: string;
   onSelect: (preset: SubtitlePresetView) => void;
   onDelete?: (preset: SubtitlePresetView) => void;
+  compact?: boolean;
 }) {
   const { t } = useApp();
   return (
-    <div className="preset-grid">
+    <div className={`preset-grid ${compact ? 'is-compact' : ''}`}>
       {presets.map((preset) => (
         <div key={preset.id} className={`preset-card-wrap ${activePreset === preset.id ? 'is-active' : ''}`}>
           <button
             type="button"
             className="preset-card"
+            aria-pressed={activePreset === preset.id}
             onClick={() => onSelect(preset)}
           >
+            {activePreset === preset.id && (
+              <span className="preset-selected" aria-hidden="true">
+                <Check size={10} strokeWidth={3} />
+              </span>
+            )}
             <div className="preset-sample" style={{ background: 'linear-gradient(135deg,#15171c,#1d222b 55%,#2a3342)' }}>
               <span
                 style={{

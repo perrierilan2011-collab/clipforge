@@ -47,6 +47,7 @@ import { useApp } from '../state/AppContext';
 import { errorText } from '../lib/helpers';
 import { Chip, PageHeader, Segmented, Select, Spinner, Toggle } from '../components/ui';
 import { SubtitleStyleModal } from '../components/SubtitleStyleModal';
+import { PresetGrid } from '../components/SubtitlePreview';
 
 const STYLE_ICONS: Record<ClipStyle, typeof Sparkles> = {
   auto: Sparkles,
@@ -519,42 +520,34 @@ export function NewProjectPage() {
               </div>
             </div>
 
-            <div className="param-grid">
-              <div className="param-block">
-                <div className="param-label">{t('new.quality')}</div>
-                <Segmented
-                  options={QUALITIES.map((q) => ({ value: q.id, label: t(q.labelKey as any) }))}
-                  value={params.quality}
-                  onChange={(quality) => patch({ quality })}
-                />
-              </div>
-              <div className="param-block">
+            <div className="param-block">
+              <div className="param-label">{t('new.quality')}</div>
+              <Segmented
+                options={QUALITIES.map((q) => ({ value: q.id, label: t(q.labelKey as any) }))}
+                value={params.quality}
+                onChange={(quality) => patch({ quality })}
+              />
+            </div>
+
+            <div className="param-block">
+              <div className="subs-preset-head">
                 <div className="param-label">{t('new.subtitlePreset')}</div>
-                <div className="preset-inline">
-                  <Select
-                    value={subtitleStyle.preset}
-                    options={subtitlePresets.map((preset) => ({
-                      value: preset.id,
-                      label: preset.custom ? preset.name ?? '' : t(preset.labelKey as any),
-                      description: preset.custom
-                        ? t('subs.customPresetDesc')
-                        : t(preset.descKey as any),
-                    }))}
-                    onChange={selectPreset}
-                    menuWidth={280}
-                    ariaLabel={t('new.subtitlePreset')}
-                  />
-                  <button type="button" className="btn btn-outline btn-sm" onClick={() => setStyleModalOpen(true)}>
-                    {t('new.customizeStyle')}
-                  </button>
-                </div>
-                <div className="hint">
-                  {selectedPreset
-                    ? selectedPreset.custom
-                      ? t('subs.customPresetDesc')
-                      : t(selectedPreset.descKey as any)
-                    : ''}
-                </div>
+                <button type="button" className="btn btn-outline btn-sm" onClick={() => setStyleModalOpen(true)}>
+                  {t('new.customizeStyle')}
+                </button>
+              </div>
+              <PresetGrid
+                presets={subtitlePresets}
+                activePreset={subtitleStyle.preset}
+                onSelect={(preset) => selectPreset(preset.id)}
+                compact
+              />
+              <div className="hint">
+                {selectedPreset
+                  ? selectedPreset.custom
+                    ? t('subs.customPresetDesc')
+                    : t(selectedPreset.descKey as any)
+                  : ''}
               </div>
             </div>
 

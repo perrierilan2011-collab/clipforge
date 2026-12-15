@@ -30,7 +30,7 @@ Tout le traitement s'effectue sur la machine : aucune API payante, aucun envoi d
 
 ## Installation (utilisateur final)
 
-1. Télécharger `ClipForge-Setup-1.3.0.exe` depuis le dossier `release/` ou depuis la page GitHub Releases.
+1. Télécharger `ClipForge-Setup-1.3.1.exe` depuis le dossier `release/` ou depuis la page GitHub Releases.
 2. Lancer l'installateur personnalisé : il reprend la langue de Windows (français / anglais), propose le dossier d'installation et crée les raccourcis.
 3. Au premier démarrage, l'**assistant d'installation** propose de télécharger les composants officiels :
    - FFmpeg (avec libass)
@@ -73,7 +73,7 @@ npm run dist:dir     # build + version non empaquetée dans release/win-unpacked
 L'installateur est généré ici :
 
 ```
-release/ClipForge-Setup-1.3.0.exe
+release/ClipForge-Setup-1.3.1.exe
 ```
 
 ### Site web

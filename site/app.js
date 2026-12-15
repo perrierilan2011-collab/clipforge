@@ -16,7 +16,7 @@ const translations = {
       'ClipForge repère les meilleurs moments, les découpe, les recadre et incruste des sous-titres animés. Associez un dossier de publication et chaque clip terminé part automatiquement sur vos réseaux. Le rendu reste 100 % local.',
     'hero.download': 'Télécharger pour Windows',
     'hero.how': 'Voir comment ça marche',
-    'hero.meta': 'Version 1.3.0 · Installateur ≈ 120 Mo · Gratuit',
+    'hero.meta': 'Version 1.3.1 · Installateur ≈ 120 Mo · Gratuit',
     'hero.point1': 'Analyse IA locale avec Ollama',
     'hero.point2': '18 styles de sous-titres + presets illimités',
     'hero.point3': 'Publication automatique sur tous vos réseaux',
@@ -71,7 +71,7 @@ const translations = {
     'install.lead':
       'L’installateur inclut l’interface et les outils nécessaires. Les composants lourds sont téléchargés au premier lancement.',
     'install.step1.title': 'Téléchargez l’installateur',
-    'install.step1.desc': 'Fichier ClipForge-Setup-1.3.0.exe, environ 120 Mo.',
+    'install.step1.desc': 'Fichier ClipForge-Setup-1.3.1.exe, environ 120 Mo.',
     'install.step2.title': 'Laissez-vous guider',
     'install.step2.desc':
       'L’installateur personnalisé s’adapte à la langue de Windows, propose le dossier d’installation et crée les raccourcis.',
@@ -81,7 +81,7 @@ const translations = {
     'install.step4.title': 'Importez votre première vidéo',
     'install.step4.desc':
       'ClipForge est prêt. Vous pouvez fermer la fenêtre pendant un rendu : il continue en arrière-plan.',
-    'install.card.title': 'ClipForge 1.3.0',
+    'install.card.title': 'ClipForge 1.3.1',
     'install.card.desc': 'Windows 10 ou 11 · 64 bits · environ 120 Mo · gratuit',
     'install.card.download': 'Télécharger le .exe',
     'install.card.releases': 'Toutes les versions',
@@ -141,7 +141,7 @@ const translations = {
       'ClipForge finds the best moments, cuts them, reframes them and burns in animated subtitles. Link a publishing folder and every finished clip goes straight to your networks. Rendering stays 100% local.',
     'hero.download': 'Download for Windows',
     'hero.how': 'See how it works',
-    'hero.meta': 'Version 1.3.0 · Installer ≈ 120 MB · Free',
+    'hero.meta': 'Version 1.3.1 · Installer ≈ 120 MB · Free',
     'hero.point1': 'Local AI analysis with Ollama',
     'hero.point2': '18 subtitle styles + unlimited presets',
     'hero.point3': 'Automatic publishing to all your networks',
@@ -196,7 +196,7 @@ const translations = {
     'install.lead':
       'The installer includes the interface and required tools. Larger components are downloaded on first launch.',
     'install.step1.title': 'Download the installer',
-    'install.step1.desc': 'ClipForge-Setup-1.3.0.exe, around 120 MB.',
+    'install.step1.desc': 'ClipForge-Setup-1.3.1.exe, around 120 MB.',
     'install.step2.title': 'Follow the custom installer',
     'install.step2.desc':
       'The branded installer matches the Windows language, lets you pick the install folder and creates the shortcuts.',
@@ -206,7 +206,7 @@ const translations = {
     'install.step4.title': 'Import your first video',
     'install.step4.desc':
       'ClipForge is ready. You can close the window during a render: it keeps running in the background.',
-    'install.card.title': 'ClipForge 1.3.0',
+    'install.card.title': 'ClipForge 1.3.1',
     'install.card.desc': 'Windows 10 or 11 · 64-bit · around 120 MB · free',
     'install.card.download': 'Download the .exe',
     'install.card.releases': 'All versions',
