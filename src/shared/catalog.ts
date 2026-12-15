@@ -1,8 +1,10 @@
 import type {
   AspectRatio,
   ClipStyle,
+  GenerationParams,
   HwAccel,
   Quality,
+  Settings,
   SubtitleStyle,
   WhisperModelId,
 } from './types';
@@ -353,6 +355,63 @@ export const SUBTITLE_PRESETS: SubtitlePresetDef[] = [
     },
   },
 ];
+
+export interface SubtitlePresetView {
+  id: string;
+  labelKey?: string;
+  descKey?: string;
+  name?: string;
+  style: SubtitleStyle;
+  custom: boolean;
+}
+
+/** Built-in presets followed by the user's custom presets. */
+export function allSubtitlePresets(
+  settings: Pick<Settings, 'customPresets'>,
+): SubtitlePresetView[] {
+  return [
+    ...SUBTITLE_PRESETS.map((preset) => ({
+      id: preset.id,
+      labelKey: preset.labelKey,
+      descKey: preset.descKey,
+      style: preset.style,
+      custom: false,
+    })),
+    ...(settings.customPresets ?? []).map((preset) => ({
+      id: preset.id,
+      name: preset.name,
+      style: preset.style,
+      custom: true,
+    })),
+  ];
+}
+
+/** Resolve the effective style for a project, including per-project overrides. */
+export function resolveSubtitleStyleFor(
+  params: Pick<GenerationParams, 'subtitlePreset' | 'subtitleStyle'>,
+  settings: Pick<Settings, 'customPresets' | 'subtitleStyle'>,
+): SubtitleStyle {
+  const custom = settings.customPresets?.find((preset) => preset.id === params.subtitlePreset);
+  const builtin = SUBTITLE_PRESETS.find((preset) => preset.id === params.subtitlePreset);
+  let base: SubtitleStyle;
+  if (custom) base = custom.style;
+  else if (params.subtitlePreset === settings.subtitleStyle.preset) base = settings.subtitleStyle;
+  else base = builtin?.style ?? settings.subtitleStyle;
+  return { ...(params.subtitleStyle ?? base), preset: params.subtitlePreset };
+}
+
+export function isCustomPresetId(id: string): boolean {
+  return /^custom:[A-Za-z0-9-]{4,64}$/.test(id);
+}
+
+/** Generate a unique id for a user-created subtitle preset. */
+export function newCustomPresetId(): string {
+  const random =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  return `custom:${random}`;
+}
 
 /**
  * Split caption words into balanced lines using an approximate character

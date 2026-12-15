@@ -13,9 +13,13 @@
       property="og:description"
       content="Découpe automatique, 10 styles de sous-titres, montage direct et IA locale. Aucune vidéo envoyée sur le cloud."
     />
-    <meta property="og:image" content="assets/icon-256.png" />
+    <meta property="og:image" content="assets/logo-wide.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="675" />
+    <meta name="theme-color" content="#09090d" />
     <title>ClipForge — Studio de clipping local pour Windows</title>
-    <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/icon-256.png" type="image/png" />
+    <link rel="apple-touch-icon" href="assets/icon-256.png" />
     <link rel="stylesheet" href="styles.css" />
     <script defer src="app.js"></script>
   </head>
@@ -25,7 +29,7 @@
     <header class="site-header">
       <div class="wrap header-inner">
         <a class="brand" href="#top" aria-label="ClipForge">
-          <img src="assets/logo.svg" alt="" width="36" height="36" />
+          <img src="assets/icon-128.png" alt="" width="36" height="36" />
           <span>ClipForge</span>
         </a>
 
@@ -53,21 +57,21 @@
             <span class="eyebrow"><span class="dot"></span><span data-i18n="hero.eyebrow">100 % local · Windows 10/11</span></span>
             <h1 data-i18n="hero.title">Vos longues vidéos.<br />Des clips prêts à publier.</h1>
             <p class="lead" data-i18n="hero.lead">
-              ClipForge repère les meilleurs moments, les découpe, les recadre et incruste des sous-titres animés. Tout se passe sur votre ordinateur, sans envoyer vos vidéos dans le cloud.
+              ClipForge repère les meilleurs moments, les découpe, les recadre et incruste des sous-titres animés. Associez un dossier de publication et chaque clip terminé part automatiquement sur vos réseaux. Le rendu reste 100 % local.
             </p>
             <div class="hero-cta">
-              <a class="btn btn-primary btn-lg" href="https://github.com/perrierilan2011-collab/clipforge/releases/latest/download/ClipForge-Setup-1.1.0.exe">
+              <a class="btn btn-primary btn-lg" href="https://github.com/perrierilan2011-collab/clipforge/releases/latest/download/ClipForge-Setup-1.2.0.exe">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" /></svg>
                 <span data-i18n="hero.download">Télécharger pour Windows</span>
               </a>
               <a class="btn btn-ghost btn-lg" href="#workflow" data-i18n="hero.how">Voir comment ça marche</a>
             </div>
-            <p class="hero-meta" data-i18n="hero.meta">Version 1.1.0 · Installateur ≈ 120 Mo · Gratuit</p>
+            <p class="hero-meta" data-i18n="hero.meta">Version 1.2.0 · Installateur ≈ 120 Mo · Gratuit</p>
 
             <ul class="hero-points">
               <li data-i18n="hero.point1">Analyse IA locale avec Ollama</li>
-              <li data-i18n="hero.point2">10 styles de sous-titres</li>
-              <li data-i18n="hero.point3">Montage, découpe et recadrage intégrés</li>
+              <li data-i18n="hero.point2">10 styles de sous-titres + presets illimités</li>
+              <li data-i18n="hero.point3">Publication automatique sur tous vos réseaux</li>
             </ul>
           </div>
 
@@ -76,11 +80,11 @@
               <div class="preview-titlebar">
                 <span class="preview-dots"><i></i><i></i><i></i></span>
                 <span>ClipForge</span>
-                <span class="preview-version">1.1.0</span>
+                <span class="preview-version">1.2.0</span>
               </div>
               <div class="preview-body">
                 <aside class="preview-side">
-                  <div class="preview-logo"><img src="assets/logo.svg" alt="" /></div>
+                  <div class="preview-logo"><img src="assets/icon-64.png" alt="" /></div>
                   <span class="preview-nav is-active"></span>
                   <span class="preview-nav"></span>
                   <span class="preview-nav"></span>
@@ -120,7 +124,7 @@
           <div class="section-head">
             <span class="eyebrow" data-i18n="features.eyebrow">Fonctionnalités</span>
             <h2 data-i18n="features.title">Tout ce qu’il faut pour publier plus vite</h2>
-            <p data-i18n="features.lead">Un seul outil, pensé pour les créateurs qui veulent des clips propres sans passer par cinq logiciels.</p>
+            <p data-i18n="features.lead">Un seul outil, pensé pour les créateurs qui veulent des clips propres et publiés sans passer par cinq logiciels.</p>
           </div>
 
           <div class="feature-grid">
@@ -145,7 +149,7 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M7 15h4M7 11h10M7 8h6" /></svg>
               </span>
               <h3 data-i18n="feature.subs.title">10 styles de sous-titres</h3>
-              <p data-i18n="feature.subs.desc">Minimaliste, TikTok, Gaming, Podcast, Cinématique, Karaoké, Néon… puis personnalisez chaque détail.</p>
+              <p data-i18n="feature.subs.desc">Minimaliste, TikTok, Gaming, Podcast, Cinématique, Karaoké, Néon… Choisissez la police avec aperçu direct et créez vos propres presets, en nombre illimité.</p>
             </article>
 
             <article class="feature">
@@ -162,6 +166,30 @@
               </span>
               <h3 data-i18n="feature.queue.title">File d’attente et arrière-plan</h3>
               <p data-i18n="feature.queue.desc">Lancez plusieurs projets, mettez en pause, reprenez. ClipForge continue même fenêtre fermée et vous notifie.</p>
+            </article>
+
+            <article class="feature">
+              <span class="feature-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.3" /><circle cx="18" cy="6" r="2.3" /><circle cx="18" cy="18" r="2.3" /><path d="m8.1 10.9 7.8-3.8M8.1 13.1l7.8 3.8" /></svg>
+              </span>
+              <h3 data-i18n="feature.social.title">Publication automatique multi-réseaux</h3>
+              <p data-i18n="feature.social.desc">YouTube, TikTok, Instagram, Facebook, X, Threads, LinkedIn, Discord, Telegram ou webhook universel. Chaque nouveau clip part sur les comptes choisis, avec le délai que vous définissez.</p>
+            </article>
+
+            <article class="feature">
+              <span class="feature-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /><circle cx="12" cy="13" r="2" /><path d="M8.5 17c.6-1.2 1.9-2 3.5-2s2.9.8 3.5 2" /></svg>
+              </span>
+              <h3 data-i18n="feature.accounts.title">Comptes et dossiers illimités</h3>
+              <p data-i18n="feature.accounts.desc">Ajoutez autant de comptes et de dossiers que nécessaire. Un dossier relie des comptes à un projet : tous les clips terminés partent automatiquement sur ses réseaux.</p>
+            </article>
+
+            <article class="feature">
+              <span class="feature-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z" /><path d="M8 9h8M8 13h5" /><path d="m14 17 3-3 3 3" /></svg>
+              </span>
+              <h3 data-i18n="feature.organize.title">Projets nommés et organisés</h3>
+              <p data-i18n="feature.organize.desc">Choisissez le nom du projet dès la création, associez-lui un dossier de publication et retrouvez chaque clip au bon endroit, sans repasser par les réglages.</p>
             </article>
 
             <article class="feature">
@@ -202,9 +230,23 @@
             <li class="step">
               <span class="step-num">4</span>
               <h3 data-i18n="workflow.step4.title">Exportez et publiez</h3>
-              <p data-i18n="workflow.step4.desc">Les MP4 finaux, miniatures et métadonnées sont prêts. Renommez, exportez ou régénérez un clip en un clic.</p>
+              <p data-i18n="workflow.step4.desc">Les MP4 finaux et les miniatures sont prêts. Associez le projet à un dossier : ClipForge publie chaque clip sur les comptes connectés, avec un délai configurable entre deux envois.</p>
             </li>
           </ol>
+        </div>
+      </section>
+
+      <section class="section brand-section" aria-label="ClipForge">
+        <div class="wrap">
+          <figure class="brand-banner">
+            <img
+              src="assets/logo-wide.jpg"
+              alt="Logo ClipForge néon"
+              width="1200"
+              height="675"
+              loading="lazy"
+            />
+          </figure>
         </div>
       </section>
 
@@ -218,11 +260,11 @@
             <ol class="install-steps">
               <li>
                 <strong data-i18n="install.step1.title">Téléchargez l’installateur</strong>
-                <span data-i18n="install.step1.desc">Fichier ClipForge-Setup-1.1.0.exe, environ 120 Mo.</span>
+                <span data-i18n="install.step1.desc">Fichier ClipForge-Setup-1.2.0.exe, environ 120 Mo.</span>
               </li>
               <li>
-                <strong data-i18n="install.step2.title">Choisissez la langue</strong>
-                <span data-i18n="install.step2.desc">L’installateur propose français et anglais, puis l’assistant reprend le choix.</span>
+                <strong data-i18n="install.step2.title">Laissez-vous guider</strong>
+                <span data-i18n="install.step2.desc">L’installateur personnalisé s’adapte à la langue de Windows, propose le dossier d’installation et crée les raccourcis.</span>
               </li>
               <li>
                 <strong data-i18n="install.step3.title">Laissez l’assistant installer les composants</strong>
@@ -236,10 +278,10 @@
           </div>
 
           <aside class="install-card">
-            <img src="assets/logo.svg" alt="" width="52" height="52" />
-            <h3 data-i18n="install.card.title">ClipForge 1.1.0</h3>
+            <img src="assets/icon-128.png" alt="" width="52" height="52" />
+            <h3 data-i18n="install.card.title">ClipForge 1.2.0</h3>
             <p data-i18n="install.card.desc">Windows 10 ou 11 · 64 bits · environ 120 Mo · gratuit</p>
-            <a class="btn btn-primary" href="https://github.com/perrierilan2011-collab/clipforge/releases/latest/download/ClipForge-Setup-1.1.0.exe">
+            <a class="btn btn-primary" href="https://github.com/perrierilan2011-collab/clipforge/releases/latest/download/ClipForge-Setup-1.2.0.exe">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" /></svg>
               <span data-i18n="install.card.download">Télécharger le .exe</span>
             </a>
@@ -270,7 +312,7 @@
             </details>
             <details>
               <summary data-i18n="faq.q2">Mes vidéos sont-elles envoyées sur Internet ?</summary>
-              <p data-i18n="faq.a2">Non. La vidéo, la transcription et le rendu restent sur votre ordinateur. Une connexion sert uniquement à télécharger les composants, le modèle de transcription ou une vidéo YouTube publique.</p>
+              <p data-i18n="faq.a2">Le montage, la transcription et le rendu restent sur votre ordinateur. Une connexion sert à télécharger les composants ou une vidéo YouTube publique. Si vous activez la publication automatique, seuls les clips finis sont envoyés aux réseaux que vous avez connectés.</p>
             </details>
             <details>
               <summary data-i18n="faq.q3">Pourquoi Windows affiche-t-il un avertissement ?</summary>
@@ -292,6 +334,10 @@
               <summary data-i18n="faq.q7">Puis-je utiliser une vidéo YouTube ?</summary>
               <p data-i18n="faq.a7">Uniquement si vous êtes l’auteur de la vidéo ou si vous disposez des droits nécessaires. ClipForge n’accède qu’aux contenus publics et ne contourne aucune protection.</p>
             </details>
+            <details>
+              <summary data-i18n="faq.q8">Comment fonctionne la publication automatique ?</summary>
+              <p data-i18n="faq.a8">Connectez vos comptes depuis l’onglet Réseaux sociaux, créez un dossier avec les comptes voulus, puis associez ce dossier à un projet. Chaque clip terminé est planifié vers les réseaux du dossier en respectant le délai configuré. Les identifiants sont chiffrés localement avec le coffre-fort Windows et ne sont jamais renvoyés à l’interface.</p>
+            </details>
           </div>
         </div>
       </section>
@@ -302,7 +348,7 @@
             <h2 data-i18n="band.title">Prêt à transformer votre prochaine vidéo ?</h2>
             <p data-i18n="band.desc">Installez ClipForge, importez une source et laissez le studio local faire le reste.</p>
           </div>
-          <a class="btn btn-primary btn-lg" href="https://github.com/perrierilan2011-collab/clipforge/releases/latest/download/ClipForge-Setup-1.1.0.exe">
+          <a class="btn btn-primary btn-lg" href="https://github.com/perrierilan2011-collab/clipforge/releases/latest/download/ClipForge-Setup-1.2.0.exe">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" /></svg>
             <span data-i18n="band.download">Télécharger ClipForge</span>
           </a>
@@ -313,9 +359,9 @@
     <footer class="site-footer">
       <div class="wrap footer-inner">
         <div class="footer-brand">
-          <img src="assets/logo.svg" alt="" width="28" height="28" />
+          <img src="assets/icon-64.png" alt="" width="28" height="28" />
           <span>ClipForge</span>
-          <span class="footer-version">v1.1.0</span>
+          <span class="footer-version">v1.2.0</span>
         </div>
         <p data-i18n="footer.note">Studio de clipping local pour Windows. Vos vidéos restent chez vous.</p>
         <div class="footer-links">

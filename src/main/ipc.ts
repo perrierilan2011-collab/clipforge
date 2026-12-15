@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import path from 'node:path';
 import { app, dialog, ipcMain, shell } from 'electron';
 import { translate, type TranslationKey } from '../shared/i18n';
 import type {
@@ -16,7 +17,15 @@ import { services } from './services';
 import { queue } from './queue';
 import { broadcast, appToast } from './events';
 import { inspectLocalFile } from './source';
-import { createProject, deleteProject, getProjectDetail, previewPassage, updatePassageDetails } from './project-service';
+import {
+  createProject,
+  deleteProject,
+  getProjectDetail,
+  previewPassage,
+  updatePassageDetails,
+  updateProjectMeta,
+  updateProjectSubtitleStyle,
+} from './project-service';
 import {
   deleteClip,
   exportClip,
@@ -30,7 +39,9 @@ import {
 import { cleanupTemporaryFiles, getAppInfo, getStats, openLogsFolder } from './system';
 import { checkForUpdates } from './updater';
 import { listProjects } from './db';
+import { publishing } from './social/publishing';
 import { requestQuit } from './window';
+import { ollamaManifestPath } from './ollama-runtime';
 
 function tr(key: TranslationKey, vars?: Record<string, string | number>): string {
   return translate(getSettings().language, key, vars);
@@ -129,6 +140,23 @@ export function registerIpcHandlers(): void {
   handle('deps:cancel', () => {
     deps.cancel();
   });
+  handle('deps:open-model', async (kind: 'whisper' | 'ollama', id: string) => {
+    const p = getPaths();
+    if (kind === 'whisper') {
+      if (!WHISPER_MODELS.some((model) => model.id === id)) throw new Error('Unknown Whisper model');
+      const dir = path.join(p.whisperModels, id);
+      if (fs.existsSync(dir)) await shell.openPath(dir);
+      else await shell.openPath(p.whisperModels);
+      return;
+    }
+    const manifest = ollamaManifestPath(p.ollamaModels, String(id ?? ''));
+    if (fs.existsSync(manifest)) {
+      shell.showItemInFolder(manifest);
+      return;
+    }
+    ensureDir(p.ollamaModels);
+    await shell.openPath(p.ollamaModels);
+  });
 
   /* ------------------------------ Source ----------------------------- */
   handle('source:validate-youtube', async (url: string) => {
@@ -161,6 +189,12 @@ export function registerIpcHandlers(): void {
   });
   handle('projects:update-passage', (passageId: string, patch: any) => {
     return updatePassageDetails(String(passageId), patch ?? {});
+  });
+  handle('projects:update-subtitle-style', (projectId: string, style: SubtitleStyle | null) => {
+    return updateProjectSubtitleStyle(String(projectId), style ?? null);
+  });
+  handle('projects:update-meta', (projectId: string, patch: { title?: string; folderId?: string | null }) => {
+    return updateProjectMeta(String(projectId), patch ?? {});
   });
   handle('projects:preview', (payload: PreviewPayload) => previewPassage(payload));
   handle('projects:start-render', (projectId: string, options?: { forceRender?: boolean; forcePassages?: string[] }) => {
@@ -202,6 +236,35 @@ export function registerIpcHandlers(): void {
     queue.remove(String(id));
   });
   handle('queue:resume-interrupted', () => queue.resumeInterrupted());
+
+  /* ------------------------------ Social ----------------------------- */
+  handle('social:overview', () => publishing.overview());
+  handle('social:save-account', (input: any) => publishing.saveAccount(input));
+  handle('social:set-account-enabled', (id: string, enabled: boolean) => {
+    publishing.setAccountEnabled(String(id), !!enabled);
+  });
+  handle('social:delete-account', (id: string) => {
+    publishing.deleteAccount(String(id));
+  });
+  handle('social:test-account', (id: string) => publishing.testAccount(String(id)));
+  handle('social:save-folder', (input: any) => publishing.saveFolder(input));
+  handle('social:delete-folder', (id: string) => {
+    publishing.deleteFolder(String(id));
+  });
+  handle('social:update-project-folder', (projectId: string, folderId: string | null) => {
+    publishing.updateProjectFolder(String(projectId), folderId ? String(folderId) : null);
+  });
+  handle('social:publish-clip', (request: any) => {
+    const clipId = String(request?.clipId ?? '');
+    if (!clipId) throw new Error('Clip introuvable.');
+    return publishing.publishNow({
+      clipId,
+      accountIds: Array.isArray(request?.accountIds) ? request.accountIds.map(String) : undefined,
+      immediate: request?.immediate !== false,
+    });
+  });
+  handle('social:retry-job', (id: string) => publishing.retryJob(String(id)));
+  handle('social:cancel-job', (id: string) => publishing.cancelJob(String(id)));
 
   /* ------------------------------ System ----------------------------- */
   handle('system:cleanup', () => cleanupTemporaryFiles());

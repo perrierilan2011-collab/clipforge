@@ -17,10 +17,11 @@ import type {
   QueueTask,
   ServicesState,
   Settings,
+  SocialOverview,
   Stats,
 } from '../../shared/types';
 
-export type Page = 'home' | 'new' | 'projects' | 'project' | 'clips' | 'subtitles' | 'settings';
+export type Page = 'home' | 'new' | 'projects' | 'project' | 'clips' | 'subtitles' | 'social' | 'settings';
 
 export interface ToastItem {
   id: number;
@@ -43,6 +44,7 @@ export interface AppContextValue {
   queue: QueueTask[];
   projects: Project[];
   clips: Clip[];
+  social: SocialOverview | null;
   stats: Stats | null;
   info: AppInfo | null;
   t: TFunction;
@@ -65,6 +67,7 @@ export interface AppContextValue {
   refreshQueue: () => Promise<void>;
   refreshProjects: () => Promise<void>;
   refreshClips: () => Promise<void>;
+  refreshSocial: () => Promise<void>;
   refreshStats: () => Promise<void>;
   saveSettings: (patch: Partial<Settings>, options?: { silent?: boolean; toastTitle?: string; toastMessage?: string }) => Promise<Settings | null>;
   startServices: () => Promise<void>;
@@ -133,6 +136,17 @@ const defaultSettings: Settings = {
     animation: false,
     letterSpacing: 0,
   },
+  customPresets: [],
+  socialSettings: {
+    enabled: true,
+    defaultDelaySeconds: 300,
+    defaultJitterSeconds: 30,
+    defaultStartDelaySeconds: 60,
+    defaultMaxPerDay: 0,
+    retryLimit: 3,
+    retryDelayMinutes: 10,
+    notifyOnPublish: true,
+  },
   autoResume: false,
   keepSourceFiles: true,
   updateFeedUrl: '',
@@ -157,6 +171,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [queue, setQueue] = useState<QueueTask[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [clips, setClips] = useState<Clip[]>([]);
+  const [social, setSocial] = useState<SocialOverview | null>(null);
   const [stats, setStats] = useState<Stats | null>(null);
   const [info, setInfo] = useState<AppInfo | null>(null);
   const [page, setPage] = useState<Page>('home');
@@ -244,6 +259,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const refreshSocial = useCallback(async () => {
+    try {
+      setSocial(await window.clipforge.social.overview());
+    } catch {
+      // ignore
+    }
+  }, []);
+
   const refreshStats = useCallback(async () => {
     try {
       setStats(await window.clipforge.app.stats());
@@ -260,12 +283,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const s = await window.clipforge.settings.get();
         if (cancelled) return;
         setSettings(s);
-        const [servicesState, depsSnap, queueList, projectList, clipList, statsVal, infoVal] = await Promise.all([
+        const [servicesState, depsSnap, queueList, projectList, clipList, socialOverview, statsVal, infoVal] = await Promise.all([
           window.clipforge.services.getState().catch(() => defaultServices),
           window.clipforge.deps.snapshot().catch(() => defaultDeps),
           window.clipforge.queue.list().catch(() => []),
           window.clipforge.projects.list().catch(() => []),
           window.clipforge.clips.list().catch(() => []),
+          window.clipforge.social.overview().catch(() => null),
           window.clipforge.app.stats().catch(() => null),
           window.clipforge.app.info().catch(() => null),
         ]);
@@ -275,6 +299,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setQueue(queueList);
         setProjects(projectList);
         setClips(clipList);
+        setSocial(socialOverview);
         setStats(statsVal);
         setInfo(infoVal);
       } catch {
@@ -316,6 +341,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       api.on('queue:update', (tasks) => setQueue(tasks)),
     );
     unsubs.push(
+      api.on('social:update', (overview) => setSocial(overview)),
+    );
+    unsubs.push(
       api.on('data:changed', (evt) => {
         setBumpGlobal((n) => n + 1);
         if (evt.kind === 'projects') {
@@ -326,6 +354,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
           void window.clipforge.app.stats().then(setStats).catch(() => undefined);
         } else if (evt.kind === 'passages') {
           setPassagesVersion((n) => n + 1);
+        } else if (evt.kind === 'social') {
+          void window.clipforge.social.overview().then(setSocial).catch(() => undefined);
         }
       }),
     );
@@ -340,7 +370,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     );
     unsubs.push(
       api.on('navigate', (nav) => {
-        const valid: Page[] = ['home', 'new', 'projects', 'project', 'clips', 'subtitles', 'settings'];
+        const valid: Page[] = ['home', 'new', 'projects', 'project', 'clips', 'subtitles', 'social', 'settings'];
         if (valid.includes(nav.page as Page)) {
           setPage(nav.page as Page);
           if (nav.projectId) setProjectId(nav.projectId);
@@ -432,6 +462,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       queue,
       projects,
       clips,
+      social,
       stats,
       info,
       t,
@@ -454,6 +485,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       refreshQueue,
       refreshProjects,
       refreshClips,
+      refreshSocial,
       refreshStats,
       saveSettings,
       startServices,
@@ -468,6 +500,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       queue,
       projects,
       clips,
+      social,
       stats,
       info,
       t,
@@ -490,6 +523,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       refreshQueue,
       refreshProjects,
       refreshClips,
+      refreshSocial,
       refreshStats,
       saveSettings,
       startServices,

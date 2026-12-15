@@ -13,6 +13,7 @@ import type {
   Project,
   ProjectDetail,
   SourceMeta,
+  SubtitleStyle,
   Transcript,
   TranscriptLightSegment,
 } from '../shared/types';
@@ -112,9 +113,11 @@ export async function createProject(input: NewProjectInput): Promise<Project> {
 
   const params = normalizeGenerationParams(input.params, settings);
   const now = Date.now();
+  const requestedTitle = typeof input.title === 'string' ? input.title.trim().slice(0, 160) : '';
+  const folderId = typeof input.folderId === 'string' && input.folderId.trim() ? input.folderId.trim() : null;
   const project: Project = {
     id,
-    title: meta.title || 'ClipForge',
+    title: requestedTitle || meta.title || 'ClipForge',
     sourceType,
     sourceUrl,
     sourcePath,
@@ -133,6 +136,7 @@ export async function createProject(input: NewProjectInput): Promise<Project> {
     transcriptPath: null,
     analysisEngine: null,
     clipCount: 0,
+    folderId,
     createdAt: now,
     updatedAt: now,
     completedAt: null,
@@ -173,6 +177,30 @@ export function getProjectDetail(id: string): ProjectDetail | null {
 
 export function listProjectClips(projectId: string): Clip[] {
   return listClipsByProject(projectId);
+}
+
+export function updateProjectMeta(
+  projectId: string,
+  patch: { title?: string; folderId?: string | null },
+): Project {
+  const project = getProject(projectId);
+  if (!project) throw new Error(tr('err.noProject'));
+  const next: Partial<Project> = {};
+  if (patch.title !== undefined) {
+    const title = String(patch.title).trim().slice(0, 160);
+    if (title) next.title = title;
+  }
+  if (patch.folderId !== undefined) {
+    const folderId = typeof patch.folderId === 'string' ? patch.folderId.trim() : '';
+    next.folderId = folderId || null;
+  }
+  if (Object.keys(next).length > 0) {
+    updateProject(projectId, next);
+    broadcast('data:changed', { kind: 'projects', projectId });
+  }
+  const updated = getProject(projectId);
+  if (!updated) throw new Error(tr('err.noProject'));
+  return updated;
 }
 
 export function updatePassageDetails(
@@ -224,6 +252,25 @@ function normalizeClipEdit(input: ClipEdit | null | undefined): ClipEdit | null 
     offsetX: Math.round(clamp(input.offsetX, -1, 1, 0) * 1000) / 1000,
     offsetY: Math.round(clamp(input.offsetY, -1, 1, 0) * 1000) / 1000,
   };
+}
+
+export function updateProjectSubtitleStyle(projectId: string, style: SubtitleStyle | null): Project {
+  const project = getProject(projectId);
+  if (!project) throw new Error(tr('err.noProject'));
+  const settings = getSettings();
+  const params = { ...project.params };
+  if (style) {
+    const normalized = normalizeSubtitleStyle(style, resolveSubtitleStyle(project.params, settings));
+    params.subtitlePreset = normalized.preset;
+    params.subtitleStyle = normalized;
+  } else {
+    params.subtitleStyle = undefined;
+  }
+  updateProject(projectId, { params });
+  const updated = getProject(projectId);
+  if (!updated) throw new Error(tr('err.noProject'));
+  broadcast('data:changed', { kind: 'projects', projectId });
+  return updated;
 }
 
 export async function deleteProject(projectId: string): Promise<void> {

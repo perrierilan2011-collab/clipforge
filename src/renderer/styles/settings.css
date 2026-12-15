@@ -198,3 +198,7 @@
   .model-grid { grid-template-columns: 1fr; }
   .settings-two-col { grid-template-columns: 1fr; }
 }
+
+.model-actions { flex-wrap: wrap; }
+.model-folder-btn { flex: none; margin-left: auto; }
+.hw-accel-select { width: 190px; flex: none; }

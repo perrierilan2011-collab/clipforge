@@ -9,6 +9,7 @@ import { log } from './logger';
 import { deps } from './deps';
 import { services } from './services';
 import { queue } from './queue';
+import { publishing } from './social/publishing';
 import { broadcast, appToast } from './events';
 import { killAllChildren } from './media-tools';
 import { stopOllamaServer } from './ollama-runtime';
@@ -24,7 +25,11 @@ import {
 } from './window';
 
 app.setName('ClipForge');
-app.setPath('userData', path.join(app.getPath('appData'), 'ClipForge'));
+const userDataOverride = process.env.CLIPFORGE_USER_DATA?.trim();
+app.setPath(
+  'userData',
+  userDataOverride ? path.resolve(userDataOverride) : path.join(app.getPath('appData'), 'ClipForge'),
+);
 if (process.platform === 'win32') {
   app.setAppUserModelId('com.clipforge.app');
 }
@@ -83,6 +88,7 @@ function bootstrap(): void {
     createTray();
 
     queue.init();
+    publishing.init();
     deps.refresh().catch((err) => log('warn', 'app', 'Dependency refresh failed', err));
     if (!settings.setupCompleted) {
       log('info', 'app', 'First launch: setup assistant not completed yet');
@@ -114,6 +120,7 @@ function bootstrap(): void {
 
   app.on('will-quit', () => {
     try {
+      publishing.shutdown();
       killAllChildren();
       stopOllamaServer();
     } catch {

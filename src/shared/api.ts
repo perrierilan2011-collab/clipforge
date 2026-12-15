@@ -15,6 +15,13 @@ import type {
   QueueTask,
   ServicesState,
   Settings,
+  SocialAccount,
+  SocialAccountInput,
+  SocialFolder,
+  SocialFolderInput,
+  SocialOverview,
+  SocialPlatformId,
+  SocialPublishRequest,
   SourceValidation,
   Stats,
   SubtitleStyle,
@@ -49,6 +56,7 @@ export interface ClipForgeApi {
     refresh(): Promise<DepsSnapshot>;
     install(keys: string[]): Promise<void>;
     cancel(): Promise<void>;
+    openModel(kind: 'whisper' | 'ollama', id: string): Promise<void>;
   };
   source: {
     validateYoutube(url: string): Promise<SourceValidation>;
@@ -64,6 +72,8 @@ export interface ClipForgeApi {
       passageId: string,
       patch: Partial<Pick<Passage, 'start' | 'end' | 'title' | 'hook' | 'description' | 'hashtags' | 'selected' | 'edit'>>,
     ): Promise<Passage>;
+    updateSubtitleStyle(projectId: string, style: SubtitleStyle | null): Promise<Project>;
+    updateMeta(projectId: string, patch: { title?: string; folderId?: string | null }): Promise<Project>;
     preview(payload: PreviewPayload): Promise<PreviewResult>;
     startRender(projectId: string, options?: { forceRender?: boolean; forcePassages?: string[] }): Promise<QueueTask | null>;
   };
@@ -87,6 +97,19 @@ export interface ClipForgeApi {
     remove(id: string): Promise<void>;
     resumeInterrupted(): Promise<number>;
   };
+  social: {
+    overview(): Promise<SocialOverview>;
+    saveAccount(input: SocialAccountInput): Promise<SocialAccount>;
+    setAccountEnabled(id: string, enabled: boolean): Promise<void>;
+    deleteAccount(id: string): Promise<void>;
+    testAccount(id: string): Promise<{ ok: boolean; message: string }>;
+    saveFolder(input: SocialFolderInput): Promise<SocialFolder>;
+    deleteFolder(id: string): Promise<void>;
+    updateProjectFolder(projectId: string, folderId: string | null): Promise<void>;
+    publishClip(request: SocialPublishRequest): Promise<number>;
+    retryJob(id: string): Promise<void>;
+    cancelJob(id: string): Promise<void>;
+  };
   system: {
     cleanup(): Promise<{ freed: number }>;
     checkUpdates(): Promise<UpdateResult>;
@@ -99,6 +122,7 @@ export const EVENT_CHANNELS = [
   'services:update',
   'queue:update',
   'data:changed',
+  'social:update',
   'install:done',
   'toast',
   'navigate',

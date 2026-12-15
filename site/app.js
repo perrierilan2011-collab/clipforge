@@ -12,17 +12,17 @@ const translations = {
     'hero.eyebrow': '100 % local · Windows 10/11',
     'hero.title': 'Vos longues vidéos.<br>Des clips prêts à publier.',
     'hero.lead':
-      'ClipForge repère les meilleurs moments, les découpe, les recadre et incruste des sous-titres animés. Tout se passe sur votre ordinateur, sans envoyer vos vidéos dans le cloud.',
+      'ClipForge repère les meilleurs moments, les découpe, les recadre et incruste des sous-titres animés. Associez un dossier de publication et chaque clip terminé part automatiquement sur vos réseaux. Le rendu reste 100 % local.',
     'hero.download': 'Télécharger pour Windows',
     'hero.how': 'Voir comment ça marche',
-    'hero.meta': 'Version 1.1.0 · Installateur ≈ 120 Mo · Gratuit',
+    'hero.meta': 'Version 1.2.0 · Installateur ≈ 120 Mo · Gratuit',
     'hero.point1': 'Analyse IA locale avec Ollama',
-    'hero.point2': '10 styles de sous-titres',
-    'hero.point3': 'Montage, découpe et recadrage intégrés',
+    'hero.point2': '10 styles de sous-titres + presets illimités',
+    'hero.point3': 'Publication automatique sur tous vos réseaux',
     'features.eyebrow': 'Fonctionnalités',
     'features.title': 'Tout ce qu’il faut pour publier plus vite',
     'features.lead':
-      'Un seul outil, pensé pour les créateurs qui veulent des clips propres sans passer par cinq logiciels.',
+      'Un seul outil, pensé pour les créateurs qui veulent des clips propres et publiés sans passer par cinq logiciels.',
     'feature.local.title': '100 % local et privé',
     'feature.local.desc':
       'Transcription, analyse et rendu tournent sur votre PC. Aucune vidéo n’est envoyée sur un serveur.',
@@ -31,13 +31,22 @@ const translations = {
       'L’IA locale cherche l’idée forte, le chiffre réel ou la tension du passage. Pas de promesses inventées.',
     'feature.subs.title': '10 styles de sous-titres',
     'feature.subs.desc':
-      'Minimaliste, TikTok, Gaming, Podcast, Cinématique, Karaoké, Néon… puis personnalisez chaque détail.',
+      'Minimaliste, TikTok, Gaming, Podcast, Cinématique, Karaoké, Néon… Choisissez la police avec aperçu direct et créez vos propres presets, en nombre illimité.',
     'feature.edit.title': 'Montage direct dans le projet',
     'feature.edit.desc':
       'Découpez au dixième de seconde, choisissez le cadrage, zoomez et déplacez l’image sans quitter ClipForge.',
     'feature.queue.title': 'File d’attente et arrière-plan',
     'feature.queue.desc':
       'Lancez plusieurs projets, mettez en pause, reprenez. ClipForge continue même fenêtre fermée et vous notifie.',
+    'feature.social.title': 'Publication automatique multi-réseaux',
+    'feature.social.desc':
+      'YouTube, TikTok, Instagram, Facebook, X, Threads, LinkedIn, Discord, Telegram ou webhook universel. Chaque nouveau clip part sur les comptes choisis, avec le délai que vous définissez.',
+    'feature.accounts.title': 'Comptes et dossiers illimités',
+    'feature.accounts.desc':
+      'Ajoutez autant de comptes et de dossiers que nécessaire. Un dossier relie des comptes à un projet : tous les clips terminés partent automatiquement sur ses réseaux.',
+    'feature.organize.title': 'Projets nommés et organisés',
+    'feature.organize.desc':
+      'Choisissez le nom du projet dès la création, associez-lui un dossier de publication et retrouvez chaque clip au bon endroit, sans repasser par les réglages.',
     'feature.eta.title': 'Temps restant fiable',
     'feature.eta.desc':
       'Estimation avant rendu selon la source, le nombre de clips et votre matériel, puis temps restant ajusté en direct.',
@@ -55,23 +64,23 @@ const translations = {
       'Activez le rendu après validation, ajustez les hooks, les titres et le cadrage, puis prévisualisez chaque extrait.',
     'workflow.step4.title': 'Exportez et publiez',
     'workflow.step4.desc':
-      'Les MP4 finaux, miniatures et métadonnées sont prêts. Renommez, exportez ou régénérez un clip en un clic.',
+      'Les MP4 finaux et les miniatures sont prêts. Associez le projet à un dossier : ClipForge publie chaque clip sur les comptes connectés, avec un délai configurable entre deux envois.',
     'install.eyebrow': 'Installation',
     'install.title': 'Installer ClipForge sur Windows',
     'install.lead':
       'L’installateur inclut l’interface et les outils nécessaires. Les composants lourds sont téléchargés au premier lancement.',
     'install.step1.title': 'Téléchargez l’installateur',
-    'install.step1.desc': 'Fichier ClipForge-Setup-1.1.0.exe, environ 120 Mo.',
-    'install.step2.title': 'Choisissez la langue',
+    'install.step1.desc': 'Fichier ClipForge-Setup-1.2.0.exe, environ 120 Mo.',
+    'install.step2.title': 'Laissez-vous guider',
     'install.step2.desc':
-      'L’installateur propose français et anglais, puis l’assistant reprend le choix.',
+      'L’installateur personnalisé s’adapte à la langue de Windows, propose le dossier d’installation et crée les raccourcis.',
     'install.step3.title': 'Laissez l’assistant installer les composants',
     'install.step3.desc':
       'FFmpeg, yt-dlp, Python et faster-whisper sont récupérés depuis leurs sources officielles. Ollama reste optionnel.',
     'install.step4.title': 'Importez votre première vidéo',
     'install.step4.desc':
       'ClipForge est prêt. Vous pouvez fermer la fenêtre pendant un rendu : il continue en arrière-plan.',
-    'install.card.title': 'ClipForge 1.1.0',
+    'install.card.title': 'ClipForge 1.2.0',
     'install.card.desc': 'Windows 10 ou 11 · 64 bits · environ 120 Mo · gratuit',
     'install.card.download': 'Télécharger le .exe',
     'install.card.releases': 'Toutes les versions',
@@ -87,7 +96,7 @@ const translations = {
       'Oui. L’application et ses fonctionnalités sont gratuites. Elle utilise des outils open source et une IA locale ; aucun abonnement n’est requis.',
     'faq.q2': 'Mes vidéos sont-elles envoyées sur Internet ?',
     'faq.a2':
-      'Non. La vidéo, la transcription et le rendu restent sur votre ordinateur. Une connexion sert uniquement à télécharger les composants, le modèle de transcription ou une vidéo YouTube publique.',
+      'Le montage, la transcription et le rendu restent sur votre ordinateur. Une connexion sert à télécharger les composants ou une vidéo YouTube publique. Si vous activez la publication automatique, seuls les clips finis sont envoyés aux réseaux que vous avez connectés.',
     'faq.q3': 'Pourquoi Windows affiche-t-il un avertissement ?',
     'faq.a3':
       'L’installateur n’est pas signé par un certificat commercial. SmartScreen peut donc demander une confirmation. Téléchargez uniquement le fichier depuis cette page ou depuis la page GitHub Releases du projet.',
@@ -103,6 +112,9 @@ const translations = {
     'faq.q7': 'Puis-je utiliser une vidéo YouTube ?',
     'faq.a7':
       'Uniquement si vous êtes l’auteur de la vidéo ou si vous disposez des droits nécessaires. ClipForge n’accède qu’aux contenus publics et ne contourne aucune protection.',
+    'faq.q8': 'Comment fonctionne la publication automatique ?',
+    'faq.a8':
+      'Connectez vos comptes depuis l’onglet Réseaux sociaux, créez un dossier avec les comptes voulus, puis associez ce dossier à un projet. Chaque clip terminé est planifié vers les réseaux du dossier en respectant le délai configuré. Les identifiants sont chiffrés localement avec le coffre-fort Windows et ne sont jamais renvoyés à l’interface.',
     'band.title': 'Prêt à transformer votre prochaine vidéo ?',
     'band.desc': 'Installez ClipForge, importez une source et laissez le studio local faire le reste.',
     'band.download': 'Télécharger ClipForge',
@@ -123,17 +135,17 @@ const translations = {
     'hero.eyebrow': '100% local · Windows 10/11',
     'hero.title': 'Long videos in.<br>Ready-to-post clips out.',
     'hero.lead':
-      'ClipForge finds the best moments, cuts them, reframes them and burns in animated subtitles. Everything runs on your computer, with no video uploaded to the cloud.',
+      'ClipForge finds the best moments, cuts them, reframes them and burns in animated subtitles. Link a publishing folder and every finished clip goes straight to your networks. Rendering stays 100% local.',
     'hero.download': 'Download for Windows',
     'hero.how': 'See how it works',
-    'hero.meta': 'Version 1.1.0 · Installer ≈ 120 MB · Free',
+    'hero.meta': 'Version 1.2.0 · Installer ≈ 120 MB · Free',
     'hero.point1': 'Local AI analysis with Ollama',
-    'hero.point2': '10 subtitle styles',
-    'hero.point3': 'Built-in trim, crop and framing',
+    'hero.point2': '10 subtitle styles + unlimited presets',
+    'hero.point3': 'Automatic publishing to all your networks',
     'features.eyebrow': 'Features',
     'features.title': 'Everything you need to publish faster',
     'features.lead':
-      'One tool for creators who want clean clips without switching between five apps.',
+      'One tool for creators who want clean clips published without switching between five apps.',
     'feature.local.title': '100% local and private',
     'feature.local.desc':
       'Transcription, analysis and rendering run on your PC. No video is sent to a server.',
@@ -142,13 +154,22 @@ const translations = {
       'Local AI looks for the strong idea, the real number or the tension in the passage. No invented promises.',
     'feature.subs.title': '10 subtitle styles',
     'feature.subs.desc':
-      'Minimal, TikTok, Gaming, Podcast, Cinematic, Karaoke, Neon… then fine-tune every detail.',
+      'Minimal, TikTok, Gaming, Podcast, Cinematic, Karaoke, Neon… Pick a font with a live preview and create your own presets, with no limit.',
     'feature.edit.title': 'Edit inside the project',
     'feature.edit.desc':
       'Trim to the tenth of a second, choose the framing, zoom and move the image without leaving ClipForge.',
     'feature.queue.title': 'Queue and background mode',
     'feature.queue.desc':
       'Run several projects, pause and resume. ClipForge keeps going with the window closed and notifies you.',
+    'feature.social.title': 'Multi-network auto publishing',
+    'feature.social.desc':
+      'YouTube, TikTok, Instagram, Facebook, X, Threads, LinkedIn, Discord, Telegram or a universal webhook. Every new clip is sent to the selected accounts, with the delay you choose.',
+    'feature.accounts.title': 'Unlimited accounts and folders',
+    'feature.accounts.desc':
+      'Add as many accounts and folders as you need. A folder links accounts to a project: every finished clip is automatically sent to its networks.',
+    'feature.organize.title': 'Named, organised projects',
+    'feature.organize.desc':
+      'Name the project when you create it, link a publishing folder, and find every clip where it belongs without going through the settings again.',
     'feature.eta.title': 'Reliable time estimates',
     'feature.eta.desc':
       'A pre-render estimate based on the source, clip count and your hardware, then a live remaining time.',
@@ -166,22 +187,23 @@ const translations = {
       'Render after approval, adjust hooks, titles and framing, then preview each excerpt.',
     'workflow.step4.title': 'Export and publish',
     'workflow.step4.desc':
-      'Final MP4s, thumbnails and metadata are ready. Rename, export or regenerate a clip in one click.',
+      'Final MP4s and thumbnails are ready. Link the project to a folder and ClipForge publishes every clip to the connected accounts, with a configurable delay between uploads.',
     'install.eyebrow': 'Installation',
     'install.title': 'Install ClipForge on Windows',
     'install.lead':
       'The installer includes the interface and required tools. Larger components are downloaded on first launch.',
     'install.step1.title': 'Download the installer',
-    'install.step1.desc': 'ClipForge-Setup-1.1.0.exe, around 120 MB.',
-    'install.step2.title': 'Choose your language',
-    'install.step2.desc': 'The installer offers French and English, then the setup assistant keeps your choice.',
+    'install.step1.desc': 'ClipForge-Setup-1.2.0.exe, around 120 MB.',
+    'install.step2.title': 'Follow the custom installer',
+    'install.step2.desc':
+      'The branded installer matches the Windows language, lets you pick the install folder and creates the shortcuts.',
     'install.step3.title': 'Let the assistant install components',
     'install.step3.desc':
       'FFmpeg, yt-dlp, Python and faster-whisper come from their official sources. Ollama remains optional.',
     'install.step4.title': 'Import your first video',
     'install.step4.desc':
       'ClipForge is ready. You can close the window during a render: it keeps running in the background.',
-    'install.card.title': 'ClipForge 1.1.0',
+    'install.card.title': 'ClipForge 1.2.0',
     'install.card.desc': 'Windows 10 or 11 · 64-bit · around 120 MB · free',
     'install.card.download': 'Download the .exe',
     'install.card.releases': 'All versions',
@@ -197,7 +219,7 @@ const translations = {
       'Yes. The app and its features are free. It relies on open-source tools and local AI; no subscription is required.',
     'faq.q2': 'Are my videos uploaded to the Internet?',
     'faq.a2':
-      'No. Video, transcription and rendering stay on your computer. A connection is only used to download components, the transcription model or a public YouTube video.',
+      'Editing, transcription and rendering stay on your computer. A connection is used to download components or a public YouTube video. If you enable automatic publishing, only finished clips are sent to the networks you connected.',
     'faq.q3': 'Why does Windows show a warning?',
     'faq.a3':
       'The installer is not signed with a commercial certificate, so SmartScreen may ask for confirmation. Only download the file from this page or the project’s GitHub Releases page.',
@@ -213,6 +235,9 @@ const translations = {
     'faq.q7': 'Can I use a YouTube video?',
     'faq.a7':
       'Only if you created the video or hold the necessary rights. ClipForge only accesses public content and never bypasses protections.',
+    'faq.q8': 'How does automatic publishing work?',
+    'faq.a8':
+      'Connect your accounts from the Social media tab, create a folder with the accounts you want, then link that folder to a project. Every finished clip is scheduled to the folder networks using the configured delay. Credentials are encrypted locally with the Windows vault and never sent back to the interface.',
     'band.title': 'Ready to transform your next video?',
     'band.desc': 'Install ClipForge, import a source and let the local studio do the rest.',
     'band.download': 'Download ClipForge',

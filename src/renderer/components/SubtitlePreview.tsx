@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { Pause, Play, RotateCcw } from 'lucide-react';
+import { Check, Pause, Play, RotateCcw, Trash2 } from 'lucide-react';
 import {
   buildCaptionCues,
   captionCharCapacity,
   hexToRgba,
   layoutCaptionLines,
   SUBTITLE_FONTS,
-  SUBTITLE_PRESETS,
+  type SubtitlePresetView,
 } from '../../shared/catalog';
 import type { AspectRatio, SubtitleStyle, WordTiming } from '../../shared/types';
 import { useApp } from '../state/AppContext';
@@ -215,12 +215,14 @@ export function SubtitlePreview({
   height = 520,
   showControls = true,
   rounded = true,
+  backgroundImage = null,
 }: {
   style: SubtitleStyle;
   aspect?: AspectRatio;
   height?: number;
   showControls?: boolean;
   rounded?: boolean;
+  backgroundImage?: string | null;
 }) {
   const { words, total } = useDemoWords();
   const [time, setTime] = useState(0);
@@ -270,14 +272,23 @@ export function SubtitlePreview({
     <div className="subs-preview">
       <div className={`subs-stage ${rounded ? 'subs-stage-rounded' : ''}`} style={stageStyle}>
         <div className="subs-stage-bg">
-          <div className="subs-orb subs-orb-1" />
-          <div className="subs-orb subs-orb-2" />
-          <div className="subs-orb subs-orb-3" />
-          <div className="subs-grid" />
-          <div className="subs-person">
-            <div className="subs-person-head" />
-            <div className="subs-person-body" />
-          </div>
+          {backgroundImage ? (
+            <>
+              <img className="subs-stage-photo" src={backgroundImage} alt="" />
+              <div className="subs-stage-scrim" />
+            </>
+          ) : (
+            <>
+              <div className="subs-orb subs-orb-1" />
+              <div className="subs-orb subs-orb-2" />
+              <div className="subs-orb subs-orb-3" />
+              <div className="subs-grid" />
+              <div className="subs-person">
+                <div className="subs-person-head" />
+                <div className="subs-person-body" />
+              </div>
+            </>
+          )}
         </div>
         <SubtitleOverlay style={style} words={words} currentTime={time} />
         {showControls && (
@@ -322,6 +333,48 @@ function ColorField({
   );
 }
 
+function FontPicker({ value, onChange }: { value: string; onChange: (font: string) => void }) {
+  const { t } = useApp();
+  const bundled = SUBTITLE_FONTS.filter((font) => font.bundled);
+  const system = SUBTITLE_FONTS.filter((font) => !font.bundled);
+  return (
+    <div className="font-picker">
+      <div className="font-grid">
+        {bundled.map((font) => (
+          <button
+            key={font.id}
+            type="button"
+            className={`font-card ${value === font.id ? 'is-active' : ''}`}
+            onClick={() => onChange(font.id)}
+            style={{ fontFamily: `'${font.id}', 'Montserrat', sans-serif` }}
+          >
+            <span className="font-card-check">{value === font.id && <Check size={11} strokeWidth={3} />}</span>
+            <span className="font-card-sample">Aa</span>
+            <span className="font-card-name">{font.label}</span>
+          </button>
+        ))}
+      </div>
+      <details className="font-more">
+        <summary>{t('subs.moreFonts')}</summary>
+        <div className="font-chips">
+          {system.map((font) => (
+            <button
+              key={font.id}
+              type="button"
+              className={`font-chip ${value === font.id ? 'is-active' : ''}`}
+              onClick={() => onChange(font.id)}
+              style={{ fontFamily: `'${font.id}', sans-serif` }}
+            >
+              {value === font.id && <Check size={11} strokeWidth={3} />}
+              {font.label}
+            </button>
+          ))}
+        </div>
+      </details>
+    </div>
+  );
+}
+
 export function SubtitleEditor({
   style,
   onChange,
@@ -331,31 +384,12 @@ export function SubtitleEditor({
 }) {
   const { t } = useApp();
   const patch = (p: Partial<SubtitleStyle>) => onChange({ ...style, ...p });
-  const bundled = SUBTITLE_FONTS.filter((f) => f.bundled);
-  const system = SUBTITLE_FONTS.filter((f) => !f.bundled);
 
   return (
     <div className="subs-editor-grid">
       <div className="subs-editor-block">
         <div className="editor-block-title">{t('subs.font')}</div>
-        <div className="editor-row">
-          <select className="input" value={style.font} onChange={(e) => patch({ font: e.target.value })}>
-            <optgroup label="ClipForge">
-              {bundled.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.label}
-                </option>
-              ))}
-            </optgroup>
-            <optgroup label="Windows">
-              {system.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.label}
-                </option>
-              ))}
-            </optgroup>
-          </select>
-        </div>
+        <FontPicker value={style.font} onChange={(font) => patch({ font })} />
         <div className="slider-row">
           <div className="slider-head">
             <span className="field-label">{t('subs.fontSize')}</span>
@@ -516,48 +550,69 @@ export function SubtitleEditor({
 }
 
 export function PresetGrid({
+  presets,
   activePreset,
   onSelect,
+  onDelete,
 }: {
+  presets: SubtitlePresetView[];
   activePreset: string;
-  onSelect: (style: SubtitleStyle) => void;
+  onSelect: (preset: SubtitlePresetView) => void;
+  onDelete?: (preset: SubtitlePresetView) => void;
 }) {
   const { t } = useApp();
   return (
     <div className="preset-grid">
-      {SUBTITLE_PRESETS.map((preset) => (
-        <button
-          key={preset.id}
-          type="button"
-          className={`preset-card ${activePreset === preset.id ? 'is-active' : ''}`}
-          onClick={() => onSelect({ ...preset.style })}
-        >
-          <div className="preset-sample" style={{ background: 'linear-gradient(135deg,#15171c,#1d222b 55%,#2a3342)' }}>
-            <span
-              style={{
-                fontFamily: `'${preset.style.font}', 'Montserrat', sans-serif`,
-                color: preset.style.color,
-                fontWeight: preset.style.bold ? 700 : 400,
-                textTransform: preset.style.uppercase ? 'uppercase' : 'none',
-                textShadow:
-                  preset.style.outlineWidth >= 5
-                    ? `0 0 2px ${preset.style.outlineColor}, 0 2px 0 ${preset.style.outlineColor}`
-                    : '0 1px 4px rgba(0,0,0,.6)',
-                background: preset.style.background
-                  ? hexToRgba(preset.style.backgroundColor, preset.style.backgroundOpacity)
-                  : 'transparent',
-                padding: preset.style.background ? '2px 8px' : 0,
-                borderRadius: 6,
-                fontSize: clamp(preset.style.fontSize * 0.25, 11, 22),
-                letterSpacing: preset.style.letterSpacing * 0.4,
-              }}
+      {presets.map((preset) => (
+        <div key={preset.id} className={`preset-card-wrap ${activePreset === preset.id ? 'is-active' : ''}`}>
+          <button
+            type="button"
+            className="preset-card"
+            onClick={() => onSelect(preset)}
+          >
+            <div className="preset-sample" style={{ background: 'linear-gradient(135deg,#15171c,#1d222b 55%,#2a3342)' }}>
+              <span
+                style={{
+                  fontFamily: `'${preset.style.font}', 'Montserrat', sans-serif`,
+                  color: preset.style.color,
+                  fontWeight: preset.style.bold ? 700 : 400,
+                  textTransform: preset.style.uppercase ? 'uppercase' : 'none',
+                  textShadow:
+                    preset.style.outlineWidth >= 5
+                      ? `0 0 2px ${preset.style.outlineColor}, 0 2px 0 ${preset.style.outlineColor}`
+                      : '0 1px 4px rgba(0,0,0,.6)',
+                  background: preset.style.background
+                    ? hexToRgba(preset.style.backgroundColor, preset.style.backgroundOpacity)
+                    : 'transparent',
+                  padding: preset.style.background ? '2px 8px' : 0,
+                  borderRadius: 6,
+                  fontSize: clamp(preset.style.fontSize * 0.25, 11, 22),
+                  letterSpacing: preset.style.letterSpacing * 0.4,
+                }}
+              >
+                Aa <span style={{ color: preset.style.highlightColor }}>Clip</span>
+              </span>
+            </div>
+            <div className="preset-name">
+              {preset.custom ? preset.name : t(preset.labelKey as any)}
+              {preset.custom && <span className="preset-tag">{t('common.custom')}</span>}
+            </div>
+            <div className="preset-desc">
+              {preset.custom ? t('subs.customPresetDesc') : t(preset.descKey as any)}
+            </div>
+          </button>
+          {preset.custom && onDelete && (
+            <button
+              type="button"
+              className="preset-delete"
+              title={t('subs.deletePreset')}
+              aria-label={t('subs.deletePreset')}
+              onClick={() => onDelete(preset)}
             >
-              Aa <span style={{ color: preset.style.highlightColor }}>Clip</span>
-            </span>
-          </div>
-          <div className="preset-name">{t(preset.labelKey as any)}</div>
-          <div className="preset-desc">{t(preset.descKey as any)}</div>
-        </button>
+              <Trash2 size={12} />
+            </button>
+          )}
+        </div>
       ))}
     </div>
   );

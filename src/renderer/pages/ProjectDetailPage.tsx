@@ -11,20 +11,24 @@ import {
   Hourglass,
   Info,
   Loader2,
+  Palette,
   Pause,
+  Pencil,
   Play,
   PlayCircle,
   RefreshCw,
   RotateCcw,
   Save,
   Scissors,
+  Share2,
   Sparkles,
   Timer,
   TriangleAlert,
   Wand2,
   X,
 } from 'lucide-react';
-import { formatDuration, SUBTITLE_PRESETS } from '../../shared/catalog';
+import { formatDuration, resolveSubtitleStyleFor } from '../../shared/catalog';
+import { getSocialPlatform } from '../../shared/social';
 import { estimateProcessing, estimateRemainingSeconds } from '../../shared/estimate';
 import { mediaUrl } from '../../shared/media';
 import type { Passage, ProjectDetail, SubtitleStyle } from '../../shared/types';
@@ -35,12 +39,14 @@ import {
   EmptyState,
   Modal,
   ProgressBar,
+  Select,
   Spinner,
   StatusBadge,
   StepPills,
 } from '../components/ui';
 import { ClipCard } from '../components/ClipCard';
 import { ClipEditor } from '../components/ClipEditor';
+import { SubtitleStyleModal } from '../components/SubtitleStyleModal';
 
 export function ProjectDetailPage() {
   const {
@@ -49,18 +55,25 @@ export function ProjectDetailPage() {
     projectId,
     queue,
     projects,
+    social,
     navigate,
     pushToast,
     passagesVersion,
     bumpGlobal,
     refreshQueue,
     refreshProjects,
+    refreshSocial,
   } = useApp();
   const [detail, setDetail] = useState<ProjectDetail | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [startingRender, setStartingRender] = useState(false);
   const [editingPassage, setEditingPassage] = useState<Passage | null>(null);
+  const [styleModalOpen, setStyleModalOpen] = useState(false);
+  const [renameOpen, setRenameOpen] = useState(false);
+  const [renameName, setRenameName] = useState('');
+  const [savingName, setSavingName] = useState(false);
+  const [changingFolder, setChangingFolder] = useState(false);
   const [preview, setPreview] = useState<{ open: boolean; loading: boolean; url: string | null; error: string | null }>({
     open: false,
     loading: false,
@@ -113,9 +126,9 @@ export function ProjectDetailPage() {
   const isFailed = status === 'failed';
 
   const previewStyle: SubtitleStyle = useMemo(() => {
-    const preset = SUBTITLE_PRESETS.find((p) => p.id === liveProject?.params.subtitlePreset);
-    return preset ? { ...preset.style } : settings.subtitleStyle;
-  }, [liveProject?.params.subtitlePreset, settings.subtitleStyle]);
+    if (!liveProject) return settings.subtitleStyle;
+    return resolveSubtitleStyleFor(liveProject.params, settings);
+  }, [liveProject, settings]);
 
   const remaining = isRunning && task ? estimateRemainingSeconds(task.startedAt, progress) : null;
 
@@ -186,6 +199,55 @@ export function ProjectDetailPage() {
       setStartingRender(false);
     }
   };
+
+  const saveProjectName = async () => {
+    if (!liveProject) return;
+    const title = renameName.trim();
+    if (!title) {
+      pushToast('warning', t('project.nameRequired'));
+      return;
+    }
+    setSavingName(true);
+    try {
+      const updated = await window.clipforge.projects.updateMeta(liveProject.id, { title });
+      setDetail((prev) => (prev ? { ...prev, project: updated } : prev));
+      await refreshProjects();
+      setRenameOpen(false);
+      pushToast('success', t('project.nameSaved'));
+    } catch (err) {
+      pushToast('error', t('common.error'), errorText(err));
+    } finally {
+      setSavingName(false);
+    }
+  };
+
+  const updateProjectFolder = async (folderId: string) => {
+    if (!liveProject) return;
+    setChangingFolder(true);
+    try {
+      const normalized = folderId === 'none' ? null : folderId;
+      await window.clipforge.social.updateProjectFolder(liveProject.id, normalized);
+      setDetail((prev) => (prev ? { ...prev, project: { ...prev.project, folderId: normalized } } : prev));
+      await Promise.all([refreshProjects(), refreshSocial()]);
+      pushToast('success', t('project.publishSaved'));
+    } catch (err) {
+      pushToast('error', t('common.error'), errorText(err));
+    } finally {
+      setChangingFolder(false);
+    }
+  };
+
+  const projectPublishFolder = liveProject?.folderId
+    ? social?.folders.find((folder) => folder.id === liveProject.folderId) ?? null
+    : null;
+  const projectFolderOptions = [
+    { value: 'none', label: t('project.publishNoFolder') },
+    ...(social?.folders ?? []).map((folder) => ({
+      value: folder.id,
+      label: folder.name,
+      description: t('project.publishAccounts', { n: folder.accountIds.length }),
+    })),
+  ];
 
   if (!projectId) {
     return (
@@ -270,6 +332,21 @@ export function ProjectDetailPage() {
                 )}
               </div>
               <div className="project-hero-actions">
+                <button type="button" className="btn btn-outline" onClick={() => setStyleModalOpen(true)}>
+                  <Palette size={15} />
+                  {t('project.customizeSubtitles')}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => {
+                    setRenameName(liveProject.title);
+                    setRenameOpen(true);
+                  }}
+                >
+                  <Pencil size={15} />
+                  {t('project.rename')}
+                </button>
                 {isAwaitingReview && (
                   <button
                     type="button"
@@ -340,6 +417,67 @@ export function ProjectDetailPage() {
               <div className="project-hero-progress-label">
                 {(t as (k: string) => string)(`step.${Math.max(0, Math.min(7, step))}`)}
               </div>
+            </div>
+          </div>
+
+          <div className="project-publish-card">
+            <div className="project-publish-head">
+              <span className="project-publish-icon">
+                <Share2 size={19} />
+              </span>
+              <div>
+                <strong>{t('project.publishTitle')}</strong>
+                <span>{t('project.publishDesc')}</span>
+              </div>
+              {projectPublishFolder && (
+                <div className="project-publish-badges">
+                  <Chip tone={projectPublishFolder.enabled ? (projectPublishFolder.autoPublish ? 'green' : 'amber') : 'neutral'}>
+                    {projectPublishFolder.enabled
+                      ? projectPublishFolder.autoPublish
+                        ? t('project.publishAuto')
+                        : t('social.accountPaused')
+                      : t('project.publishPaused')}
+                  </Chip>
+                  <Chip tone="violet">{t('project.publishAccounts', { n: projectPublishFolder.accountIds.length })}</Chip>
+                </div>
+              )}
+            </div>
+            <div className="project-publish-controls">
+              <div className="project-publish-select">
+                <Select
+                  value={liveProject.folderId ?? 'none'}
+                  options={projectFolderOptions}
+                  onChange={(value) => void updateProjectFolder(value)}
+                  disabled={changingFolder}
+                  ariaLabel={t('project.publishFolder')}
+                />
+                {changingFolder && <Spinner size={15} />}
+              </div>
+              <div className="project-publish-accounts">
+                {projectPublishFolder ? (
+                  projectPublishFolder.accountIds.slice(0, 6).map((accountId) => {
+                    const account = social?.accounts.find((item) => item.id === accountId);
+                    if (!account) return null;
+                    return (
+                      <span key={account.id} className="social-account-pill">
+                        <span
+                          className="social-platform-dot"
+                          style={{ background: getSocialPlatform(account.platform)?.color ?? '#8B5CF6' }}
+                        />
+                        {account.name}
+                      </span>
+                    );
+                  })
+                ) : (
+                  <span className="social-muted">
+                    {(social?.folders.length ?? 0) === 0 ? t('new.publishNoFolder') : t('project.publishNoFolder')}
+                  </span>
+                )}
+              </div>
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => navigate('social')}>
+                <Share2 size={14} />
+                {t('project.publishManage')}
+              </button>
             </div>
           </div>
 
@@ -533,6 +671,57 @@ export function ProjectDetailPage() {
           <video className="preview-video" src={preview.url} controls autoPlay playsInline />
         )}
       </Modal>
+
+      <Modal
+        open={renameOpen}
+        title={t('project.renameTitle')}
+        subtitle={t('project.renameDesc')}
+        icon={<Pencil size={19} />}
+        size="sm"
+        onClose={() => setRenameOpen(false)}
+        footer={
+          <>
+            <button type="button" className="btn btn-ghost" onClick={() => setRenameOpen(false)} disabled={savingName}>
+              {t('common.cancel')}
+            </button>
+            <button type="button" className="btn btn-primary" onClick={() => void saveProjectName()} disabled={savingName}>
+              {savingName ? <Spinner size={16} /> : <Save size={16} />}
+              {t('common.save')}
+            </button>
+          </>
+        }
+      >
+        <label className="field">
+          <span className="field-label">{t('new.projectName')}</span>
+          <input
+            className="input"
+            value={renameName}
+            placeholder={t('project.renamePlaceholder')}
+            maxLength={160}
+            onChange={(event) => setRenameName(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') void saveProjectName();
+            }}
+          />
+        </label>
+      </Modal>
+
+      {liveProject && (
+        <SubtitleStyleModal
+          open={styleModalOpen}
+          initialStyle={previewStyle}
+          aspect={liveProject.params.aspect}
+          backgroundImage={
+            liveProject.thumbnailPath ? mediaUrl(liveProject.thumbnailPath, liveProject.updatedAt) : null
+          }
+          onClose={() => setStyleModalOpen(false)}
+          onApply={async (style) => {
+            const updated = await window.clipforge.projects.updateSubtitleStyle(liveProject.id, style);
+            setDetail((prev) => (prev ? { ...prev, project: updated } : prev));
+            await refreshProjects();
+          }}
+        />
+      )}
 
       {liveProject && (
         <ClipEditor

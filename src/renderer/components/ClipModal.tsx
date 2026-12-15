@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   Captions,
+  Check,
   Download,
   FolderOpen,
   Layers,
@@ -8,11 +10,13 @@ import {
   Play,
   RefreshCw,
   Save,
+  Share2,
   Trash2,
   X,
 } from 'lucide-react';
 import type { ClipDetail, SubtitleStyle } from '../../shared/types';
 import { formatBytes, formatDuration, SUBTITLE_PRESETS } from '../../shared/catalog';
+import { getSocialPlatform } from '../../shared/social';
 import { mediaUrl } from '../../shared/media';
 import { useApp } from '../state/AppContext';
 import { errorText, formatDate } from '../lib/helpers';
@@ -29,11 +33,17 @@ export function ClipModal() {
     refreshClips,
     refreshStats,
     refreshProjects,
+    refreshSocial,
+    social,
+    projects,
+    navigate,
   } = useApp();
   const [detail, setDetail] = useState<ClipDetail | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<'details' | 'subtitles'>('details');
+  const [tab, setTab] = useState<'details' | 'subtitles' | 'publish'>('details');
+  const [publishSelection, setPublishSelection] = useState<string[]>([]);
+  const [publishing, setPublishing] = useState(false);
   const [draftStyle, setDraftStyle] = useState<SubtitleStyle>(settings.subtitleStyle);
   const [meta, setMeta] = useState({ name: '', title: '', hook: '', description: '', hashtags: '' });
   const [savingMeta, setSavingMeta] = useState(false);
@@ -84,6 +94,60 @@ export function ClipModal() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clipId, clipModal?.nonce]);
+
+  const publishProject = useMemo(
+    () => (detail ? projects.find((project) => project.id === detail.projectId) ?? null : null),
+    [detail, projects],
+  );
+  const publishFolder = useMemo(
+    () => (publishProject?.folderId ? social?.folders.find((folder) => folder.id === publishProject.folderId) ?? null : null),
+    [publishProject, social?.folders],
+  );
+  const publishBlocked = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const job of social?.jobs ?? []) {
+      if (!detail || job.clipId !== detail.id) continue;
+      if (job.status === 'scheduled' || job.status === 'publishing' || job.status === 'published') {
+        map.set(job.accountId, job.status);
+      }
+    }
+    return map;
+  }, [social?.jobs, detail]);
+  const publishAccounts = useMemo(
+    () => (social?.accounts ?? []).filter((account) => account.enabled),
+    [social?.accounts],
+  );
+
+  useEffect(() => {
+    if (!detail || tab !== 'publish') return;
+    const available = publishAccounts.filter((account) => !publishBlocked.has(account.id));
+    const preferred = publishFolder
+      ? available.filter((account) => publishFolder.accountIds.includes(account.id))
+      : available;
+    setPublishSelection(preferred.map((account) => account.id));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [detail?.id, tab, publishAccounts.length, publishFolder?.id, publishBlocked.size]);
+
+  const publishClip = async () => {
+    if (!detail || publishSelection.length === 0) {
+      pushToast('warning', t('clips.publishSelect'));
+      return;
+    }
+    setPublishing(true);
+    try {
+      const count = await window.clipforge.social.publishClip({
+        clipId: detail.id,
+        accountIds: publishSelection,
+        immediate: true,
+      });
+      await refreshSocial();
+      if (count === 0) return;
+    } catch (err) {
+      pushToast('error', t('social.toast.failed'), errorText(err));
+    } finally {
+      setPublishing(false);
+    }
+  };
 
   if (!clipModal) return null;
 
@@ -276,6 +340,14 @@ export function ClipModal() {
                   <Captions size={15} />
                   {t('clips.subtitlesTab')}
                 </button>
+                <button
+                  type="button"
+                  className={`segmented-item ${tab === 'publish' ? 'is-active' : ''}`}
+                  onClick={() => setTab('publish')}
+                >
+                  <Share2 size={15} />
+                  {t('clips.publishTab')}
+                </button>
               </div>
             </div>
 
@@ -330,7 +402,7 @@ export function ClipModal() {
                     </button>
                   </div>
                 </div>
-              ) : (
+              ) : tab === 'subtitles' ? (
                 <div className="clip-substyle">
                   <div className="clip-substyle-scroll">
                     <div className="clip-style-preview">
@@ -357,6 +429,96 @@ export function ClipModal() {
                       {applyingStyle ? t('clips.applying') : t('clips.applySubtitles')}
                     </button>
                   </div>
+                </div>
+              ) : (
+                <div className="clip-publish">
+                  <div className="clip-publish-head">
+                    <div>
+                      <strong>{t('clips.publishTitle')}</strong>
+                      <span>{t('clips.publishDesc')}</span>
+                    </div>
+                    {publishFolder && <span className="chip chip-violet">{publishFolder.name}</span>}
+                  </div>
+
+                  {publishAccounts.length === 0 ? (
+                    <div className="clip-publish-empty">
+                      <Share2 size={22} />
+                      <span>{t('clips.publishNoAccounts')}</span>
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-sm"
+                        onClick={() => {
+                          closeClip();
+                          navigate('social');
+                        }}
+                      >
+                        {t('clips.publishManage')}
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="clip-publish-accounts">
+                        {publishAccounts.map((account) => {
+                          const blocked = publishBlocked.get(account.id);
+                          const selected = publishSelection.includes(account.id);
+                          const color = getSocialPlatform(account.platform)?.color ?? '#8B5CF6';
+                          return (
+                            <label
+                              key={account.id}
+                              className={`clip-publish-account ${selected ? 'is-selected' : ''} ${blocked ? 'is-blocked' : ''}`}
+                            >
+                              <input
+                                type="checkbox"
+                                disabled={!!blocked}
+                                checked={selected && !blocked}
+                                onChange={() => {
+                                  setPublishSelection((prev) =>
+                                    prev.includes(account.id)
+                                      ? prev.filter((id) => id !== account.id)
+                                      : [...prev, account.id],
+                                  );
+                                }}
+                              />
+                              <span className="social-platform-dot" style={{ background: color }} />
+                              <span className="clip-publish-account-text">
+                                <strong>{account.name}</strong>
+                                <small>{getSocialPlatform(account.platform)?.name}</small>
+                              </span>
+                              {blocked ? (
+                                <span className="chip chip-neutral">
+                                  {blocked === 'published' ? t('clips.publishAlready') : t('clips.publishQueued')}
+                                </span>
+                              ) : (
+                                <span className="clip-publish-check">
+                                  {selected && <Check size={12} strokeWidth={3} />}
+                                </span>
+                              )}
+                            </label>
+                          );
+                        })}
+                      </div>
+                      <div className="clip-publish-actions">
+                        <span className="hint">
+                          {publishFolder ? t('clips.publishFolderHint') : t('clips.publishAllAccounts')}
+                        </span>
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          onClick={() => void publishClip()}
+                          disabled={publishing || publishSelection.length === 0}
+                        >
+                          {publishing ? <Spinner size={16} /> : <Share2 size={16} />}
+                          {t('clips.publishNow')}
+                        </button>
+                      </div>
+                    </>
+                  )}
+                  {publishBlocked.size > 0 && publishAccounts.length > 0 && (
+                    <div className="clip-publish-note">
+                      <AlertTriangle size={13} />
+                      {t('social.toast.alreadyQueuedBody')}
+                    </div>
+                  )}
                 </div>
               )}
             </div>

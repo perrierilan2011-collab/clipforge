@@ -147,3 +147,6 @@
   .new-summary { position: static; }
   .source-preview { flex-wrap: wrap; }
 }
+
+/* Custom select inside the subtitle preset row */
+.preset-inline .select-trigger { flex: 1; min-width: 0; }

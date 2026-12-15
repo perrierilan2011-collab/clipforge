@@ -725,6 +725,24 @@ svg {
   line-height: 1.6;
 }
 
+.brand-section {
+  padding-top: 0;
+}
+
+.brand-banner {
+  margin: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+}
+
+.brand-banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .install-card {
   position: sticky;
   top: 86px;

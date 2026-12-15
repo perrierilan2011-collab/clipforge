@@ -5,13 +5,16 @@ import {
   ASPECTS,
   CLIP_STYLES,
   DEFAULT_SUBTITLE_STYLE,
+  isCustomPresetId,
   QUALITIES,
+  resolveSubtitleStyleFor,
   SUBTITLE_FONTS,
   SUBTITLE_PRESETS,
   WHISPER_LANGUAGES,
   WHISPER_MODELS,
 } from '../shared/catalog';
 import type {
+  CustomSubtitlePreset,
   GenerationParams,
   Settings,
   SubtitleStyle,
@@ -44,6 +47,17 @@ export function defaultSettings(): Settings {
     launchAtLogin: false,
     notifications: true,
     subtitleStyle: { ...DEFAULT_SUBTITLE_STYLE },
+    customPresets: [],
+    socialSettings: {
+      enabled: true,
+      defaultDelaySeconds: 300,
+      defaultJitterSeconds: 30,
+      defaultStartDelaySeconds: 60,
+      defaultMaxPerDay: 0,
+      retryLimit: 3,
+      retryDelayMinutes: 10,
+      notifyOnPublish: true,
+    },
     autoResume: false,
     keepSourceFiles: true,
     updateFeedUrl: '',
@@ -68,11 +82,14 @@ export function normalizeSubtitleStyle(input: Partial<SubtitleStyle> | undefined
   const merged = { ...base, ...(input ?? {}) };
   const presetIds = new Set(SUBTITLE_PRESETS.map((p) => p.id));
   const fontIds = new Set(SUBTITLE_FONTS.map((f) => f.id));
+  const preset = typeof merged.preset === 'string' && (presetIds.has(merged.preset) || isCustomPresetId(merged.preset))
+    ? merged.preset
+    : base.preset;
   const position = merged.position === 'top' || merged.position === 'center' || merged.position === 'bottom'
     ? merged.position
     : base.position;
   return {
-    preset: typeof merged.preset === 'string' && presetIds.has(merged.preset) ? merged.preset : base.preset,
+    preset,
     font: typeof merged.font === 'string' && fontIds.has(merged.font) ? merged.font : base.font,
     fontSize: Math.round(clampNumber(merged.fontSize, 20, 140, base.fontSize)),
     bold: !!merged.bold,
@@ -90,6 +107,50 @@ export function normalizeSubtitleStyle(input: Partial<SubtitleStyle> | undefined
     backgroundOpacity: Math.round(clampNumber(merged.backgroundOpacity, 0, 100, base.backgroundOpacity)),
     animation: !!merged.animation,
     letterSpacing: Math.round(clampNumber(merged.letterSpacing, -5, 15, base.letterSpacing)),
+  };
+}
+
+export function normalizeCustomPresets(input: unknown): CustomSubtitlePreset[] {
+  if (!Array.isArray(input)) return [];
+  const out: CustomSubtitlePreset[] = [];
+  const seen = new Set<string>();
+  for (const raw of input) {
+    if (!raw || typeof raw !== 'object') continue;
+    const item = raw as Partial<CustomSubtitlePreset>;
+    const id = typeof item.id === 'string' ? item.id.trim() : '';
+    if (!isCustomPresetId(id) || seen.has(id)) continue;
+    const name = String(item.name ?? '').trim().slice(0, 40);
+    if (!name) continue;
+    const base = { ...DEFAULT_SUBTITLE_STYLE, preset: id };
+    const style = normalizeSubtitleStyle(item.style, base);
+    out.push({
+      id,
+      name,
+      style: { ...style, preset: id },
+      createdAt:
+        typeof item.createdAt === 'number' && Number.isFinite(item.createdAt)
+          ? item.createdAt
+          : Date.now(),
+    });
+    seen.add(id);
+  }
+  return out;
+}
+
+export function normalizeSocialSettings(
+  input: Partial<Settings['socialSettings']> | undefined,
+  base: Settings['socialSettings'],
+): Settings['socialSettings'] {
+  const merged = { ...base, ...(input ?? {}) };
+  return {
+    enabled: merged.enabled !== false,
+    defaultDelaySeconds: Math.round(clampNumber(merged.defaultDelaySeconds, 0, 604800, base.defaultDelaySeconds)),
+    defaultJitterSeconds: Math.round(clampNumber(merged.defaultJitterSeconds, 0, 3600, base.defaultJitterSeconds)),
+    defaultStartDelaySeconds: Math.round(clampNumber(merged.defaultStartDelaySeconds, 0, 86400, base.defaultStartDelaySeconds)),
+    defaultMaxPerDay: Math.round(clampNumber(merged.defaultMaxPerDay, 0, 1000, base.defaultMaxPerDay)),
+    retryLimit: Math.round(clampNumber(merged.retryLimit, 0, 20, base.retryLimit)),
+    retryDelayMinutes: Math.round(clampNumber(merged.retryDelayMinutes, 1, 1440, base.retryDelayMinutes)),
+    notifyOnPublish: merged.notifyOnPublish !== false,
   };
 }
 
@@ -145,6 +206,11 @@ export function getSettings(): Settings {
     stored.subtitleStyle as Partial<SubtitleStyle> | undefined,
     defaults.subtitleStyle,
   );
+  merged.customPresets = normalizeCustomPresets(stored.customPresets);
+  merged.socialSettings = normalizeSocialSettings(
+    stored.socialSettings as Partial<Settings['socialSettings']> | undefined,
+    defaults.socialSettings,
+  );
   // Sanitize / repair stored values.
   settingsCache = sanitizeSettings(merged, defaults);
   if (!settingsCache.clipsDir || !fs.existsSync(settingsCache.clipsDir)) {
@@ -177,6 +243,8 @@ function sanitizeSettings(s: Settings, defaults: Settings): Settings {
   next.concurrentJobs = Math.round(clampNumber(next.concurrentJobs, 1, 4, defaults.concurrentJobs));
   next.updateFeedUrl = typeof next.updateFeedUrl === 'string' ? next.updateFeedUrl.trim() : '';
   if (typeof next.clipsDir !== 'string' || !next.clipsDir.trim()) next.clipsDir = defaults.clipsDir;
+  next.customPresets = normalizeCustomPresets(next.customPresets);
+  next.socialSettings = normalizeSocialSettings(next.socialSettings, defaults.socialSettings);
   return next;
 }
 
@@ -186,6 +254,12 @@ export function updateSettings(patch: Partial<Settings>): Settings {
   const candidate: Settings = { ...current, ...patch };
   if (patch.subtitleStyle) {
     candidate.subtitleStyle = normalizeSubtitleStyle(patch.subtitleStyle, current.subtitleStyle);
+  }
+  if (patch.customPresets) {
+    candidate.customPresets = normalizeCustomPresets(patch.customPresets);
+  }
+  if (patch.socialSettings) {
+    candidate.socialSettings = normalizeSocialSettings(patch.socialSettings, current.socialSettings);
   }
   const next = sanitizeSettings(candidate, defaults);
   if (patch.clipsDir !== undefined) {
@@ -213,6 +287,8 @@ export function updateSettings(patch: Partial<Settings>): Settings {
     'launchAtLogin',
     'notifications',
     'subtitleStyle',
+    'customPresets',
+    'socialSettings',
     'autoResume',
     'keepSourceFiles',
     'updateFeedUrl',
@@ -249,12 +325,7 @@ export function applyLaunchAtLogin(enabled: boolean): void {
 
 /** Resolve the subtitle style to use for a project render. */
 export function resolveSubtitleStyle(params: GenerationParams, settings: Settings): SubtitleStyle {
-  if (params.subtitlePreset === settings.subtitleStyle.preset) {
-    return { ...settings.subtitleStyle };
-  }
-  const preset = SUBTITLE_PRESETS.find((p) => p.id === params.subtitlePreset);
-  if (preset) return { ...preset.style };
-  return { ...settings.subtitleStyle };
+  return resolveSubtitleStyleFor(params, settings);
 }
 
 export function defaultGenerationParams(settings: Settings): GenerationParams {
@@ -275,6 +346,17 @@ export function defaultGenerationParams(settings: Settings): GenerationParams {
 export function normalizeGenerationParams(input: Partial<GenerationParams> | undefined, settings: Settings): GenerationParams {
   const base = defaultGenerationParams(settings);
   const p = { ...base, ...(input ?? {}) };
+  const validPresets = new Set([
+    ...SUBTITLE_PRESETS.map((s) => s.id),
+    ...(settings.customPresets ?? []).map((s) => s.id),
+    base.subtitlePreset,
+  ]);
+  const subtitlePreset = validPresets.has(p.subtitlePreset) ? p.subtitlePreset : base.subtitlePreset;
+  const baseStyle = resolveSubtitleStyleFor({ subtitlePreset, subtitleStyle: null }, settings);
+  const subtitleStyle =
+    p.subtitleStyle && typeof p.subtitleStyle === 'object'
+      ? normalizeSubtitleStyle(p.subtitleStyle, baseStyle)
+      : undefined;
   const out: GenerationParams = {
     clipCount: Math.round(clampNumber(p.clipCount, 1, 50, base.clipCount)),
     clipDuration: Math.round(clampNumber(p.clipDuration, 5, 300, base.clipDuration)),
@@ -288,7 +370,8 @@ export function normalizeGenerationParams(input: Partial<GenerationParams> | und
       vignette: !!p.effects?.vignette,
     },
     subtitlesEnabled: p.subtitlesEnabled !== false,
-    subtitlePreset: SUBTITLE_PRESETS.some((s) => s.id === p.subtitlePreset) ? p.subtitlePreset : base.subtitlePreset,
+    subtitlePreset,
+    subtitleStyle: subtitleStyle ? { ...subtitleStyle, preset: subtitlePreset } : undefined,
     reviewBeforeRender: !!p.reviewBeforeRender,
   };
   return out;

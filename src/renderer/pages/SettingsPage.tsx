@@ -37,6 +37,7 @@ import {
   PageHeader,
   ProgressBar,
   Segmented,
+  Select,
   Spinner,
   StatusBadge,
   Toggle,
@@ -450,6 +451,15 @@ export function SettingsPage() {
                               {t('deps.downloadModel')}
                             </button>
                           )}
+                          <button
+                            type="button"
+                            className="icon-btn model-folder-btn"
+                            title={t('settings.openModelFolder')}
+                            aria-label={t('settings.openModelFolder')}
+                            onClick={() => void window.clipforge.deps.openModel('whisper', model.id)}
+                          >
+                            <FolderOpen size={15} />
+                          </button>
                         </div>
                       </div>
                     );
@@ -459,43 +469,40 @@ export function SettingsPage() {
                 <div className="settings-two-col">
                   <label className="field">
                     <span className="field-label">{t('settings.whisperLanguage')}</span>
-                    <select
-                      className="input"
+                    <Select
                       value={settings.whisperLanguage}
-                      onChange={(e) => void saveSettings({ whisperLanguage: e.target.value }, { silent: true })}
-                    >
-                      {WHISPER_LANGUAGES.map((lang) => (
-                        <option key={lang.id} value={lang.id}>
-                          {lang.label}
-                        </option>
-                      ))}
-                    </select>
+                      options={WHISPER_LANGUAGES.map((lang) => ({ value: lang.id, label: lang.label }))}
+                      onChange={(value) => void saveSettings({ whisperLanguage: value }, { silent: true })}
+                      ariaLabel={t('settings.whisperLanguage')}
+                    />
                     <span className="hint">{t('settings.whisperLanguageDesc')}</span>
                   </label>
                   <label className="field">
                     <span className="field-label">{t('settings.whisperDevice')}</span>
-                    <select
-                      className="input"
+                    <Select
                       value={settings.whisperDevice}
-                      onChange={(e) => void saveSettings({ whisperDevice: e.target.value as any }, { silent: true })}
-                    >
-                      <option value="auto">{t('settings.device.auto')}</option>
-                      <option value="cpu">{t('settings.device.cpu')}</option>
-                      <option value="cuda">{t('settings.device.cuda')}</option>
-                    </select>
+                      options={[
+                        { value: 'auto', label: t('settings.device.auto') },
+                        { value: 'cpu', label: t('settings.device.cpu') },
+                        { value: 'cuda', label: t('settings.device.cuda') },
+                      ]}
+                      onChange={(value) => void saveSettings({ whisperDevice: value as any }, { silent: true })}
+                      ariaLabel={t('settings.whisperDevice')}
+                    />
                   </label>
                   <label className="field">
                     <span className="field-label">{t('settings.whisperCompute')}</span>
-                    <select
-                      className="input"
+                    <Select
                       value={settings.whisperCompute}
-                      onChange={(e) => void saveSettings({ whisperCompute: e.target.value as any }, { silent: true })}
-                    >
-                      <option value="auto">{t('settings.compute.auto')}</option>
-                      <option value="int8">{t('settings.compute.int8')}</option>
-                      <option value="float16">{t('settings.compute.float16')}</option>
-                      <option value="int8_float16">{t('settings.compute.int8_float16')}</option>
-                    </select>
+                      options={[
+                        { value: 'auto', label: t('settings.compute.auto') },
+                        { value: 'int8', label: t('settings.compute.int8') },
+                        { value: 'float16', label: t('settings.compute.float16') },
+                        { value: 'int8_float16', label: t('settings.compute.int8_float16') },
+                      ]}
+                      onChange={(value) => void saveSettings({ whisperCompute: value as any }, { silent: true })}
+                      ariaLabel={t('settings.whisperCompute')}
+                    />
                   </label>
                 </div>
               </section>
@@ -590,6 +597,15 @@ export function SettingsPage() {
                                   {t('deps.downloadModel')}
                                 </button>
                               )}
+                              <button
+                                type="button"
+                                className="icon-btn model-folder-btn"
+                                title={t('settings.openModelFolder')}
+                                aria-label={t('settings.openModelFolder')}
+                                onClick={() => void window.clipforge.deps.openModel('ollama', model.id)}
+                              >
+                                <FolderOpen size={15} />
+                              </button>
                             </div>
                           </div>
                         );
@@ -635,17 +651,13 @@ export function SettingsPage() {
                     <h4>{t('settings.hwAccel')}</h4>
                     <p>{t('settings.hwAccelDesc')}</p>
                   </div>
-                  <select
-                    className="input select-md"
+                  <Select
                     value={settings.hwAccel}
-                    onChange={(e) => void saveSettings({ hwAccel: e.target.value as any }, { silent: true })}
-                  >
-                    {HW_ACCELS.map((hw) => (
-                      <option key={hw.id} value={hw.id}>
-                        {t(hw.labelKey as any)}
-                      </option>
-                    ))}
-                  </select>
+                    options={HW_ACCELS.map((hw) => ({ value: hw.id, label: t(hw.labelKey as any) }))}
+                    onChange={(value) => void saveSettings({ hwAccel: value as any }, { silent: true })}
+                    className="hw-accel-select"
+                    ariaLabel={t('settings.hwAccel')}
+                  />
                 </div>
                 <div className="hw-detect-row">
                   <div className="hw-detected">

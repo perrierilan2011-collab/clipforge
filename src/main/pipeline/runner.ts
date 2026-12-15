@@ -37,6 +37,7 @@ import { renderClip } from './render';
 import { buildSentences, synthesizeWords } from './transcript-utils';
 import { services } from '../services';
 import { broadcast, refreshTray } from '../events';
+import { publishing } from '../social/publishing';
 
 export const STEP_START = [0, 6, 34, 54, 60, 68, 93, 100];
 
@@ -58,6 +59,15 @@ function abortError(): Error {
   const err = new Error('ABORTED');
   err.name = 'AbortError';
   return err;
+}
+
+function enqueuePublishing(clipId: string): void {
+  try {
+    publishing.enqueueClip(clipId);
+  } catch (err) {
+    // Publishing must never interrupt a render.
+    log('warn', 'social', `Could not queue clip ${clipId} for publishing`, err);
+  }
 }
 
 function tr(settings: Settings, key: TranslationKey, vars?: Record<string, string | number>): string {
@@ -447,6 +457,7 @@ export async function runPipeline(ctx: RunnerContext): Promise<PipelineOutcome> 
         description: passage.description || '',
         hashtags: passage.hashtags ?? [],
       });
+      enqueuePublishing(existing.id);
       successCount++;
       report(5, (i + 1) / total, t('step.detail.finalizing'));
       continue;
@@ -550,6 +561,7 @@ export async function runPipeline(ctx: RunnerContext): Promise<PipelineOutcome> 
       }
       successCount++;
       broadcast('data:changed', { kind: 'clips', projectId: project.id, clipId });
+      enqueuePublishing(clipId);
       report(5, Math.min(0.999, (i + 1) / total), `${t('step.detail.render', { i: i + 1, n: total })} 100%`);
     } catch (err) {
       if (ctx.signal.aborted || isAbortLike(err, ctx.signal)) throw abortError();

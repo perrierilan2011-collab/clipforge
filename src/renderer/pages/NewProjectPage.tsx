@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -16,6 +16,7 @@ import {
   Plus,
   Quote,
   ScanFace,
+  Share2,
   ShieldCheck,
   Smartphone,
   Sparkles,
@@ -26,11 +27,11 @@ import {
   Zap,
 } from 'lucide-react';
 import {
+  allSubtitlePresets,
   CLIP_STYLES,
   formatBytes,
   formatDuration,
   QUALITIES,
-  SUBTITLE_PRESETS,
 } from '../../shared/catalog';
 import { estimateProcessing } from '../../shared/estimate';
 import type {
@@ -43,7 +44,8 @@ import type {
 import { mediaUrl } from '../../shared/media';
 import { useApp } from '../state/AppContext';
 import { errorText } from '../lib/helpers';
-import { Chip, PageHeader, Segmented, Spinner, Toggle } from '../components/ui';
+import { Chip, PageHeader, Segmented, Select, Spinner, Toggle } from '../components/ui';
+import { SubtitleStyleModal } from '../components/SubtitleStyleModal';
 
 const STYLE_ICONS: Record<ClipStyle, typeof Sparkles> = {
   auto: Sparkles,
@@ -58,7 +60,7 @@ const CLIP_COUNTS = [1, 3, 5, 10, 15];
 const CLIP_DURATIONS = [15, 30, 45, 60, 90];
 
 export function NewProjectPage() {
-  const { t, settings, navigate, pushToast, refreshProjects, refreshQueue, refreshStats, setSetupOpen } = useApp();
+  const { t, settings, social, navigate, pushToast, refreshProjects, refreshQueue, refreshStats, setSetupOpen } = useApp();
   const [sourceTab, setSourceTab] = useState<'youtube' | 'file'>('youtube');
   const [url, setUrl] = useState('');
   const [validating, setValidating] = useState(false);
@@ -66,6 +68,8 @@ export function NewProjectPage() {
   const [sourceError, setSourceError] = useState<string | null>(null);
   const [rights, setRights] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [projectName, setProjectName] = useState('');
+  const [folderId, setFolderId] = useState('none');
   const [countCustom, setCountCustom] = useState(false);
   const [durationCustom, setDurationCustom] = useState(false);
 
@@ -82,10 +86,16 @@ export function NewProjectPage() {
     reviewBeforeRender: false,
   }));
   const [subtitleStyle, setSubtitleStyle] = useState<SubtitleStyle>(settings.subtitleStyle);
+  const [styleModalOpen, setStyleModalOpen] = useState(false);
 
   const patch = (p: Partial<GenerationParams>) => setParams((prev) => ({ ...prev, ...p }));
   const meta = validation?.ok ? validation.meta : null;
   const canGenerate = !!validation?.ok && rights && !submitting;
+
+  useEffect(() => {
+    if (meta?.title && !projectName.trim()) setProjectName(meta.title.slice(0, 160));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [meta?.title]);
   const estimate = useMemo(
     () =>
       estimateProcessing({
@@ -172,6 +182,8 @@ export function NewProjectPage() {
     setSubmitting(true);
     try {
       const project = await window.clipforge.projects.create({
+        title: projectName.trim() || undefined,
+        folderId: folderId === 'none' ? null : folderId,
         source: {
           type: sourceTab,
           url: sourceTab === 'youtube' ? validation.sourceUrl ?? url : undefined,
@@ -179,7 +191,7 @@ export function NewProjectPage() {
           rightsConfirmed: rights,
         },
         meta,
-        params: { ...params, subtitlePreset: subtitleStyle.preset },
+        params: { ...params, subtitlePreset: subtitleStyle.preset, subtitleStyle },
       });
       await Promise.all([refreshProjects(), refreshQueue(), refreshStats()]);
       pushToast('success', t('toast.projectCreated'));
@@ -191,10 +203,29 @@ export function NewProjectPage() {
     }
   };
 
+  const subtitlePresets = useMemo(() => allSubtitlePresets(settings), [settings]);
   const selectedPreset = useMemo(
-    () => SUBTITLE_PRESETS.find((p) => p.id === subtitleStyle.preset),
-    [subtitleStyle.preset],
+    () => subtitlePresets.find((p) => p.id === subtitleStyle.preset),
+    [subtitlePresets, subtitleStyle.preset],
   );
+  const folderOptions = useMemo(
+    () => [
+      { value: 'none', label: t('new.publishNone') },
+      ...(social?.folders ?? []).map((folder) => ({
+        value: folder.id,
+        label: folder.name,
+        description: t('project.publishAccounts', { n: folder.accountIds.length }),
+      })),
+    ],
+    [social?.folders, t],
+  );
+
+  const selectPreset = (presetId: string) => {
+    const preset = subtitlePresets.find((p) => p.id === presetId);
+    if (!preset) return;
+    setSubtitleStyle({ ...preset.style, preset: preset.id });
+    patch({ subtitlePreset: preset.id });
+  };
 
   return (
     <div className="page new-page">
@@ -499,28 +530,30 @@ export function NewProjectPage() {
               <div className="param-block">
                 <div className="param-label">{t('new.subtitlePreset')}</div>
                 <div className="preset-inline">
-                  <select
-                    className="input"
+                  <Select
                     value={subtitleStyle.preset}
-                    onChange={(e) => {
-                      const preset = SUBTITLE_PRESETS.find((p) => p.id === e.target.value);
-                      if (preset) {
-                        setSubtitleStyle({ ...preset.style });
-                        patch({ subtitlePreset: preset.id });
-                      }
-                    }}
-                  >
-                    {SUBTITLE_PRESETS.map((preset) => (
-                      <option key={preset.id} value={preset.id}>
-                        {t(preset.labelKey as any)}
-                      </option>
-                    ))}
-                  </select>
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => navigate('subtitles')}>
+                    options={subtitlePresets.map((preset) => ({
+                      value: preset.id,
+                      label: preset.custom ? preset.name ?? '' : t(preset.labelKey as any),
+                      description: preset.custom
+                        ? t('subs.customPresetDesc')
+                        : t(preset.descKey as any),
+                    }))}
+                    onChange={selectPreset}
+                    menuWidth={280}
+                    ariaLabel={t('new.subtitlePreset')}
+                  />
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => setStyleModalOpen(true)}>
                     {t('new.customizeStyle')}
                   </button>
                 </div>
-                <div className="hint">{selectedPreset ? t(selectedPreset.descKey as any) : ''}</div>
+                <div className="hint">
+                  {selectedPreset
+                    ? selectedPreset.custom
+                      ? t('subs.customPresetDesc')
+                      : t(selectedPreset.descKey as any)
+                    : ''}
+                </div>
               </div>
             </div>
 
@@ -655,6 +688,42 @@ export function NewProjectPage() {
               <h3>{t('new.summary')}</h3>
               <Chip tone="violet">MP4</Chip>
             </div>
+            <div className="summary-project-fields">
+              <label className="field">
+                <span className="field-label">{t('new.projectName')}</span>
+                <input
+                  className="input"
+                  value={projectName}
+                  placeholder={t('new.projectNamePlaceholder')}
+                  onChange={(event) => setProjectName(event.target.value)}
+                  maxLength={160}
+                />
+              </label>
+              <label className="field">
+                <span className="field-label">{t('new.publishFolder')}</span>
+                <Select
+                  value={folderId}
+                  options={folderOptions}
+                  onChange={setFolderId}
+                  ariaLabel={t('new.publishFolder')}
+                  placeholder={t('new.publishNone')}
+                />
+              </label>
+              {(social?.folders.length ?? 0) === 0 ? (
+                <div className="summary-folder-hint">
+                  <span>{t('new.publishNoFolder')}</span>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => navigate('social')}>
+                    <Share2 size={13} />
+                    {t('new.publishManage')}
+                  </button>
+                </div>
+              ) : (
+                <div className="summary-folder-hint">
+                  <Share2 size={13} />
+                  <span>{t('new.publishFolderDesc')}</span>
+                </div>
+              )}
+            </div>
             <div className="summary-source">
               {meta ? (
                 <>
@@ -756,6 +825,18 @@ export function NewProjectPage() {
           )}
         </aside>
       </div>
+
+      <SubtitleStyleModal
+        open={styleModalOpen}
+        initialStyle={subtitleStyle}
+        aspect={params.aspect}
+        backgroundImage={meta?.thumbnailPath ? mediaUrl(meta.thumbnailPath, meta.duration) : null}
+        onClose={() => setStyleModalOpen(false)}
+        onApply={(style) => {
+          setSubtitleStyle(style);
+          patch({ subtitlePreset: style.preset, subtitleStyle: style });
+        }}
+      />
     </div>
   );
 }

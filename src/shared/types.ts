@@ -24,6 +24,8 @@ export interface GenerationParams {
   effects: EffectsOptions;
   subtitlesEnabled: boolean;
   subtitlePreset: string;
+  /** Per-project subtitle overrides (font, colors, position…). */
+  subtitleStyle?: SubtitleStyle | null;
   reviewBeforeRender: boolean;
 }
 
@@ -73,12 +75,165 @@ export interface Settings {
   launchAtLogin: boolean;
   notifications: boolean;
   subtitleStyle: SubtitleStyle;
+  /** User-created subtitle presets, unlimited. */
+  customPresets: CustomSubtitlePreset[];
+  /** Automatic multi-network publishing configuration. */
+  socialSettings: SocialSettings;
   autoResume: boolean;
   keepSourceFiles: boolean;
   updateFeedUrl: string;
   setupCompleted: boolean;
   firstRunDone: boolean;
   welcomeSeen: boolean;
+}
+
+export interface CustomSubtitlePreset {
+  /** `custom:<uuid>` */
+  id: string;
+  name: string;
+  style: SubtitleStyle;
+  createdAt: number;
+}
+
+/* ---------- Social publishing ---------- */
+
+export type SocialPlatformId =
+  | 'youtube'
+  | 'tiktok'
+  | 'instagram'
+  | 'facebook'
+  | 'x'
+  | 'threads'
+  | 'linkedin'
+  | 'discord'
+  | 'telegram'
+  | 'webhook';
+
+export type SocialPlatformFieldType = 'text' | 'password' | 'url' | 'textarea' | 'select';
+
+export interface SocialPlatformField {
+  key: string;
+  label: { fr: string; en: string };
+  placeholder?: string;
+  help?: { fr: string; en: string };
+  type: SocialPlatformFieldType;
+  secret?: boolean;
+  required?: boolean;
+  options?: { value: string; label: { fr: string; en: string } }[];
+}
+
+export interface SocialPlatformDefinition {
+  id: SocialPlatformId;
+  name: string;
+  tagline: { fr: string; en: string };
+  description: { fr: string; en: string };
+  color: string;
+  helpUrl?: string;
+  fields: SocialPlatformField[];
+}
+
+/** An account exposed to the renderer. Secrets are never sent back. */
+export interface SocialAccount {
+  id: string;
+  platform: SocialPlatformId;
+  name: string;
+  enabled: boolean;
+  createdAt: number;
+  updatedAt: number;
+  lastPublishedAt: number | null;
+  lastError: string | null;
+  /** Non-secret field values (selects, ids, public URLs…). */
+  fields: Record<string, string>;
+  /** Keys of secret/configured fields, used to show "configured" state. */
+  configuredFields: string[];
+}
+
+export interface SocialAccountInput {
+  id?: string;
+  platform: SocialPlatformId;
+  name: string;
+  fields: Record<string, string>;
+  enabled?: boolean;
+}
+
+export interface SocialFolder {
+  id: string;
+  name: string;
+  description: string;
+  accountIds: string[];
+  enabled: boolean;
+  autoPublish: boolean;
+  /** Minimum delay between two publications on the same account, in seconds. */
+  delaySeconds: number;
+  /** Random extra delay added to each publication, in seconds. */
+  jitterSeconds: number;
+  /** Delay before the first publication after a clip is ready, in seconds. */
+  startDelaySeconds: number;
+  /** Max publications per account per day. 0 = unlimited. */
+  maxPerDay: number;
+  titleTemplate: string;
+  captionTemplate: string;
+  extraHashtags: string[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+export type SocialFolderInput = Omit<SocialFolder, 'id' | 'createdAt' | 'updatedAt'> & { id?: string };
+
+export type SocialJobStatus = 'scheduled' | 'publishing' | 'published' | 'failed' | 'cancelled';
+
+export interface SocialJob {
+  id: string;
+  clipId: string;
+  projectId: string;
+  accountId: string;
+  folderId: string | null;
+  /** True when the job was started by the user instead of the automatic pipeline. */
+  manual: boolean;
+  status: SocialJobStatus;
+  scheduledAt: number;
+  startedAt: number | null;
+  finishedAt: number | null;
+  attempts: number;
+  error: string | null;
+  remoteUrl: string | null;
+  title: string;
+  caption: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface SocialJobView extends SocialJob {
+  clipName: string;
+  clipTitle: string;
+  projectTitle: string;
+  thumbnailPath: string | null;
+  accountName: string;
+  platform: SocialPlatformId;
+}
+
+export interface SocialSettings {
+  enabled: boolean;
+  defaultDelaySeconds: number;
+  defaultJitterSeconds: number;
+  defaultStartDelaySeconds: number;
+  defaultMaxPerDay: number;
+  retryLimit: number;
+  retryDelayMinutes: number;
+  notifyOnPublish: boolean;
+}
+
+export interface SocialOverview {
+  accounts: SocialAccount[];
+  folders: SocialFolder[];
+  jobs: SocialJobView[];
+  settings: SocialSettings;
+}
+
+export interface SocialPublishRequest {
+  clipId: string;
+  accountIds?: string[];
+  immediate?: boolean;
 }
 
 export interface WordTiming {
@@ -151,6 +306,8 @@ export interface Project {
   transcriptPath: string | null;
   analysisEngine: string | null;
   clipCount: number;
+  /** Social folder that receives every clip rendered by this project. */
+  folderId: string | null;
   createdAt: number;
   updatedAt: number;
   completedAt: number | null;
@@ -398,6 +555,10 @@ export interface SourceValidation {
 }
 
 export interface NewProjectInput {
+  /** Custom project name. Falls back to the source title when empty. */
+  title?: string;
+  /** Optional social folder used to auto-publish the generated clips. */
+  folderId?: string | null;
   source: {
     type: SourceType;
     url?: string;
@@ -438,7 +599,8 @@ export type AppEventMap = {
   'deps:update': DepsSnapshot;
   'services:update': ServicesState;
   'queue:update': QueueTask[];
-  'data:changed': { kind: 'projects' | 'clips' | 'stats' | 'passages'; projectId?: string; clipId?: string };
+  'data:changed': { kind: 'projects' | 'clips' | 'stats' | 'passages' | 'social'; projectId?: string; clipId?: string };
+  'social:update': SocialOverview;
   'install:done': { ok: boolean };
   'toast': { kind: 'info' | 'success' | 'error' | 'warning'; title: string; message?: string };
   'navigate': { page: string; projectId?: string };

@@ -5,6 +5,7 @@ import {
   House,
   Layers,
   Settings as SettingsIcon,
+  Share2,
   SquarePlus,
   Zap,
 } from 'lucide-react';
@@ -17,14 +18,16 @@ const NAV_ITEMS: { page: Page; labelKey: string; icon: typeof House; match?: Pag
   { page: 'projects', labelKey: 'nav.projects', icon: FolderKanban, match: ['project'] },
   { page: 'clips', labelKey: 'nav.clips', icon: Clapperboard },
   { page: 'subtitles', labelKey: 'nav.subtitles', icon: Captions },
+  { page: 'social', labelKey: 'nav.social', icon: Share2 },
   { page: 'settings', labelKey: 'nav.settings', icon: SettingsIcon },
 ];
 
 export function Sidebar() {
-  const { t, page, navigate, queue, info } = useApp();
+  const { t, page, navigate, queue, info, social } = useApp();
   const activeTasks = queue.filter((task) => task.status === 'running' || task.status === 'queued');
   const running = queue.find((task) => task.status === 'running');
   const activeCount = activeTasks.length;
+  const socialPending = social?.jobs.filter((job) => job.status === 'scheduled' || job.status === 'publishing').length ?? 0;
 
   return (
     <aside className="sidebar">
@@ -53,6 +56,7 @@ export function Sidebar() {
               </span>
               <span className="nav-label">{(t as (k: string) => string)(item.labelKey)}</span>
               {item.page === 'projects' && activeCount > 0 && <span className="nav-badge">{activeCount}</span>}
+              {item.page === 'social' && socialPending > 0 && <span className="nav-badge">{socialPending}</span>}
               {item.page === 'home' && activeCount > 0 && <span className="nav-live-dot" />}
             </button>
           );
@@ -107,6 +111,7 @@ const PAGE_TITLES: Record<Page, string> = {
   project: 'nav.projects',
   clips: 'nav.clips',
   subtitles: 'nav.subtitles',
+  social: 'nav.social',
   settings: 'nav.settings',
 };
 

@@ -3,7 +3,7 @@ import { Clapperboard, Plus, Search } from 'lucide-react';
 import type { AspectRatio, Clip } from '../../shared/types';
 import { useApp } from '../state/AppContext';
 import { ClipCard } from '../components/ClipCard';
-import { Chip, EmptyState, PageHeader } from '../components/ui';
+import { Chip, EmptyState, PageHeader, Select } from '../components/ui';
 
 type SortMode = 'recent' | 'name' | 'duration';
 
@@ -68,13 +68,14 @@ export function ClipsPage() {
             <Chip tone="violet">{t('clips.count', { n: clips.length })}</Chip>
           </div>
           <div className="toolbar-right">
-            <select className="input select-sm" value={sort} onChange={(e) => setSort(e.target.value as SortMode)}>
-              {SORTS.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {(t as (k: string) => string)(s.labelKey)}
-                </option>
-              ))}
-            </select>
+            <Select
+              value={sort}
+              options={SORTS.map((s) => ({ value: s.id, label: (t as (k: string) => string)(s.labelKey) }))}
+              onChange={setSort}
+              size="sm"
+              className="clips-sort-select"
+              ariaLabel={t('clips.sort.recent')}
+            />
             <div className="search-box">
               <Search size={16} />
               <input

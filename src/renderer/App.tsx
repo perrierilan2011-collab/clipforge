@@ -9,6 +9,7 @@ import { ProjectsPage } from './pages/ProjectsPage';
 import { ProjectDetailPage } from './pages/ProjectDetailPage';
 import { ClipsPage } from './pages/ClipsPage';
 import { SubtitlesPage } from './pages/SubtitlesPage';
+import { SocialPage } from './pages/SocialPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { Loader2 } from 'lucide-react';
 
@@ -27,6 +28,8 @@ function CurrentPage() {
       return <ClipsPage />;
     case 'subtitles':
       return <SubtitlesPage />;
+    case 'social':
+      return <SocialPage />;
     case 'settings':
       return <SettingsPage />;
     default:

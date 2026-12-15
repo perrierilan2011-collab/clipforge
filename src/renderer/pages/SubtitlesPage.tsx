@@ -1,17 +1,26 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Captions, Eye, RotateCcw, Save, Sparkles } from 'lucide-react';
-import { DEFAULT_SUBTITLE_STYLE } from '../../shared/catalog';
-import type { AspectRatio, SubtitleStyle } from '../../shared/types';
+import { Captions, Eye, Plus, RotateCcw, Save, Sparkles } from 'lucide-react';
+import {
+  allSubtitlePresets,
+  DEFAULT_SUBTITLE_STYLE,
+  newCustomPresetId,
+  type SubtitlePresetView,
+} from '../../shared/catalog';
+import type { AspectRatio, CustomSubtitlePreset, SubtitleStyle } from '../../shared/types';
 import { useApp } from '../state/AppContext';
-import { PageHeader, Segmented, Spinner } from '../components/ui';
+import { ConfirmDialog, PageHeader, Segmented, Spinner } from '../components/ui';
 import { PresetGrid, SubtitleEditor, SubtitlePreview } from '../components/SubtitlePreview';
 
 export function SubtitlesPage() {
-  const { t, settings, saveSettings, info } = useApp();
+  const { t, settings, saveSettings } = useApp();
   const [draft, setDraft] = useState<SubtitleStyle>({ ...settings.subtitleStyle });
   const [aspect, setAspect] = useState<AspectRatio>('9:16');
   const [saving, setSaving] = useState(false);
   const [resetting, setResetting] = useState(false);
+  const [presetName, setPresetName] = useState('');
+  const [showPresetForm, setShowPresetForm] = useState(false);
+  const [savingPreset, setSavingPreset] = useState(false);
+  const [presetToDelete, setPresetToDelete] = useState<SubtitlePresetView | null>(null);
 
   // Re-sync when the stored style changes (e.g. after reset from another page).
   useEffect(() => {
@@ -22,6 +31,8 @@ export function SubtitlesPage() {
     () => JSON.stringify(draft) !== JSON.stringify(settings.subtitleStyle),
     [draft, settings.subtitleStyle],
   );
+
+  const presets = allSubtitlePresets(settings);
 
   const save = async () => {
     setSaving(true);
@@ -40,6 +51,42 @@ export function SubtitlesPage() {
     } finally {
       setResetting(false);
     }
+  };
+
+  const savePreset = async () => {
+    const name = presetName.trim();
+    if (!name || savingPreset) return;
+    setSavingPreset(true);
+    try {
+      const id = newCustomPresetId();
+      const style: SubtitleStyle = { ...draft, preset: id };
+      const preset: CustomSubtitlePreset = { id, name: name.slice(0, 40), style, createdAt: Date.now() };
+      const next = await saveSettings(
+        { customPresets: [...(settings.customPresets ?? []), preset] },
+        { silent: true },
+      );
+      if (!next) return;
+      setDraft(style);
+      setPresetName('');
+      setShowPresetForm(false);
+    } finally {
+      setSavingPreset(false);
+    }
+  };
+
+  const deletePreset = async (preset: SubtitlePresetView) => {
+    setPresetToDelete(null);
+    const remaining = (settings.customPresets ?? []).filter((item) => item.id !== preset.id);
+    const resetGlobal = settings.subtitleStyle.preset === preset.id;
+    const next = await saveSettings(
+      {
+        customPresets: remaining,
+        ...(resetGlobal ? { subtitleStyle: { ...DEFAULT_SUBTITLE_STYLE } } : {}),
+      },
+      { silent: true },
+    );
+    if (!next) return;
+    if (draft.preset === preset.id) setDraft({ ...DEFAULT_SUBTITLE_STYLE });
   };
 
   return (
@@ -68,8 +115,46 @@ export function SubtitlesPage() {
               <h2>
                 <Sparkles size={17} /> {t('subs.presets')}
               </h2>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => setShowPresetForm((value) => !value)}
+              >
+                <Plus size={14} />
+                {t('subs.savePreset')}
+              </button>
             </div>
-            <PresetGrid activePreset={draft.preset} onSelect={(style) => setDraft({ ...style })} />
+            {showPresetForm && (
+              <div className="preset-save-row">
+                <input
+                  className="input"
+                  placeholder={t('subs.presetNamePlaceholder')}
+                  value={presetName}
+                  maxLength={40}
+                  autoFocus
+                  onChange={(e) => setPresetName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') void savePreset();
+                    if (e.key === 'Escape') setShowPresetForm(false);
+                  }}
+                />
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => void savePreset()}
+                  disabled={!presetName.trim() || savingPreset}
+                >
+                  {savingPreset ? <Spinner size={14} /> : <Save size={14} />}
+                  {t('common.save')}
+                </button>
+              </div>
+            )}
+            <PresetGrid
+              presets={presets}
+              activePreset={draft.preset}
+              onSelect={(preset) => setDraft({ ...preset.style, preset: preset.id })}
+              onDelete={(preset) => setPresetToDelete(preset)}
+            />
           </section>
 
           <section className="section-block">
@@ -115,6 +200,22 @@ export function SubtitlesPage() {
           </div>
         </aside>
       </div>
+
+      <ConfirmDialog
+        open={!!presetToDelete}
+        title={t('subs.deletePreset')}
+        message={
+          presetToDelete
+            ? t('subs.deletePresetConfirm', { name: presetToDelete.name ?? '' })
+            : undefined
+        }
+        confirmLabel={t('common.delete')}
+        danger
+        onCancel={() => setPresetToDelete(null)}
+        onConfirm={() => {
+          if (presetToDelete) void deletePreset(presetToDelete);
+        }}
+      />
     </div>
   );
 }

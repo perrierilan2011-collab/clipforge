@@ -66,6 +66,7 @@ export function initDb(): DB {
       transcript_path TEXT,
       analysis_engine TEXT,
       clip_count INTEGER NOT NULL DEFAULT 0,
+      folder_id TEXT,
       rights_confirmed INTEGER NOT NULL DEFAULT 0,
       created_at INTEGER NOT NULL,
       updated_at INTEGER NOT NULL,
@@ -153,12 +154,21 @@ export function initDb(): DB {
   if (!passageColumns.some((column) => column.name === 'edit_json')) {
     db.exec('ALTER TABLE passages ADD COLUMN edit_json TEXT');
   }
+  const projectColumns = db.prepare('PRAGMA table_info(projects)').all() as { name: string }[];
+  if (!projectColumns.some((column) => column.name === 'folder_id')) {
+    db.exec('ALTER TABLE projects ADD COLUMN folder_id TEXT');
+  }
   return db;
 }
 
 function getDb(): DB {
   if (!db) return initDb();
   return db;
+}
+
+/** Shared connection used by the social publishing store. */
+export function database(): DB {
+  return getDb();
 }
 
 export function closeDb(): void {
@@ -217,6 +227,7 @@ interface ProjectRow {
   transcript_path: string | null;
   analysis_engine: string | null;
   clip_count: number;
+  folder_id: string | null;
   created_at: number;
   updated_at: number;
   completed_at: number | null;
@@ -244,6 +255,7 @@ function rowToProject(row: ProjectRow): Project {
     transcriptPath: row.transcript_path,
     analysisEngine: row.analysis_engine,
     clipCount: row.clip_count,
+    folderId: row.folder_id ?? null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     completedAt: row.completed_at,
@@ -256,11 +268,11 @@ export function insertProject(project: Project, rightsConfirmed: boolean): void 
       `INSERT INTO projects (
         id, title, source_type, source_url, source_path, thumbnail_path, duration, width, height, fps,
         status, current_step, progress, error, params_json, source_meta_json, workspace_dir, transcript_path,
-        analysis_engine, clip_count, rights_confirmed, created_at, updated_at, completed_at
+        analysis_engine, clip_count, folder_id, rights_confirmed, created_at, updated_at, completed_at
       ) VALUES (
         @id, @title, @sourceType, @sourceUrl, @sourcePath, @thumbnailPath, @duration, @width, @height, @fps,
         @status, @currentStep, @progress, @error, @paramsJson, @sourceMetaJson, @workspaceDir, @transcriptPath,
-        @analysisEngine, @clipCount, @rightsConfirmed, @createdAt, @updatedAt, @completedAt
+        @analysisEngine, @clipCount, @folderId, @rightsConfirmed, @createdAt, @updatedAt, @completedAt
       )`,
     )
     .run({
@@ -284,6 +296,7 @@ export function insertProject(project: Project, rightsConfirmed: boolean): void 
       transcriptPath: project.transcriptPath,
       analysisEngine: project.analysisEngine,
       clipCount: project.clipCount,
+      folderId: project.folderId ?? null,
       rightsConfirmed: rightsConfirmed ? 1 : 0,
       createdAt: project.createdAt,
       updatedAt: project.updatedAt,
@@ -302,8 +315,8 @@ export function updateProject(id: string, patch: Partial<Project>): void {
         thumbnail_path=@thumbnailPath, duration=@duration, width=@width, height=@height, fps=@fps,
         status=@status, current_step=@currentStep, progress=@progress, error=@error, params_json=@paramsJson,
         source_meta_json=@sourceMetaJson, workspace_dir=@workspaceDir, transcript_path=@transcriptPath,
-        analysis_engine=@analysisEngine, clip_count=@clipCount, created_at=@createdAt, updated_at=@updatedAt,
-        completed_at=@completedAt
+        analysis_engine=@analysisEngine, clip_count=@clipCount, folder_id=@folderId, created_at=@createdAt,
+        updated_at=@updatedAt, completed_at=@completedAt
       WHERE id=@id`,
     )
     .run({
@@ -327,6 +340,7 @@ export function updateProject(id: string, patch: Partial<Project>): void {
       transcriptPath: next.transcriptPath,
       analysisEngine: next.analysisEngine,
       clipCount: next.clipCount,
+      folderId: next.folderId ?? null,
       createdAt: next.createdAt,
       updatedAt: next.updatedAt,
       completedAt: next.completedAt,

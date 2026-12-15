@@ -2,7 +2,7 @@
 
 **ClipForge** est un studio de clipping automatique 100 % local pour Windows. Il transforme une vidéo autorisée (fichier local ou lien YouTube public) en clips courts prêts à publier, avec sous-titres animés, recadrage intelligent et métadonnées générées par une IA locale.
 
-Tout le traitement s'effectue sur la machine : aucune API payante, aucun envoi de vidéo vers un service tiers.
+Tout le traitement s'effectue sur la machine : aucune API payante, aucun envoi de vidéo vers un service tiers. Seule la publication automatique, si vous l'activez, envoie les clips finis aux réseaux que vous avez connectés.
 
 ---
 
@@ -13,12 +13,14 @@ Tout le traitement s'effectue sur la machine : aucune API payante, aucun envoi d
 - **Analyse IA locale** : Ollama analyse le transcript et propose des passages autonomes (début, fin, score, raison, titre, accroche, description, hashtags). Repli heuristique intégré si Ollama est indisponible.
 - **Passages éditables** : ajustement des bornes, titre, accroche, description et hashtags avant le rendu final.
 - **Montage intégré** : éditeur de clip dans le projet pour découper au dixième de seconde, choisir un cadrage automatique ou manuel, zoomer et déplacer l’image, avec aperçu rendu.
-- **Sous-titres** : 10 styles prédéfinis (Minimaliste, TikTok, Gaming, Podcast, Cinématique, Professionnel, Karaoké, Néon, Bulle, Vlog), personnalisation complète (police, taille, couleurs, contour, ombre, position, bandeau, animation), mise en évidence du mot prononcé, césure de lignes partagée entre l’aperçu et le rendu ASS.
+- **Sous-titres** : 10 styles prédéfinis (Minimaliste, TikTok, Gaming, Podcast, Cinématique, Professionnel, Karaoké, Néon, Bulle, Vlog), sélecteur de police avec aperçu direct, presets personnalisés illimités, personnalisation complète (taille, couleurs, contour, ombre, position, bandeau, animation), mise en évidence du mot prononcé, césure de lignes partagée entre l’aperçu et le rendu ASS.
+- **Publication automatique** : comptes et dossiers illimités, YouTube, TikTok, Instagram, Facebook, X, Threads, LinkedIn, Discord, Telegram et webhook universel. Un dossier relie des comptes à un projet ; chaque clip terminé est planifié avec délai, variation aléatoire, limite quotidienne, modèles de titre/légende, nouvelles tentatives et notification. Les identifiants sont chiffrés avec le coffre-fort Windows.
 - **Hooks plus pertinents** : consignes de rédaction renforcées, filtrage des formules creuses et classement des accroches par concrétude, sans déduplication entre passages.
 - **Rendu MP4** : coupe précise, recadrage 9:16 / 16:9 / 1:1, suivi de visage (YuNet/Haar) avec repli centré, incrustation ASS via libass, effets zoom/fondu/vignette.
 - **Estimations** : temps estimé avant rendu (source, nombre de clips, qualité, matériel) et temps restant recalculé en direct pendant le traitement.
 - **Encodage matériel** : NVENC, AMD AMF ou Intel QSV détecté automatiquement, avec repli automatique sur libx264.
-- **Bibliothèque de clips** : lecture, dossier, renommage, suppression (corbeille), régénération, édition des sous-titres avec réexport, export vers un fichier.
+- **Bibliothèque de clips** : lecture, dossier, renommage, suppression (corbeille), régénération, édition des sous-titres avec réexport, export vers un fichier, publication manuelle sur les comptes connectés.
+- **Projets organisés** : nom personnalisé dès la création, renommage ultérieur, association à un dossier de publication, sélecteurs personnalisés dans toute l’interface.
 - **File d'attente** : plusieurs projets, traitement séquentiel ou parallèle, pause/reprise/annulation, progression en 8 étapes.
 - **Arrière-plan** : fermeture de la fenêtre = réduction dans la zone de notification, traitement continu, notifications Windows, sauvegarde de l'état et reprise après interruption.
 - **Interface FR / EN** : interface sombre simplifiée, navigation latérale épurée, assistant d'installation bilingue avec choix de la langue au premier lancement, réparation des composants.
@@ -28,8 +30,8 @@ Tout le traitement s'effectue sur la machine : aucune API payante, aucun envoi d
 
 ## Installation (utilisateur final)
 
-1. Télécharger `ClipForge-Setup-1.1.0.exe` depuis le dossier `release/` ou depuis la page GitHub Releases.
-2. Lancer l'installateur, choisir la langue (français / anglais) et le dossier d'installation si besoin, puis terminer.
+1. Télécharger `ClipForge-Setup-1.2.0.exe` depuis le dossier `release/` ou depuis la page GitHub Releases.
+2. Lancer l'installateur personnalisé : il reprend la langue de Windows (français / anglais), propose le dossier d'installation et crée les raccourcis.
 3. Au premier démarrage, l'**assistant d'installation** propose de télécharger les composants officiels :
    - FFmpeg (avec libass)
    - yt-dlp
@@ -71,7 +73,7 @@ npm run dist:dir     # build + version non empaquetée dans release/win-unpacked
 L'installateur est généré ici :
 
 ```
-release/ClipForge-Setup-1.1.0.exe
+release/ClipForge-Setup-1.2.0.exe
 ```
 
 ### Site web
@@ -95,7 +97,7 @@ Aucune variable d’environnement n’est nécessaire. Le site reste aussi publi
 
 Le workflow `.github/workflows/release.yml` construit et publie l’installateur lorsqu’un tag `v*` est poussé.
 
-### Envoi automatique
+### Autopush du dépôt
 
 Le script `autopush.ps1` surveille le dépôt et pousse chaque modification sur `origin/main` :
 
@@ -114,6 +116,7 @@ src/
     project-service.ts  création / suppression de projets
     clip-service.ts     bibliothèque de clips, export, régénération
     services.ts         état FFmpeg / Whisper / Ollama / yt-dlp
+    social/             comptes, dossiers, file et adaptateurs de publication
   preload/              pont IPC sécurisé
   renderer/             interface React (pages, composants, styles)
   shared/               types, catalogue, i18n FR/EN
@@ -125,6 +128,9 @@ scripts/
   dev.mjs               lancement développement
   build.mjs             build production
   icons.mjs             génération des icônes
+build/
+  make-installer-assets.ps1  bandeaux NSIS personnalisés
+  make-brand-assets.cjs      icônes et assets de marque
 electron-builder.yml    configuration NSIS
 ```
 
@@ -139,6 +145,7 @@ electron-builder.yml    configuration NSIS
 | Modèles | `%APPDATA%\ClipForge\models` |
 | Polices de sous-titres | `%APPDATA%\ClipForge\fonts` |
 | Journaux | `%APPDATA%\ClipForge\logs\clipforge.log` |
+| Comptes et publications | table `social_*` de `clipforge.db`, secrets chiffrés par le coffre-fort Windows |
 
 Le dossier de destination des clips est configurable dans **Paramètres → Stockage & export**. Les fichiers sources ne sont jamais supprimés sans action de l'utilisateur.
 
@@ -152,6 +159,7 @@ Le dossier de destination des clips est configurable dans **Paramètres → Stoc
 - **Rendu lent** : vérifier l'encodage matériel dans **Paramètres → Performance**, puis relancer la détection. En cas d'échec du GPU, le rendu repasse seul sur libx264.
 - **Fenêtre fermée mais traitement en cours** : ClipForge continue dans la zone de notification. Cliquer sur l'icône pour rouvrir, ou utiliser le menu pour quitter proprement (les tâches sont mises en pause et reprises au prochain lancement).
 - **Espace disque** : **Paramètres → Stockage & export** affiche l'espace utilisé et permet de nettoyer les fichiers temporaires.
+- **Publication en échec** : vérifier les identifiants du compte via **Réseaux sociaux → Tester**, puis consulter le message d'erreur dans la file. Instagram et Threads exigent une URL publique servant les fichiers de clips. Les publications échouées peuvent être relancées sans toucher aux clips.
 
 ---
 

@@ -1,9 +1,10 @@
-import { useEffect, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
   Check,
   CheckCircle2,
+  ChevronDown,
   Info,
   Loader2,
   X,
@@ -40,8 +41,147 @@ export function Toggle({
   );
 }
 
-/* ------------------------------- Segmented ------------------------------- */
+/* --------------------------------- Select -------------------------------- */
 
+export interface SelectOption<T extends string> {
+  value: T;
+  label: ReactNode;
+  description?: ReactNode;
+  icon?: ReactNode;
+}
+
+export function Select<T extends string>({
+  value,
+  options,
+  onChange,
+  className = '',
+  size = 'md',
+  disabled,
+  placeholder = '—',
+  ariaLabel,
+  menuWidth,
+}: {
+  value: T;
+  options: SelectOption<T>[];
+  onChange: (value: T) => void;
+  className?: string;
+  size?: 'sm' | 'md';
+  disabled?: boolean;
+  placeholder?: string;
+  ariaLabel?: string;
+  menuWidth?: number;
+}) {
+  const [open, setOpen] = useState(false);
+  const [rect, setRect] = useState<{ left: number; top: number; width: number } | null>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const selected = options.find((option) => option.value === value);
+
+  const place = () => {
+    const r = triggerRef.current?.getBoundingClientRect();
+    if (!r) return;
+    const width = Math.max(menuWidth ?? r.width, 160);
+    const below = window.innerHeight - r.bottom;
+    const up = below < 260 && r.top > below;
+    setRect({
+      left: Math.min(Math.max(8, r.left), Math.max(8, window.innerWidth - width - 8)),
+      top: up ? Math.max(8, r.top - 288) : r.bottom + 6,
+      width,
+    });
+  };
+
+  useLayoutEffect(() => {
+    if (open) place();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (!triggerRef.current?.contains(target) && !menuRef.current?.contains(target)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    const onScroll = () => setOpen(false);
+    window.addEventListener('mousedown', onDown);
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('resize', onScroll);
+    window.addEventListener('scroll', onScroll, true);
+    return () => {
+      window.removeEventListener('mousedown', onDown);
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('scroll', onScroll, true);
+    };
+  }, [open]);
+
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        className={`select-trigger select-${size} ${open ? 'is-open' : ''} ${className}`}
+        disabled={disabled}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={ariaLabel}
+        onClick={() => setOpen((value) => !value)}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
+            if (event.key === 'ArrowDown') event.preventDefault();
+            if (!open) setOpen(true);
+          }
+        }}
+      >
+        <span className="select-value">
+          {selected?.icon && <span className="select-option-icon">{selected.icon}</span>}
+          <span className="select-label">{selected?.label ?? placeholder}</span>
+        </span>
+        <ChevronDown size={15} className="select-chevron" />
+      </button>
+      {open &&
+        rect &&
+        createPortal(
+          <div
+            ref={menuRef}
+            className="select-menu"
+            role="listbox"
+            style={{ left: rect.left, top: rect.top, width: rect.width }}
+          >
+            {options.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                role="option"
+                aria-selected={option.value === value}
+                className={`select-option ${option.value === value ? 'is-selected' : ''}`}
+                onClick={() => {
+                  onChange(option.value);
+                  setOpen(false);
+                  triggerRef.current?.focus();
+                }}
+              >
+                {option.icon && <span className="select-option-icon">{option.icon}</span>}
+                <span className="select-option-text">
+                  <span>{option.label}</span>
+                  {option.description && <small>{option.description}</small>}
+                </span>
+                {option.value === value && <Check size={14} className="select-check" />}
+              </button>
+            ))}
+          </div>,
+          document.body,
+        )}
+    </>
+  );
+}
+
+/* ------------------------------- Segmented ------------------------------- */
 export function Segmented<T extends string>({
   options,
   value,
