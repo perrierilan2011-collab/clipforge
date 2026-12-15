@@ -82,6 +82,8 @@ Le site statique bilingue se trouve dans `site/`. Ouvrir `site/index.html` ou la
 npx serve site
 ```
 
+En ligne : **https://perrierilan2011-collab.github.io/clipforge/**
+
 Le workflow `.github/workflows/pages.yml` publie automatiquement `site/` sur GitHub Pages à chaque modification. Le workflow `.github/workflows/release.yml` construit et publie l’installateur lorsqu’un tag `v*` est poussé.
 
 ### Envoi automatique
