@@ -1,0 +1,9 @@
+node_modules
+release
+dist
+runtime
+models
+logs
+*.log
+*.exe
+*.bak.mp4

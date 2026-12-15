@@ -22,7 +22,7 @@ Tout le traitement s'effectue sur la machine : aucune API payante, aucun envoi d
 - **File d'attente** : plusieurs projets, traitement séquentiel ou parallèle, pause/reprise/annulation, progression en 8 étapes.
 - **Arrière-plan** : fermeture de la fenêtre = réduction dans la zone de notification, traitement continu, notifications Windows, sauvegarde de l'état et reprise après interruption.
 - **Interface FR / EN** : interface sombre simplifiée, navigation latérale épurée, assistant d'installation bilingue avec choix de la langue au premier lancement, réparation des composants.
-- **Site bilingue** : page de téléchargement et d’installation FR/EN dans `site/`, publiée automatiquement sur GitHub Pages.
+- **Site bilingue** : page de téléchargement et d’installation FR/EN dans `site/`, prête pour un déploiement Vercel sans configuration (GitHub Pages conservé en secours).
 
 ---
 
@@ -82,9 +82,18 @@ Le site statique bilingue se trouve dans `site/`. Ouvrir `site/index.html` ou la
 npx serve site
 ```
 
-En ligne : **https://perrierilan2011-collab.github.io/clipforge/**
+Le fichier `vercel.json` à la racine est déjà configuré pour que l’import du dépôt sur Vercel déploie directement `site/` : framework **Other**, aucune installation ni build, dossier de sortie `site`.
 
-Le workflow `.github/workflows/pages.yml` publie automatiquement `site/` sur GitHub Pages à chaque modification. Le workflow `.github/workflows/release.yml` construit et publie l’installateur lorsqu’un tag `v*` est poussé.
+### Déploiement Vercel
+
+1. Ouvrir [vercel.com/new](https://vercel.com/new) et importer le dépôt GitHub `perrierilan2011-collab/clipforge`.
+2. Laisser le **Root Directory** vide : `vercel.json` indique déjà `site/` comme dossier de sortie.
+3. Cliquer sur **Deploy**. Chaque push sur `main` redéploie automatiquement le site.
+4. Vercel affiche l’URL publique du site (par exemple `clipforge.vercel.app`) ; elle peut être ajoutée comme domaine personnalisé.
+
+Aucune variable d’environnement n’est nécessaire. Le site reste aussi publié sur GitHub Pages à l’adresse **https://perrierilan2011-collab.github.io/clipforge/** ; cette publication peut être désactivée après la mise en ligne sur Vercel.
+
+Le workflow `.github/workflows/release.yml` construit et publie l’installateur lorsqu’un tag `v*` est poussé.
 
 ### Envoi automatique
 
