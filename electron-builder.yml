@@ -1,0 +1,58 @@
+appId: com.clipforge.app
+productName: ClipForge
+copyright: Copyright © 2026 ClipForge
+directories:
+  buildResources: build
+  output: release
+compression: normal
+asar: true
+asarUnpack:
+  - node_modules/better-sqlite3/**/*
+files:
+  - dist/**/*
+  - package.json
+  - "!src/**/*"
+  - "!scripts/**/*"
+  - "!resources/**/*"
+  - "!build/**/*"
+  - "!release/**/*"
+  - "!*.log"
+  - "!*.md"
+  - "!s"
+extraResources:
+  - from: resources/fonts
+    to: fonts
+  - from: resources/icons
+    to: icons
+  - from: resources/python
+    to: python
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.ico
+  artifactName: ClipForge-Setup-${version}.${ext}
+  requestedExecutionLevel: asInvoker
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  multiLanguageInstaller: true
+  installerLanguages:
+    - fr_FR
+    - en_US
+  displayLanguageSelector: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: ClipForge
+  menuCategory: false
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
+  uninstallDisplayName: ClipForge
+  deleteAppDataOnUninstall: false
+  runAfterFinish: true
+  differentialPackage: false
+npmRebuild: true

@@ -1,0 +1,95 @@
+/* ==========================================================================
+   ClipForge — Clip modal, subtitle editor & live preview
+   ========================================================================== */
+
+.clip-modal-body { padding: 14px 16px; }
+.clip-modal-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(330px, 0.8fr); gap: 16px; align-items: start; }
+.clip-modal-player { min-width: 0; }
+.clip-video-wrap { position: relative; border-radius: 13px; overflow: hidden; background: #000; border: 1px solid rgba(255, 255, 255, 0.09); }
+.clip-video-wrap video { width: 100%; max-height: 470px; object-fit: contain; background: #000; }
+.clip-video-overlay { position: absolute; inset: 0; pointer-events: none; }
+.clip-info-chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.clip-tabs { margin-top: 12px; width: 100%; }
+.clip-tabs .segmented-item { flex: 1; }
+.clip-modal-panel { min-width: 0; border: 1px solid var(--border); border-radius: 13px; background: rgba(8, 7, 14, 0.4); padding: 14px; }
+.clip-form { display: flex; flex-direction: column; gap: 11px; }
+.clip-form .input { height: 34px; font-size: 12px; }
+.clip-form-actions { display: flex; justify-content: flex-end; padding-top: 3px; }
+.clip-substyle { display: flex; flex-direction: column; gap: 11px; }
+.clip-substyle-scroll { max-height: 440px; overflow-y: auto; padding-right: 3px; }
+.clip-style-preview { border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.06); background: radial-gradient(circle at 50% 20%, rgba(59, 110, 246, 0.18), rgba(9, 7, 15, 0.7) 70%); padding: 10px; margin-bottom: 11px; display: flex; justify-content: center; }
+.preset-chips { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 11px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+.clip-substyle-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.clip-modal-foot { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.clip-modal-foot-left, .clip-modal-foot-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+/* Subtitles page */
+.subs-layout { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 22px; align-items: start; }
+.subs-main { min-width: 0; }
+.subs-side { position: sticky; top: 16px; }
+.subs-preview-card { border-radius: 14px; border: 1px solid var(--border); background: #131316; padding: 15px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28); }
+.subs-preview-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.subs-preview-head h3 { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; }
+.subs-preview-head h3 svg { color: var(--violet-soft); }
+.subs-preview-stage { border-radius: 12px; overflow: hidden; background: #0a0a0c; border: 1px solid rgba(255, 255, 255, 0.06); padding: 10px; display: flex; justify-content: center; }
+.subs-apply-note { font-size: 10px; color: var(--text-faint); text-align: center; line-height: 1.5; margin: 10px 0; }
+.subs-save-row { margin-top: 2px; }
+.subs-editor-card { padding: 15px; }
+
+/* Editor */
+.subs-editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.subs-editor-block { border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.06); background: rgba(255, 255, 255, 0.02); padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.editor-block-title { font-size: 9.5px; font-weight: 800; letter-spacing: 0.11em; text-transform: uppercase; color: var(--violet-soft); }
+.editor-row { display: flex; align-items: center; gap: 8px; }
+.editor-row .input { height: 33px; font-size: 11.5px; }
+.editor-toggles { display: flex; flex-direction: column; gap: 7px; }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 11.5px; color: var(--text-dim); }
+.slider-row { display: flex; flex-direction: column; gap: 4px; }
+.slider-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.slider-value { font-size: 10.5px; font-weight: 700; color: var(--violet-pale); font-variant-numeric: tabular-nums; }
+.color-input { display: flex; align-items: center; gap: 8px; height: 33px; padding: 0 8px 0 5px; border-radius: 9px; border: 1px solid var(--border); background: rgba(8, 7, 14, 0.6); position: relative; overflow: hidden; }
+.color-input input[type='color'] { width: 25px; height: 23px; border: 0; padding: 0; background: transparent; cursor: pointer; border-radius: 5px; overflow: hidden; }
+.color-input input[type='color']::-webkit-color-swatch-wrapper { padding: 0; }
+.color-input input[type='color']::-webkit-color-swatch { border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 4px; }
+.color-swatch { width: 15px; height: 15px; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.16); display: none; }
+.color-hex { font-family: 'Cascadia Mono', 'Consolas', monospace; font-size: 10.5px; color: var(--text-dim); letter-spacing: 0.03em; }
+
+.preset-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.preset-card { border-radius: 12px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.02); padding: 8px; text-align: left; display: flex; flex-direction: column; gap: 2px; transition: border-color 0.15s, background 0.15s, transform 0.15s; }
+.preset-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+.preset-card.is-active { border-color: rgba(142, 171, 255, 0.45); background: rgba(77, 124, 255, 0.07); }
+.preset-sample { height: 62px; border-radius: 8px; display: grid; place-items: center; overflow: hidden; margin-bottom: 5px; border: 1px solid rgba(255, 255, 255, 0.06); }
+.preset-name { font-size: 11px; font-weight: 600; }
+.preset-desc { font-size: 9px; color: var(--text-faint); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.unsaved-dot { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; color: var(--amber); }
+.unsaved-dot::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--amber); }
+
+/* Live preview stage */
+.subs-preview { display: flex; justify-content: center; width: 100%; }
+.subs-stage { position: relative; border-radius: 14px; overflow: hidden; background: linear-gradient(155deg, #181a1f, #0b0b0d 75%); border: 1px solid rgba(255, 255, 255, 0.09); max-width: 100%; flex: none; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45); }
+.subs-stage-rounded { border-radius: 14px; }
+.subs-stage-bg { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(160deg, #1b1e24, #0d0e11 75%); }
+.subs-orb, .subs-person { display: none; }
+.subs-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px); background-size: 38px 38px; mask-image: radial-gradient(circle at 50% 45%, #000 10%, transparent 82%); }
+.subtitle-overlay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.subtitle-overlay-anchor { position: absolute; left: 0; right: 0; transform: translateY(-50%); text-align: center; padding: 0 4%; }
+.overlay-caption { display: inline-block; max-width: 94%; text-align: center; }
+.overlay-line { white-space: pre-wrap; }
+.overlay-word { display: inline; }
+.subs-stage-controls { position: absolute; right: 9px; top: 9px; display: flex; align-items: center; gap: 6px; }
+.glass-btn { background: rgba(10, 8, 16, 0.55) !important; border-color: rgba(255, 255, 255, 0.15) !important; color: #eef2ff !important; backdrop-filter: blur(8px); width: 29px; height: 29px; }
+.glass-btn:hover { background: rgba(59, 110, 246, 0.55) !important; }
+
+@media (max-width: 1180px) {
+  .subs-layout { grid-template-columns: minmax(0, 1fr) 340px; }
+  .preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 1050px) {
+  .clip-modal-layout { grid-template-columns: 1fr; }
+  .clip-substyle-scroll { max-height: none; }
+}
+@media (max-width: 980px) {
+  .subs-layout { grid-template-columns: 1fr; }
+  .subs-side { position: static; }
+  .subs-editor-grid { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,410 @@
+import { useEffect, type CSSProperties, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import {
+  AlertTriangle,
+  Check,
+  CheckCircle2,
+  Info,
+  Loader2,
+  X,
+  XCircle,
+} from 'lucide-react';
+import { useApp } from '../state/AppContext';
+import { percent, statusTone } from '../lib/helpers';
+
+/* --------------------------------- Toggle -------------------------------- */
+
+export function Toggle({
+  checked,
+  onChange,
+  disabled,
+  label,
+}: {
+  checked: boolean;
+  onChange: (value: boolean) => void;
+  disabled?: boolean;
+  label?: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      disabled={disabled}
+      className={`toggle ${checked ? 'is-on' : ''}`}
+      onClick={() => onChange(!checked)}
+    >
+      <span className="toggle-knob" />
+    </button>
+  );
+}
+
+/* ------------------------------- Segmented ------------------------------- */
+
+export function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+  size = 'md',
+}: {
+  options: { value: T; label: ReactNode; icon?: ReactNode }[];
+  value: T;
+  onChange: (value: T) => void;
+  size?: 'sm' | 'md';
+}) {
+  return (
+    <div className={`segmented segmented-${size}`} role="tablist">
+      {options.map((opt) => (
+        <button
+          key={opt.value}
+          type="button"
+          role="tab"
+          aria-selected={opt.value === value}
+          className={`segmented-item ${opt.value === value ? 'is-active' : ''}`}
+          onClick={() => onChange(opt.value)}
+        >
+          {opt.icon}
+          {opt.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* ------------------------------- Progress -------------------------------- */
+
+export function ProgressBar({
+  value,
+  tone = 'violet',
+  height = 8,
+  animated,
+}: {
+  value: number;
+  tone?: 'violet' | 'green' | 'amber' | 'red' | 'blue';
+  height?: number;
+  animated?: boolean;
+}) {
+  const pct = percent(value);
+  return (
+    <div className={`progress progress-${tone} ${animated ? 'is-animated' : ''}`} style={{ height }}>
+      <div className="progress-fill" style={{ width: `${pct}%` }} />
+    </div>
+  );
+}
+
+/* ------------------------------ StatusBadge ------------------------------ */
+
+export function StatusBadge({ status, label, pulse }: { status: string; label?: string; pulse?: boolean }) {
+  const { t } = useApp();
+  const tone = statusTone(status);
+  const defaultLabel = (t as (k: string) => string)(`status.${status}`);
+  return (
+    <span className={`badge badge-${tone} ${pulse || status === 'running' ? 'badge-pulse' : ''}`}>
+      <span className="badge-dot" />
+      {label ?? (defaultLabel.startsWith('status.') ? status : defaultLabel)}
+    </span>
+  );
+}
+
+/* --------------------------------- Badge --------------------------------- */
+
+export function Chip({
+  children,
+  tone = 'neutral',
+  className = '',
+  title,
+  onClick,
+}: {
+  children: ReactNode;
+  tone?: 'neutral' | 'violet' | 'green' | 'amber' | 'red' | 'blue' | 'pink';
+  className?: string;
+  title?: string;
+  onClick?: () => void;
+}) {
+  if (onClick) {
+    return (
+      <button type="button" title={title} onClick={onClick} className={`chip chip-${tone} chip-click ${className}`}>
+        {children}
+      </button>
+    );
+  }
+  return (
+    <span title={title} className={`chip chip-${tone} ${className}`}>
+      {children}
+    </span>
+  );
+}
+
+/* -------------------------------- Spinner -------------------------------- */
+
+export function Spinner({ size = 18, className = '' }: { size?: number; className?: string }) {
+  return <Loader2 size={size} className={`spin ${className}`} />;
+}
+
+/* --------------------------------- Modal --------------------------------- */
+
+export function Modal({
+  open,
+  title,
+  subtitle,
+  icon,
+  onClose,
+  children,
+  footer,
+  size = 'md',
+  closeOnBackdrop = true,
+  bodyClassName,
+}: {
+  open: boolean;
+  title: ReactNode;
+  subtitle?: ReactNode;
+  icon?: ReactNode;
+  onClose: () => void;
+  children: ReactNode;
+  footer?: ReactNode;
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  closeOnBackdrop?: boolean;
+  bodyClassName?: string;
+}) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
+  if (!open) return null;
+  return createPortal(
+    <div
+      className="modal-backdrop"
+      onMouseDown={(e) => {
+        if (closeOnBackdrop && e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className={`modal modal-${size}`} role="dialog" aria-modal="true">
+        <div className="modal-head">
+          {icon && <div className="modal-head-icon">{icon}</div>}
+          <div className="modal-head-text">
+            <h3>{title}</h3>
+            {subtitle && <p>{subtitle}</p>}
+          </div>
+          <button type="button" className="icon-btn modal-close" onClick={onClose} aria-label="Fermer">
+            <X size={18} />
+          </button>
+        </div>
+        <div className={`modal-body ${bodyClassName ?? ''}`}>{children}</div>
+        {footer && <div className="modal-foot">{footer}</div>}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+/* ----------------------------- ConfirmDialog ----------------------------- */
+
+export function ConfirmDialog({
+  open,
+  title,
+  message,
+  confirmLabel,
+  cancelLabel,
+  danger,
+  busy,
+  onConfirm,
+  onCancel,
+}: {
+  open: boolean;
+  title: string;
+  message?: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  danger?: boolean;
+  busy?: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const { t } = useApp();
+  return (
+    <Modal
+      open={open}
+      title={title}
+      subtitle={message}
+      icon={danger ? <AlertTriangle size={20} /> : <Info size={20} />}
+      onClose={busy ? () => undefined : onCancel}
+      size="sm"
+      closeOnBackdrop={!busy}
+      footer={
+        <>
+          <button type="button" className="btn btn-ghost" onClick={onCancel} disabled={busy}>
+            {cancelLabel ?? t('common.cancel')}
+          </button>
+          <button
+            type="button"
+            className={`btn ${danger ? 'btn-danger' : 'btn-primary'}`}
+            onClick={onConfirm}
+            disabled={busy}
+          >
+            {busy && <Spinner size={16} />}
+            {confirmLabel ?? t('common.confirm')}
+          </button>
+        </>
+      }
+    >
+      <div className="confirm-spacer" />
+    </Modal>
+  );
+}
+
+/* ------------------------------- EmptyState ------------------------------ */
+
+export function EmptyState({
+  icon,
+  title,
+  description,
+  action,
+}: {
+  icon: ReactNode;
+  title: string;
+  description?: string;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="empty-state">
+      <div className="empty-icon">{icon}</div>
+      <h3>{title}</h3>
+      {description && <p>{description}</p>}
+      {action && <div className="empty-action">{action}</div>}
+    </div>
+  );
+}
+
+/* ------------------------------- StepPills ------------------------------- */
+
+export function StepPills({ step, failed, compact }: { step: number; failed?: boolean; compact?: boolean }) {
+  const { t } = useApp();
+  const steps = [0, 1, 2, 3, 4, 5, 6, 7];
+  return (
+    <div className={`step-pills ${compact ? 'step-pills-compact' : ''}`}>
+      {steps.map((s) => {
+        const state = s < step ? 'done' : s === step ? (failed ? 'error' : 'active') : 'todo';
+        return (
+          <div key={s} className={`step-pill step-${state}`} title={(t as (k: string) => string)(`step.${s}`)}>
+            <span className="step-pill-num">{state === 'done' ? <Check size={12} strokeWidth={3} /> : s + 1}</span>
+            {!compact && <span className="step-pill-label">{(t as (k: string) => string)(`step.${s}`)}</span>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* --------------------------------- Toasts -------------------------------- */
+
+export function ToastStack() {
+  const { toasts, dismissToast } = useApp();
+  return (
+    <div className="toast-stack">
+      {toasts.map((toast) => {
+        const Icon =
+          toast.kind === 'success'
+            ? CheckCircle2
+            : toast.kind === 'error'
+              ? XCircle
+              : toast.kind === 'warning'
+                ? AlertTriangle
+                : Info;
+        return (
+          <div key={toast.id} className={`toast toast-${toast.kind}`}>
+            <div className="toast-icon">
+              <Icon size={19} />
+            </div>
+            <div className="toast-body">
+              <div className="toast-title">{toast.title}</div>
+              {toast.message && <div className="toast-message">{toast.message}</div>}
+            </div>
+            <button type="button" className="icon-btn toast-close" onClick={() => dismissToast(toast.id)}>
+              <X size={15} />
+            </button>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ------------------------------- Thumbnail ------------------------------- */
+
+export function Thumb({
+  src,
+  alt,
+  className,
+  style,
+  rounded = true,
+}: {
+  src?: string | null;
+  alt?: string;
+  className?: string;
+  style?: CSSProperties;
+  rounded?: boolean;
+}) {
+  if (src) {
+    return (
+      <img
+        src={src}
+        alt={alt ?? ''}
+        className={`thumb ${rounded ? 'thumb-rounded' : ''} ${className ?? ''}`}
+        style={style}
+        loading="lazy"
+        draggable={false}
+      />
+    );
+  }
+  return (
+    <div className={`thumb thumb-placeholder ${rounded ? 'thumb-rounded' : ''} ${className ?? ''}`} style={style}>
+      <div className="thumb-placeholder-glow" />
+    </div>
+  );
+}
+
+/* ------------------------------ SectionTitle ----------------------------- */
+
+export function Card({
+  children,
+  className = '',
+  onClick,
+  style,
+}: {
+  children: ReactNode;
+  className?: string;
+  onClick?: () => void;
+  style?: CSSProperties;
+}) {
+  return (
+    <div className={`card ${onClick ? 'card-clickable' : ''} ${className}`} onClick={onClick} style={style}>
+      {children}
+    </div>
+  );
+}
+
+export function PageHeader({
+  title,
+  subtitle,
+  actions,
+}: {
+  title: string;
+  subtitle?: string;
+  actions?: ReactNode;
+}) {
+  return (
+    <div className="page-header">
+      <div>
+        <h1 className="page-title">{title}</h1>
+        {subtitle && <p className="page-subtitle">{subtitle}</p>}
+      </div>
+      {actions && <div className="page-actions">{actions}</div>}
+    </div>
+  );
+}

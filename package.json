@@ -1,0 +1,44 @@
+{
+  "name": "clipforge",
+  "productName": "ClipForge",
+  "version": "1.1.0",
+  "description": "ClipForge — Studio de clipping automatique propulsé par l'IA locale",
+  "main": "dist/main/main.cjs",
+  "author": {
+    "name": "ClipForge",
+    "email": "contact@clipforge.app"
+  },
+  "homepage": "https://clipforge.app",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "dist": "npm run build && electron-builder --win nsis",
+    "dist:dir": "npm run build && electron-builder --win dir",
+    "postinstall": "electron-builder install-app-deps",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.16",
+    "better-sqlite3": "^13.2.0",
+    "lucide-react": "^0.544.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/adm-zip": "^0.5.7",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^24.3.0",
+    "@types/react": "^19.1.12",
+    "@types/react-dom": "^19.1.9",
+    "@vitejs/plugin-react": "^5.0.2",
+    "electron": "45.7.0",
+    "electron-builder": "^26.0.12",
+    "esbuild": "^0.28.2",
+    "png-to-ico": "^3.0.2",
+    "sharp": "^0.35.6",
+    "typescript": "^5.9.2",
+    "vite": "^8.4.3"
+  }
+}

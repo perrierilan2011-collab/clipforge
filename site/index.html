@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="ClipForge transforme vos longues vidéos en clips verticaux sous-titrés, 100 % en local sur Windows. Téléchargement gratuit."
+    />
+    <meta property="og:title" content="ClipForge — Vos vidéos deviennent des clips" />
+    <meta
+      property="og:description"
+      content="Découpe automatique, 10 styles de sous-titres, montage direct et IA locale. Aucune vidéo envoyée sur le cloud."
+    />
+    <meta property="og:image" content="assets/icon-256.png" />
+    <title>ClipForge — Studio de clipping local pour Windows</title>
+    <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main" data-i18n="a11y.skip">Aller au contenu</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="#top" aria-label="ClipForge">
+          <img src="assets/logo.svg" alt="" width="36" height="36" />
+          <span>ClipForge</span>
+        </a>
+
+        <nav class="nav" aria-label="Navigation">
+          <a href="#features" data-i18n="nav.features">Fonctionnalités</a>
+          <a href="#workflow" data-i18n="nav.workflow">Utilisation</a>
+          <a href="#install" data-i18n="nav.install">Installation</a>
+          <a href="#faq" data-i18n="nav.faq">FAQ</a>
+        </nav>
+
+        <div class="header-actions">
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" data-lang="fr" class="is-active">FR</button>
+            <button type="button" data-lang="en">EN</button>
+          </div>
+          <a class="btn btn-sm" href="https://github.com/perrierilan2011-collab/clipforge/releases/latest" target="_blank" rel="noreferrer" data-i18n="nav.github">GitHub</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top">
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <span class="eyebrow"><span class="dot"></span><span data-i18n="hero.eyebrow">100 % local · Windows 10/11</span></span>
+            <h1 data-i18n="hero.title">Vos longues vidéos.<br />Des clips prêts à publier.</h1>
+            <p class="lead" data-i18n="hero.lead">
+              ClipForge repère les meilleurs moments, les découpe, les recadre et incruste des sous-titres animés. Tout se passe sur votre ordinateur, sans envoyer vos vidéos dans le cloud.
+            </p>
+            <div class="hero-cta">
+              <a class="btn btn-primary btn-lg" href="https://github.com/perrierilan2011-collab/clipforge/releases/latest/download/ClipForge-Setup-1.1.0.exe">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" /></svg>
+                <span data-i18n="hero.download">Télécharger pour Windows</span>
+              </a>
+              <a class="btn btn-ghost btn-lg" href="#workflow" data-i18n="hero.how">Voir comment ça marche</a>
+            </div>
+            <p class="hero-meta" data-i18n="hero.meta">Version 1.1.0 · Installateur ≈ 120 Mo · Gratuit</p>
+
+            <ul class="hero-points">
+              <li data-i18n="hero.point1">Analyse IA locale avec Ollama</li>
+              <li data-i18n="hero.point2">10 styles de sous-titres</li>
+              <li data-i18n="hero.point3">Montage, découpe et recadrage intégrés</li>
+            </ul>
+          </div>
+
+          <div class="preview" aria-hidden="true">
+            <div class="preview-window">
+              <div class="preview-titlebar">
+                <span class="preview-dots"><i></i><i></i><i></i></span>
+                <span>ClipForge</span>
+                <span class="preview-version">1.1.0</span>
+              </div>
+              <div class="preview-body">
+                <aside class="preview-side">
+                  <div class="preview-logo"><img src="assets/logo.svg" alt="" /></div>
+                  <span class="preview-nav is-active"></span>
+                  <span class="preview-nav"></span>
+                  <span class="preview-nav"></span>
+                  <span class="preview-nav"></span>
+                  <span class="preview-nav preview-nav-short"></span>
+                </aside>
+                <div class="preview-stage">
+                  <div class="preview-video">
+                    <span class="preview-face"></span>
+                    <span class="preview-subtitle">Chaque mot est <b>surligné</b></span>
+                    <span class="preview-badge">9:16</span>
+                  </div>
+                  <div class="preview-timeline">
+                    <span class="preview-wave"></span>
+                    <span class="preview-trim"></span>
+                  </div>
+                </div>
+                <aside class="preview-panel">
+                  <span class="preview-chip is-on">Auto</span>
+                  <span class="preview-chip">Manuel</span>
+                  <span class="preview-slider"><i></i></span>
+                  <span class="preview-slider preview-slider-2"><i></i></span>
+                  <div class="preview-styles">
+                    <span></span><span class="is-on"></span><span></span>
+                    <span></span><span></span><span></span>
+                  </div>
+                </aside>
+              </div>
+            </div>
+            <div class="preview-glow"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="features">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow" data-i18n="features.eyebrow">Fonctionnalités</span>
+            <h2 data-i18n="features.title">Tout ce qu’il faut pour publier plus vite</h2>
+            <p data-i18n="features.lead">Un seul outil, pensé pour les créateurs qui veulent des clips propres sans passer par cinq logiciels.</p>
+          </div>
+
+          <div class="feature-grid">
+            <article class="feature">
+              <span class="feature-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.8 3 8.4 7 10 4-1.6 7-5.2 7-10V6l-7-3Z" /><path d="m9 12 2 2 4-4" /></svg>
+              </span>
+              <h3 data-i18n="feature.local.title">100 % local et privé</h3>
+              <p data-i18n="feature.local.desc">Transcription, analyse et rendu tournent sur votre PC. Aucune vidéo n’est envoyée sur un serveur.</p>
+            </article>
+
+            <article class="feature">
+              <span class="feature-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1" /><circle cx="12" cy="12" r="3.2" /></svg>
+              </span>
+              <h3 data-i18n="feature.hooks.title">Des hooks vraiment pertinents</h3>
+              <p data-i18n="feature.hooks.desc">L’IA locale cherche l’idée forte, le chiffre réel ou la tension du passage. Pas de promesses inventées.</p>
+            </article>
+
+            <article class="feature">
+              <span class="feature-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M7 15h4M7 11h10M7 8h6" /></svg>
+              </span>
+              <h3 data-i18n="feature.subs.title">10 styles de sous-titres</h3>
+              <p data-i18n="feature.subs.desc">Minimaliste, TikTok, Gaming, Podcast, Cinématique, Karaoké, Néon… puis personnalisez chaque détail.</p>
+            </article>
+
+            <article class="feature">
+              <span class="feature-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M8 4v6m8 4v6" /><circle cx="8" cy="14" r="2.4" /><circle cx="16" cy="8" r="2.4" /></svg>
+              </span>
+              <h3 data-i18n="feature.edit.title">Montage direct dans le projet</h3>
+              <p data-i18n="feature.edit.desc">Découpez au dixième de seconde, choisissez le cadrage, zoomez et déplacez l’image sans quitter ClipForge.</p>
+            </article>
+
+            <article class="feature">
+              <span class="feature-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z" /><path d="M9 8h6M9 12h6M9 16h4" /></svg>
+              </span>
+              <h3 data-i18n="feature.queue.title">File d’attente et arrière-plan</h3>
+              <p data-i18n="feature.queue.desc">Lancez plusieurs projets, mettez en pause, reprenez. ClipForge continue même fenêtre fermée et vous notifie.</p>
+            </article>
+
+            <article class="feature">
+              <span class="feature-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3 2" /></svg>
+              </span>
+              <h3 data-i18n="feature.eta.title">Temps restant fiable</h3>
+              <p data-i18n="feature.eta.desc">Estimation avant rendu selon la source, le nombre de clips et votre matériel, puis temps restant ajusté en direct.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="workflow">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow" data-i18n="workflow.eyebrow">Utilisation</span>
+            <h2 data-i18n="workflow.title">De la vidéo au clip en quatre étapes</h2>
+            <p data-i18n="workflow.lead">Comptez quelques minutes pour une vidéo de 20 minutes sur un PC récent.</p>
+          </div>
+
+          <ol class="steps">
+            <li class="step">
+              <span class="step-num">1</span>
+              <h3 data-i18n="workflow.step1.title">Importez la source</h3>
+              <p data-i18n="workflow.step1.desc">Choisissez un fichier MP4, MOV, MKV, WebM ou AVI, ou collez un lien YouTube que vous êtes autorisé à utiliser.</p>
+            </li>
+            <li class="step">
+              <span class="step-num">2</span>
+              <h3 data-i18n="workflow.step2.title">Réglez la génération</h3>
+              <p data-i18n="workflow.step2.desc">Nombre de clips, durée, format 9:16 / 16:9 / 1:1, qualité, style de sous-titres et suivi du visage.</p>
+            </li>
+            <li class="step">
+              <span class="step-num">3</span>
+              <h3 data-i18n="workflow.step3.title">Vérifiez les passages</h3>
+              <p data-i18n="workflow.step3.desc">Activez le rendu après validation, ajustez les hooks, les titres et le cadrage, puis prévisualisez chaque extrait.</p>
+            </li>
+            <li class="step">
+              <span class="step-num">4</span>
+              <h3 data-i18n="workflow.step4.title">Exportez et publiez</h3>
+              <p data-i18n="workflow.step4.desc">Les MP4 finaux, miniatures et métadonnées sont prêts. Renommez, exportez ou régénérez un clip en un clic.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section" id="install">
+        <div class="wrap install-grid">
+          <div>
+            <span class="eyebrow" data-i18n="install.eyebrow">Installation</span>
+            <h2 data-i18n="install.title">Installer ClipForge sur Windows</h2>
+            <p class="section-copy" data-i18n="install.lead">L’installateur inclut l’interface et les outils nécessaires. Les composants lourds sont téléchargés au premier lancement.</p>
+
+            <ol class="install-steps">
+              <li>
+                <strong data-i18n="install.step1.title">Téléchargez l’installateur</strong>
+                <span data-i18n="install.step1.desc">Fichier ClipForge-Setup-1.1.0.exe, environ 120 Mo.</span>
+              </li>
+              <li>
+                <strong data-i18n="install.step2.title">Choisissez la langue</strong>
+                <span data-i18n="install.step2.desc">L’installateur propose français et anglais, puis l’assistant reprend le choix.</span>
+              </li>
+              <li>
+                <strong data-i18n="install.step3.title">Laissez l’assistant installer les composants</strong>
+                <span data-i18n="install.step3.desc">FFmpeg, yt-dlp, Python et faster-whisper sont récupérés depuis leurs sources officielles. Ollama reste optionnel.</span>
+              </li>
+              <li>
+                <strong data-i18n="install.step4.title">Importez votre première vidéo</strong>
+                <span data-i18n="install.step4.desc">ClipForge est prêt. Vous pouvez fermer la fenêtre pendant un rendu : il continue en arrière-plan.</span>
+              </li>
+            </ol>
+          </div>
+
+          <aside class="install-card">
+            <img src="assets/logo.svg" alt="" width="52" height="52" />
+            <h3 data-i18n="install.card.title">ClipForge 1.1.0</h3>
+            <p data-i18n="install.card.desc">Windows 10 ou 11 · 64 bits · environ 120 Mo · gratuit</p>
+            <a class="btn btn-primary" href="https://github.com/perrierilan2011-collab/clipforge/releases/latest/download/ClipForge-Setup-1.1.0.exe">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" /></svg>
+              <span data-i18n="install.card.download">Télécharger le .exe</span>
+            </a>
+            <a class="btn btn-ghost" href="https://github.com/perrierilan2011-collab/clipforge/releases/latest" target="_blank" rel="noreferrer" data-i18n="install.card.releases">Toutes les versions</a>
+            <div class="notice" data-i18n="install.card.smartscreen">
+              L’application n’est pas signée avec un certificat commercial. Windows peut afficher SmartScreen : cliquez sur « Informations complémentaires » puis « Exécuter quand même ».
+            </div>
+            <div class="requirements">
+              <span data-i18n="install.card.req1">Windows 10/11 64 bits</span>
+              <span data-i18n="install.card.req2">8 Go de RAM recommandés</span>
+              <span data-i18n="install.card.req3">Connexion requise au premier lancement</span>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="faq">
+        <div class="wrap faq-wrap">
+          <div class="section-head">
+            <span class="eyebrow" data-i18n="faq.eyebrow">FAQ</span>
+            <h2 data-i18n="faq.title">Questions fréquentes</h2>
+          </div>
+
+          <div class="faq">
+            <details>
+              <summary data-i18n="faq.q1">Est-ce que ClipForge est gratuit ?</summary>
+              <p data-i18n="faq.a1">Oui. L’application et ses fonctionnalités sont gratuites. Elle utilise des outils open source et une IA locale ; aucun abonnement n’est requis.</p>
+            </details>
+            <details>
+              <summary data-i18n="faq.q2">Mes vidéos sont-elles envoyées sur Internet ?</summary>
+              <p data-i18n="faq.a2">Non. La vidéo, la transcription et le rendu restent sur votre ordinateur. Une connexion sert uniquement à télécharger les composants, le modèle de transcription ou une vidéo YouTube publique.</p>
+            </details>
+            <details>
+              <summary data-i18n="faq.q3">Pourquoi Windows affiche-t-il un avertissement ?</summary>
+              <p data-i18n="faq.a3">L’installateur n’est pas signé par un certificat commercial. SmartScreen peut donc demander une confirmation. Téléchargez uniquement le fichier depuis cette page ou depuis la page GitHub Releases du projet.</p>
+            </details>
+            <details>
+              <summary data-i18n="faq.q4">Ollama est-il obligatoire ?</summary>
+              <p data-i18n="faq.a4">Non. Sans Ollama, ClipForge utilise une analyse locale par heuristiques. Avec Ollama, la sélection des passages et la génération des hooks sont plus fines.</p>
+            </details>
+            <details>
+              <summary data-i18n="faq.q5">Où sont enregistrés les clips ?</summary>
+              <p data-i18n="faq.a5">Par défaut dans %APPDATA%\\ClipForge\\clips. Le dossier est modifiable dans Paramètres → Stockage & export. Les projets restent dans %APPDATA%\\ClipForge.</p>
+            </details>
+            <details>
+              <summary data-i18n="faq.q6">Existe-t-il une version macOS ou Linux ?</summary>
+              <p data-i18n="faq.a6">La version actuelle est conçue pour Windows. La pile technique est portable, mais aucun installateur macOS ou Linux n’est proposé pour le moment.</p>
+            </details>
+            <details>
+              <summary data-i18n="faq.q7">Puis-je utiliser une vidéo YouTube ?</summary>
+              <p data-i18n="faq.a7">Uniquement si vous êtes l’auteur de la vidéo ou si vous disposez des droits nécessaires. ClipForge n’accède qu’aux contenus publics et ne contourne aucune protection.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="download-band">
+        <div class="wrap download-inner">
+          <div>
+            <h2 data-i18n="band.title">Prêt à transformer votre prochaine vidéo ?</h2>
+            <p data-i18n="band.desc">Installez ClipForge, importez une source et laissez le studio local faire le reste.</p>
+          </div>
+          <a class="btn btn-primary btn-lg" href="https://github.com/perrierilan2011-collab/clipforge/releases/latest/download/ClipForge-Setup-1.1.0.exe">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" /></svg>
+            <span data-i18n="band.download">Télécharger ClipForge</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <div class="footer-brand">
+          <img src="assets/logo.svg" alt="" width="28" height="28" />
+          <span>ClipForge</span>
+          <span class="footer-version">v1.1.0</span>
+        </div>
+        <p data-i18n="footer.note">Studio de clipping local pour Windows. Vos vidéos restent chez vous.</p>
+        <div class="footer-links">
+          <a href="https://github.com/perrierilan2011-collab/clipforge" target="_blank" rel="noreferrer">GitHub</a>
+          <a href="https://github.com/perrierilan2011-collab/clipforge/releases" target="_blank" rel="noreferrer" data-i18n="footer.releases">Versions</a>
+          <a href="#install" data-i18n="footer.install">Installation</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

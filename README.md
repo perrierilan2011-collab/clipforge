@@ -1,0 +1,162 @@
+# ClipForge
+
+**ClipForge** est un studio de clipping automatique 100 % local pour Windows. Il transforme une vidéo autorisée (fichier local ou lien YouTube public) en clips courts prêts à publier, avec sous-titres animés, recadrage intelligent et métadonnées générées par une IA locale.
+
+Tout le traitement s'effectue sur la machine : aucune API payante, aucun envoi de vidéo vers un service tiers.
+
+---
+
+## Fonctionnalités
+
+- **Sources** : import d'un fichier local (MP4, MOV, MKV, WebM, AVI…) ou d'un lien YouTube public, avec validation des métadonnées et confirmation des droits.
+- **Transcription locale** : faster-whisper, horodatage mot par mot et découpage en phrases.
+- **Analyse IA locale** : Ollama analyse le transcript et propose des passages autonomes (début, fin, score, raison, titre, accroche, description, hashtags). Repli heuristique intégré si Ollama est indisponible.
+- **Passages éditables** : ajustement des bornes, titre, accroche, description et hashtags avant le rendu final.
+- **Montage intégré** : éditeur de clip dans le projet pour découper au dixième de seconde, choisir un cadrage automatique ou manuel, zoomer et déplacer l’image, avec aperçu rendu.
+- **Sous-titres** : 10 styles prédéfinis (Minimaliste, TikTok, Gaming, Podcast, Cinématique, Professionnel, Karaoké, Néon, Bulle, Vlog), personnalisation complète (police, taille, couleurs, contour, ombre, position, bandeau, animation), mise en évidence du mot prononcé, césure de lignes partagée entre l’aperçu et le rendu ASS.
+- **Hooks plus pertinents** : consignes de rédaction renforcées, filtrage des formules creuses et classement des accroches par concrétude, sans déduplication entre passages.
+- **Rendu MP4** : coupe précise, recadrage 9:16 / 16:9 / 1:1, suivi de visage (YuNet/Haar) avec repli centré, incrustation ASS via libass, effets zoom/fondu/vignette.
+- **Estimations** : temps estimé avant rendu (source, nombre de clips, qualité, matériel) et temps restant recalculé en direct pendant le traitement.
+- **Encodage matériel** : NVENC, AMD AMF ou Intel QSV détecté automatiquement, avec repli automatique sur libx264.
+- **Bibliothèque de clips** : lecture, dossier, renommage, suppression (corbeille), régénération, édition des sous-titres avec réexport, export vers un fichier.
+- **File d'attente** : plusieurs projets, traitement séquentiel ou parallèle, pause/reprise/annulation, progression en 8 étapes.
+- **Arrière-plan** : fermeture de la fenêtre = réduction dans la zone de notification, traitement continu, notifications Windows, sauvegarde de l'état et reprise après interruption.
+- **Interface FR / EN** : interface sombre simplifiée, navigation latérale épurée, assistant d'installation bilingue avec choix de la langue au premier lancement, réparation des composants.
+- **Site bilingue** : page de téléchargement et d’installation FR/EN dans `site/`, publiée automatiquement sur GitHub Pages.
+
+---
+
+## Installation (utilisateur final)
+
+1. Télécharger `ClipForge-Setup-1.1.0.exe` depuis le dossier `release/` ou depuis la page GitHub Releases.
+2. Lancer l'installateur, choisir la langue (français / anglais) et le dossier d'installation si besoin, puis terminer.
+3. Au premier démarrage, l'**assistant d'installation** propose de télécharger les composants officiels :
+   - FFmpeg (avec libass)
+   - yt-dlp
+   - Python 3.12
+   - faster-whisper + OpenCV
+   - Ollama (optionnel) et les modèles Whisper / Ollama sélectionnés
+4. Cliquer sur **Démarrer les services** sur la page d'accueil.
+5. Créer un nouveau projet, choisir les paramètres, puis générer les clips.
+
+Les composants sont installés dans `%APPDATA%\ClipForge\runtime` et les modèles dans `%APPDATA%\ClipForge\models`.
+
+### Mise à jour et désinstallation
+
+- L'installateur NSIS met à jour l'application sans supprimer les projets, la base ni les clips.
+- La désinstallation retire l'application et les raccourcis, mais **conserve** `%APPDATA%\ClipForge` (projets, clips, réglages).
+- Pour supprimer complètement les données, effacer manuellement `%APPDATA%\ClipForge` après désinstallation.
+
+---
+
+## Développement
+
+### Prérequis
+
+- Windows 10/11 x64
+- Node.js 20 ou supérieur
+- npm
+
+### Commandes
+
+```bash
+npm install          # installe les dépendances et reconstruit better-sqlite3
+npm run dev          # Vite + Electron en mode développement
+npm run typecheck    # vérification TypeScript
+npm run build        # build renderer + main + preload dans dist/
+npm run dist         # build + installateur NSIS dans release/
+npm run dist:dir     # build + version non empaquetée dans release/win-unpacked/
+```
+
+L'installateur est généré ici :
+
+```
+release/ClipForge-Setup-1.1.0.exe
+```
+
+### Site web
+
+Le site statique bilingue se trouve dans `site/`. Ouvrir `site/index.html` ou lancer un petit serveur local :
+
+```bash
+npx serve site
+```
+
+Le workflow `.github/workflows/pages.yml` publie automatiquement `site/` sur GitHub Pages à chaque modification. Le workflow `.github/workflows/release.yml` construit et publie l’installateur lorsqu’un tag `v*` est poussé.
+
+### Envoi automatique
+
+Le script `autopush.ps1` surveille le dépôt et pousse chaque modification sur `origin/main` :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\autopush.ps1
+```
+
+### Structure du projet
+
+```
+src/
+  main/                 processus principal Electron
+    pipeline/           transcription, analyse, sous-titres, rendu
+    deps.ts             installation des composants et modèles
+    queue.ts            file d'attente, reprise, notifications
+    project-service.ts  création / suppression de projets
+    clip-service.ts     bibliothèque de clips, export, régénération
+    services.ts         état FFmpeg / Whisper / Ollama / yt-dlp
+  preload/              pont IPC sécurisé
+  renderer/             interface React (pages, composants, styles)
+  shared/               types, catalogue, i18n FR/EN
+resources/
+  fonts/                polices embarquées pour les sous-titres
+  icons/                icônes de l'application et de la zone de notification
+  python/               scripts transcribe.py et detect_faces.py
+scripts/
+  dev.mjs               lancement développement
+  build.mjs             build production
+  icons.mjs             génération des icônes
+electron-builder.yml    configuration NSIS
+```
+
+### Données locales
+
+| Élément | Emplacement |
+| --- | --- |
+| Base SQLite | `%APPDATA%\ClipForge\clipforge.db` |
+| Projets / workspace | `%APPDATA%\ClipForge\workspace` |
+| Clips (par défaut) | `%APPDATA%\ClipForge\clips` |
+| Composants | `%APPDATA%\ClipForge\runtime` |
+| Modèles | `%APPDATA%\ClipForge\models` |
+| Polices de sous-titres | `%APPDATA%\ClipForge\fonts` |
+| Journaux | `%APPDATA%\ClipForge\logs\clipforge.log` |
+
+Le dossier de destination des clips est configurable dans **Paramètres → Stockage & export**. Les fichiers sources ne sont jamais supprimés sans action de l'utilisateur.
+
+---
+
+## Dépannage
+
+- **Services en erreur** : ouvrir **Paramètres → Composants**, cliquer sur **Réparer l'installation** ou réinstaller le composant concerné. Le journal `%APPDATA%\ClipForge\logs\clipforge.log` contient les détails.
+- **Transcription en échec** : vérifier que le modèle Whisper est installé et que Python répond. La réparation réinstalle faster-whisper et son environnement audio.
+- **Ollama indisponible** : ClipForge bascule automatiquement sur son analyseur heuristique local ; les clips restent générables. Ollama est optionnel.
+- **Rendu lent** : vérifier l'encodage matériel dans **Paramètres → Performance**, puis relancer la détection. En cas d'échec du GPU, le rendu repasse seul sur libx264.
+- **Fenêtre fermée mais traitement en cours** : ClipForge continue dans la zone de notification. Cliquer sur l'icône pour rouvrir, ou utiliser le menu pour quitter proprement (les tâches sont mises en pause et reprises au prochain lancement).
+- **Espace disque** : **Paramètres → Stockage & export** affiche l'espace utilisé et permet de nettoyer les fichiers temporaires.
+
+---
+
+## Cadre légal
+
+ClipForge est prévu pour des vidéos dont vous êtes l'auteur ou dont vous disposez des droits nécessaires. L'application :
+
+- n'accède qu'à des contenus publics ;
+- ne contourne aucune protection technique (DRM, verrouillage, accès privé) ;
+- ne télécharge pas de vidéos privées ou réservées à un compte ;
+- demande une confirmation explicite des droits avant tout traitement.
+
+Vous restez responsable du respect des droits d'auteur, des conditions d'utilisation des plateformes et des règles de publication des contenus générés.
+
+---
+
+## Licence
+
+Projet privé — tous droits réservés. Voir `package.json` (`UNLICENSED`).

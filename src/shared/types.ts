@@ -1,0 +1,446 @@
+// Shared domain types used by the main process, preload and renderer.
+
+export type Locale = 'fr' | 'en';
+export type AspectRatio = '9:16' | '16:9' | '1:1';
+export type Quality = '720p' | '1080p' | 'original';
+export type ClipStyle = 'interesting' | 'funny' | 'important' | 'emotional' | 'punchlines' | 'auto';
+export type HwAccel = 'auto' | 'nvenc' | 'amf' | 'qsv' | 'cpu';
+export type WhisperModelId = 'tiny' | 'base' | 'small' | 'medium' | 'large-v3';
+export type SourceType = 'youtube' | 'file';
+
+export interface EffectsOptions {
+  zoom: boolean;
+  fade: boolean;
+  vignette: boolean;
+}
+
+export interface GenerationParams {
+  clipCount: number;
+  clipDuration: number;
+  aspect: AspectRatio;
+  quality: Quality;
+  style: ClipStyle;
+  reframe: 'auto' | 'center';
+  effects: EffectsOptions;
+  subtitlesEnabled: boolean;
+  subtitlePreset: string;
+  reviewBeforeRender: boolean;
+}
+
+export interface SubtitleStyle {
+  preset: string;
+  font: string;
+  /** Font size in pixels for a 1080p reference (scaled with the output height). */
+  fontSize: number;
+  bold: boolean;
+  uppercase: boolean;
+  color: string;
+  highlightColor: string;
+  outlineColor: string;
+  outlineWidth: number;
+  shadow: number;
+  position: 'top' | 'center' | 'bottom';
+  /** Vertical anchor, percentage of frame height (0 = top, 100 = bottom). */
+  positionY: number;
+  maxWords: number;
+  background: boolean;
+  backgroundColor: string;
+  /** 0-100 */
+  backgroundOpacity: number;
+  animation: boolean;
+  letterSpacing: number;
+}
+
+export interface Settings {
+  language: Locale;
+  clipsDir: string;
+  exportQuality: Quality;
+  defaultAspect: AspectRatio;
+  defaultFormat: AspectRatio;
+  defaultClipCount: number;
+  defaultClipDuration: number;
+  defaultStyle: ClipStyle;
+  whisperModel: WhisperModelId;
+  whisperLanguage: string;
+  whisperDevice: 'auto' | 'cpu' | 'cuda';
+  whisperCompute: 'auto' | 'int8' | 'float16' | 'int8_float16';
+  ollamaPort: number;
+  ollamaModel: string;
+  ollamaTemperature: number;
+  ollamaEnabled: boolean;
+  hwAccel: HwAccel;
+  concurrentJobs: number;
+  launchAtLogin: boolean;
+  notifications: boolean;
+  subtitleStyle: SubtitleStyle;
+  autoResume: boolean;
+  keepSourceFiles: boolean;
+  updateFeedUrl: string;
+  setupCompleted: boolean;
+  firstRunDone: boolean;
+  welcomeSeen: boolean;
+}
+
+export interface WordTiming {
+  start: number;
+  end: number;
+  word: string;
+}
+
+export interface TranscriptSegment {
+  start: number;
+  end: number;
+  text: string;
+  words: WordTiming[];
+}
+
+export interface Transcript {
+  language: string;
+  languageProbability: number;
+  duration: number;
+  text: string;
+  segments: TranscriptSegment[];
+  words: WordTiming[];
+  model: string;
+}
+
+export interface SourceMeta {
+  title: string;
+  duration: number;
+  uploader?: string;
+  thumbnailUrl?: string;
+  webpageUrl?: string;
+  width?: number;
+  height?: number;
+  fps?: number;
+  hasAudio?: boolean;
+  videoCodec?: string;
+  fileSize?: number;
+  sourceType: SourceType;
+  availability?: string;
+  thumbnailPath?: string;
+}
+
+export type ProjectStatus =
+  | 'queued'
+  | 'running'
+  | 'paused'
+  | 'awaiting_review'
+  | 'completed'
+  | 'failed'
+  | 'cancelled';
+
+export interface Project {
+  id: string;
+  title: string;
+  sourceType: SourceType;
+  sourceUrl: string | null;
+  sourcePath: string | null;
+  thumbnailPath: string | null;
+  duration: number;
+  width: number;
+  height: number;
+  fps: number;
+  status: ProjectStatus;
+  currentStep: number;
+  progress: number;
+  error: string | null;
+  params: GenerationParams;
+  sourceMeta: SourceMeta | null;
+  workspaceDir: string;
+  transcriptPath: string | null;
+  analysisEngine: string | null;
+  clipCount: number;
+  createdAt: number;
+  updatedAt: number;
+  completedAt: number | null;
+}
+
+export interface PassageAlternatives {
+  titles: string[];
+  hooks: string[];
+  descriptions: string[];
+  hashtags: string[][];
+}
+
+/**
+ * Manual framing for a clip. Zoom is relative to the native crop for the
+ * requested aspect ratio; offsets are normalized (-1..1) inside the available
+ * pan range. A null edit means "use the project's reframing mode".
+ */
+export interface ClipEdit {
+  mode: 'auto' | 'manual';
+  zoom: number;
+  offsetX: number;
+  offsetY: number;
+}
+
+export interface Passage {
+  id: string;
+  projectId: string;
+  index: number;
+  start: number;
+  end: number;
+  title: string;
+  hook: string;
+  score: number;
+  reason: string;
+  description: string;
+  hashtags: string[];
+  alternatives: PassageAlternatives;
+  selected: boolean;
+  edited: boolean;
+  source: 'ai' | 'heuristic';
+  edit: ClipEdit | null;
+}
+
+export interface Clip {
+  id: string;
+  projectId: string;
+  passageId: string | null;
+  name: string;
+  filePath: string;
+  thumbnailPath: string | null;
+  duration: number;
+  width: number;
+  height: number;
+  aspect: AspectRatio;
+  quality: Quality;
+  format: 'mp4';
+  title: string;
+  hook: string;
+  description: string;
+  hashtags: string[];
+  createdAt: number;
+  sizeBytes: number;
+  status: 'ready' | 'rendering' | 'error';
+  error: string | null;
+  analysisEngine: string | null;
+  stylePreset: string | null;
+}
+
+export interface CropKeyframe {
+  t: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface RenderParams {
+  sourcePath: string;
+  sourceWidth: number;
+  sourceHeight: number;
+  sourceFps: number;
+  start: number;
+  end: number;
+  aspect: AspectRatio;
+  quality: Quality;
+  style: ClipStyle;
+  reframe: 'auto' | 'center';
+  effects: EffectsOptions;
+  subtitleStyle: SubtitleStyle;
+  subtitlesEnabled: boolean;
+  outputWidth: number;
+  outputHeight: number;
+  hasAudio: boolean;
+  edit: ClipEdit | null;
+}
+
+export interface ClipDetail extends Clip {
+  captions: WordTiming[];
+  renderParams: RenderParams | null;
+  passageStart: number;
+  passageEnd: number;
+  projectTitle: string;
+}
+
+export type JobStatus = 'queued' | 'running' | 'paused' | 'awaiting_review' | 'completed' | 'failed' | 'cancelled';
+
+export interface QueueTask {
+  id: string;
+  projectId: string;
+  projectTitle: string;
+  sourceType: SourceType;
+  thumbnailPath: string | null;
+  status: JobStatus;
+  step: number;
+  progress: number;
+  stepDetail: string | null;
+  error: string | null;
+  createdAt: number;
+  startedAt: number | null;
+  finishedAt: number | null;
+  interrupted: boolean;
+  /** Transient state exposed to the UI while a pause/cancel request is being processed. */
+  pendingAction?: 'pause' | 'cancel' | null;
+}
+
+export interface TranscriptLightSegment {
+  start: number;
+  end: number;
+  text: string;
+}
+
+export interface ProjectDetail {
+  project: Project;
+  task: QueueTask | null;
+  passages: Passage[];
+  clips: Clip[];
+  transcriptSegments: TranscriptLightSegment[];
+  transcriptLanguage: string | null;
+}
+
+/* ---------- Dependencies & services ---------- */
+
+export type DepId = 'ffmpeg' | 'ytdlp' | 'python' | 'whisper' | 'ollama';
+
+export type DepState = 'missing' | 'installing' | 'ready' | 'error';
+
+export interface DepStatus {
+  id: DepId;
+  status: DepState;
+  version: string | null;
+  detail: string | null;
+  error: string | null;
+  required: boolean;
+}
+
+export interface ModelInfo {
+  id: string;
+  label: string;
+  sizeBytes: number;
+  installed: boolean;
+  description?: string;
+  recommended?: boolean;
+}
+
+export interface InstallTask {
+  key: string;
+  label: string;
+  status: 'pending' | 'running' | 'done' | 'error' | 'cancelled';
+  progress: number;
+  progressLabel: string | null;
+  error: string | null;
+}
+
+export interface DepsSnapshot {
+  components: DepStatus[];
+  whisperModels: ModelInfo[];
+  ollamaModels: ModelInfo[];
+  installQueue: InstallTask[];
+  installing: boolean;
+}
+
+export type ServicesStatus = 'stopped' | 'starting' | 'running' | 'error';
+
+export interface ServiceComponent {
+  state: 'idle' | 'starting' | 'ready' | 'warning' | 'error';
+  detail: string;
+}
+
+export interface ServicesState {
+  status: ServicesStatus;
+  message: string | null;
+  currentAction: string | null;
+  ffmpeg: ServiceComponent;
+  whisper: ServiceComponent;
+  ollama: ServiceComponent;
+  ytdlp: ServiceComponent;
+  hwEncoder: string | null;
+  updatedAt: number;
+}
+
+export interface Stats {
+  videosProcessed: number;
+  clipsGenerated: number;
+  activeJobs: number;
+  queuedJobs: number;
+  diskUsedBytes: number;
+  diskFreeBytes: number;
+  diskTotalBytes: number;
+  tempBytes: number;
+  dataDirBytes: number;
+  clipsDir: string;
+}
+
+export interface AppInfo {
+  version: string;
+  userData: string;
+  clipsDir: string;
+  fontsDir: string;
+  runtimeDir: string;
+  modelsDir: string;
+  logsDir: string;
+  isPackaged: boolean;
+  platform: string;
+}
+
+export interface UpdateResult {
+  status: 'disabled' | 'up-to-date' | 'available' | 'error';
+  currentVersion: string;
+  latestVersion?: string;
+  downloadUrl?: string;
+  notes?: string;
+  message?: string;
+}
+
+/* ---------- Source validation ---------- */
+
+export interface SourceValidation {
+  ok: boolean;
+  error?: string;
+  sourceType: SourceType;
+  sourceUrl?: string;
+  filePath?: string;
+  meta?: SourceMeta;
+  needsLocalFile?: boolean;
+}
+
+export interface NewProjectInput {
+  source: {
+    type: SourceType;
+    url?: string;
+    filePath?: string;
+    rightsConfirmed: boolean;
+  };
+  meta: SourceMeta;
+  params: GenerationParams;
+}
+
+export interface PreviewPayload {
+  projectId: string;
+  passageId: string | null;
+  start: number;
+  end: number;
+  params: GenerationParams;
+  subtitleStyle: SubtitleStyle;
+  edit?: ClipEdit | null;
+}
+
+export interface PreviewResult {
+  ok: boolean;
+  filePath?: string;
+  error?: string;
+}
+
+export interface ClipUpdatePatch {
+  name?: string;
+  title?: string;
+  hook?: string;
+  description?: string;
+  hashtags?: string[];
+}
+
+/* ---------- Events ---------- */
+
+export type AppEventMap = {
+  'deps:update': DepsSnapshot;
+  'services:update': ServicesState;
+  'queue:update': QueueTask[];
+  'data:changed': { kind: 'projects' | 'clips' | 'stats' | 'passages'; projectId?: string; clipId?: string };
+  'install:done': { ok: boolean };
+  'toast': { kind: 'info' | 'success' | 'error' | 'warning'; title: string; message?: string };
+  'navigate': { page: string; projectId?: string };
+  'notification': { title: string; body: string };
+};
