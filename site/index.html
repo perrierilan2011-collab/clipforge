@@ -34,6 +34,7 @@
         <nav class="nav" aria-label="Navigation">
           <a href="#features" data-i18n="nav.features">Fonctionnalités</a>
           <a href="#showcase" data-i18n="nav.changelog">Nouveautés 1.6</a>
+          <a href="#versions" data-i18n="nav.versions">Versions</a>
           <a href="#playground" data-i18n="nav.interactions">Interactions</a>
           <a href="#workflow" data-i18n="nav.workflow">Utilisation</a>
           <a href="fonts.html" data-i18n="nav.fonts">Polices</a>
@@ -457,6 +458,474 @@
                     </div>
                   </div>
                 </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section changelog" id="versions">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <span class="eyebrow" data-i18n="history.eyebrow">Historique des versions</span>
+            <h2 data-i18n="history.title">Chaque mise à jour, depuis la toute première.</h2>
+            <p data-i18n="history.lead">De la 1.1.0 à la 1.6.0 : retrouvez toutes les nouveautés de ClipForge, version par version. Filtrez par version ou affichez l’historique complet.</p>
+          </div>
+
+          <div class="release-tabs reveal" role="tablist" aria-label="Versions de ClipForge" data-i18n-aria="history.tabsLabel">
+            <button type="button" class="release-tab is-active" data-release-filter="all" role="tab" aria-selected="true">
+              <span data-i18n="history.tab.all">Toutes les versions</span>
+              <small>7</small>
+            </button>
+            <button type="button" class="release-tab" data-release-filter="1.6.0" role="tab" aria-selected="false">
+              <span>v1.6.0</span>
+              <span class="release-tab-dot" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="release-tab" data-release-filter="1.5.0" role="tab" aria-selected="false">
+              <span>v1.5.0</span>
+            </button>
+            <button type="button" class="release-tab" data-release-filter="1.4.0" role="tab" aria-selected="false">
+              <span>v1.4.0</span>
+            </button>
+            <button type="button" class="release-tab" data-release-filter="1.3.1" role="tab" aria-selected="false">
+              <span>v1.3.1</span>
+            </button>
+            <button type="button" class="release-tab" data-release-filter="1.3.0" role="tab" aria-selected="false">
+              <span>v1.3.0</span>
+            </button>
+            <button type="button" class="release-tab" data-release-filter="1.2.0" role="tab" aria-selected="false">
+              <span>v1.2.0</span>
+            </button>
+            <button type="button" class="release-tab" data-release-filter="1.1.0" role="tab" aria-selected="false">
+              <span>v1.1.0</span>
+            </button>
+          </div>
+
+          <div class="release-list" data-release-list>
+            <article class="release-card is-current" data-release="1.6.0">
+              <aside class="release-meta">
+                <span class="release-version">1.6.0</span>
+                <span class="release-date" data-i18n="history.v160.date">16 décembre 2026</span>
+                <span class="release-pill is-current" data-i18n="history.badge.current">Version actuelle</span>
+                <a class="release-link" href="https://github.com/perrierilan2011-collab/clipforge/releases/tag/v1.6.0" target="_blank" rel="noopener">
+                  <span data-i18n="history.releaseLink">Notes de version</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+                </a>
+              </aside>
+              <div class="release-body">
+                <header class="release-head">
+                  <div class="release-chips">
+                    <span class="release-tag" data-i18n="history.v160.tag">IA &amp; Studio</span>
+                  </div>
+                  <h3 data-i18n="history.v160.title">Sous-titres IA, Studio et interface animée</h3>
+                  <p data-i18n="history.v160.lead">Une mise à jour majeure : l’IA dessine vos sous-titres, le Studio permet de les corriger, les passages deviennent compacts et l’application comme le site passent à un niveau supérieur d’animation.</p>
+                </header>
+                <ul class="release-features">
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v160.f1.title">Style de sous-titres généré par IA</strong>
+                      <p data-i18n="history.v160.f1.desc">Ollama analyse le ton de la vidéo et compose un style unique : police, taille, couleurs, contour, bandeau, rythme et animation, avec contrôle du contraste et repli local.</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v160.f2.title">Sous-titres éditables dans le Studio</strong>
+                      <p data-i18n="history.v160.f2.desc">Chaque réplique est listée avec son texte et ses timings. Corrigez, prévisualisez puis enregistrez : le clip est re-rendu en conservant votre montage.</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v160.f3.title">Passages compacts et grande modale</strong>
+                      <p data-i18n="history.v160.f3.desc">La page projet montre des cartes compactes ; un clic ouvre le détail complet : extrait, vidéo source, hook, description, hashtags et plan de montage.</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v160.f4.title">Animations premium dans l’app et le site</strong>
+                      <p data-i18n="history.v160.f4.desc">Toggles « splash &amp; stretch », onglets en cascade, menus ancrés, skeletons, export progressif, hold-to-delete et bulle réactive au défilement.</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v160.f5.title">Installateur NSIS entièrement personnalisé</strong>
+                      <p data-i18n="history.v160.f5.desc">Page d’accueil obsidian &amp; ember, logo transparent, panneau latéral retravaillé et écran de configuration avec choix du profil et de la qualité.</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v160.f6.title">Site 1.6 et démo interactive</strong>
+                      <p data-i18n="history.v160.f6.desc">Refonte premium du site : playground interactif, FAQ enrichie, aperçu animé de l’application et traductions FR/EN complètes.</p>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="release-card" data-release="1.5.0">
+              <aside class="release-meta">
+                <span class="release-version">1.5.0</span>
+                <span class="release-date" data-i18n="history.v150.date">16 décembre 2026</span>
+                <span class="release-pill" data-i18n="history.v150.badge">Montage pro</span>
+                <a class="release-link" href="https://github.com/perrierilan2011-collab/clipforge/releases/tag/v1.5.0" target="_blank" rel="noopener">
+                  <span data-i18n="history.releaseLink">Notes de version</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+                </a>
+              </aside>
+              <div class="release-body">
+                <header class="release-head">
+                  <div class="release-chips">
+                    <span class="release-tag" data-i18n="history.v150.tag">Montage &amp; identité</span>
+                  </div>
+                  <h3 data-i18n="history.v150.title">Hooks d’abord, montage pro et nouveau look</h3>
+                  <p data-i18n="history.v150.lead">L’IA construit chaque clip autour de la meilleure accroche, planifie un montage professionnel et l’interface adopte le thème obsidian &amp; ember.</p>
+                </header>
+                <ul class="release-features">
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v150.f1.title">Hooks d’abord</strong>
+                      <p data-i18n="history.v150.f1.desc">L’IA cherche l’accroche la plus forte des deux premières secondes avant de construire chaque passage, avec une nouvelle catégorie de clips « Hook ».</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v150.f2.title">Montage professionnel planifié par l’IA</strong>
+                      <p data-i18n="history.v150.f2.desc">Rythme posé, équilibré ou énergique, coupes avec zooms progressifs et transitions : coupe franche, fondu ou flash.</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v150.f3.title">Split-screen vertical</strong>
+                      <p data-i18n="history.v150.f3.desc">Quand toute l’image doit rester visible, le clip passe en split-screen : moitié gauche en haut, moitié droite en bas.</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v150.f4.title">Aucune musique ajoutée par l’IA</strong>
+                      <p data-i18n="history.v150.f4.desc">Le son d’origine reste seul ; la musique reste uniquement manuelle dans le Studio.</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v150.f5.title">Studio enrichi</strong>
+                      <p data-i18n="history.v150.f5.desc">Zoom et cadrage par segment, transitions, split-screen, textes avec rotation et animations, température, grain et barre de progression.</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v150.f6.title">Refonte de l’interface et nouveau logo</strong>
+                      <p data-i18n="history.v150.f6.desc">Thème obsidian &amp; ember, page projet repensée (hook mis en avant, plan de montage éditable, hashtags cliquables) et icônes transparentes.</p>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="release-card" data-release="1.4.0">
+              <aside class="release-meta">
+                <span class="release-version">1.4.0</span>
+                <span class="release-date" data-i18n="history.v140.date">16 décembre 2026</span>
+                <span class="release-pill" data-i18n="history.v140.badge">Studio &amp; polices</span>
+                <a class="release-link" href="https://github.com/perrierilan2011-collab/clipforge/releases/tag/v1.4.0" target="_blank" rel="noopener">
+                  <span data-i18n="history.releaseLink">Notes de version</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+                </a>
+              </aside>
+              <div class="release-body">
+                <header class="release-head">
+                  <div class="release-chips">
+                    <span class="release-tag" data-i18n="history.v140.tag">Studio &amp; polices</span>
+                  </div>
+                  <h3 data-i18n="history.v140.title">Studio de montage, 2 000 polices et installateur sur mesure</h3>
+                  <p data-i18n="history.v140.lead">ClipForge devient un vrai studio : montage complet, catalogue de 2 014 polices Google Fonts et assistant d’installation qui adapte les composants à votre PC.</p>
+                </header>
+                <ul class="release-features">
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v140.f1.title">Studio de montage complet</strong>
+                      <p data-i18n="history.v140.f1.desc">Découpez, réordonnez, changez la vitesse, ajoutez textes, musique, filtres et réglages d’image avec aperçu, sans jamais modifier l’original.</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v140.f2.title">2 014 polices Google Fonts</strong>
+                      <p data-i18n="history.v140.f2.desc">Catalogue filtrable sur le site avec aperçu réel et installation en un clic dans ClipForge, disponible hors ligne pour les sous-titres et le Studio.</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v140.f3.title">Installateur avec profil et qualité</strong>
+                      <p data-i18n="history.v140.f3.desc">L’installateur demande votre profil d’usage (équilibré, rapide, qualité max, sans IA) et la qualité maximale des clips : 720p, 1080p ou original.</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v140.f4.title">Gestion IA simplifiée</strong>
+                      <p data-i18n="history.v140.f4.desc">Supprimez les modèles Whisper ou Ollama inutilisés un par un ou d’un coup pour libérer de l’espace disque.</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v140.f5.title">Parité aperçu / rendu des sous-titres</strong>
+                      <p data-i18n="history.v140.f5.desc">Nouvelles métriques de polices et césure partagée : l’aperçu correspond fidèlement au clip final.</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v140.f6.title">Nouvelle identité visuelle</strong>
+                      <p data-i18n="history.v140.f6.desc">Nouveau logo, icônes retravaillées et page Polices dédiée sur le site.</p>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="release-card" data-release="1.3.1">
+              <aside class="release-meta">
+                <span class="release-version">1.3.1</span>
+                <span class="release-date" data-i18n="history.v131.date">15 décembre 2026</span>
+                <span class="release-pill" data-i18n="history.v131.badge">Sous-titres</span>
+                <a class="release-link" href="https://github.com/perrierilan2011-collab/clipforge/releases/tag/v1.3.1" target="_blank" rel="noopener">
+                  <span data-i18n="history.releaseLink">Notes de version</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+                </a>
+              </aside>
+              <div class="release-body">
+                <header class="release-head">
+                  <div class="release-chips">
+                    <span class="release-tag" data-i18n="history.v131.tag">Sous-titres</span>
+                  </div>
+                  <h3 data-i18n="history.v131.title">Tous les styles de sous-titres en un coup d’œil</h3>
+                  <p data-i18n="history.v131.lead">Le menu déroulant disparaît : chaque style s’affiche désormais dans une grille visuelle avec un aperçu fidèle.</p>
+                </header>
+                <ul class="release-features">
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v131.f1.title">Grille visuelle de styles</strong>
+                      <p data-i18n="history.v131.f1.desc">Les 18 styles s’affichent côte à côte avec un aperçu réel de la police, des couleurs et de la mise en forme ; un clic applique le style.</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v131.f2.title">Presets personnalisés au même endroit</strong>
+                      <p data-i18n="history.v131.f2.desc">Vos styles enregistrés apparaissent dans la grille à côté des presets intégrés, avec leur nom et leur aperçu.</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v131.f3.title">Édition complète toujours accessible</strong>
+                      <p data-i18n="history.v131.f3.desc">Le bouton « Personnaliser le style » reste au-dessus de la grille et ouvre l’éditeur complet avec aperçu en direct.</p>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="release-card" data-release="1.3.0">
+              <aside class="release-meta">
+                <span class="release-version">1.3.0</span>
+                <span class="release-date" data-i18n="history.v130.date">15 décembre 2026</span>
+                <span class="release-pill" data-i18n="history.v130.badge">Réseaux &amp; montage</span>
+                <a class="release-link" href="https://github.com/perrierilan2011-collab/clipforge/releases/tag/v1.3.0" target="_blank" rel="noopener">
+                  <span data-i18n="history.releaseLink">Notes de version</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+                </a>
+              </aside>
+              <div class="release-body">
+                <header class="release-head">
+                  <div class="release-chips">
+                    <span class="release-tag" data-i18n="history.v130.tag">Réseaux &amp; montage</span>
+                  </div>
+                  <h3 data-i18n="history.v130.title">Guides de connexion, punch-ins IA et 8 nouveaux styles</h3>
+                  <p data-i18n="history.v130.lead">Chaque réseau explique désormais sa connexion pas à pas, le montage IA gagne des punch-ins rythmés et la bibliothèque passe à 18 styles.</p>
+                </header>
+                <ul class="release-features">
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v130.f1.title">Guides de connexion illustrés</strong>
+                      <p data-i18n="history.v130.f1.desc">Un bouton Guide sur chaque réseau et une page dédiée sur le site : étapes, champs exacts à copier, erreurs fréquentes et schémas pour les 10 réseaux.</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v130.f2.title">Punch-ins automatiques</strong>
+                      <p data-i18n="history.v130.f2.desc">Le montage IA ajoute des zooms synchronisés sur les débuts de phrase et les mots forts, avec deux intensités : Doux et Dynamique.</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v130.f3.title">18 presets de sous-titres</strong>
+                      <p data-i18n="history.v130.f3.desc">8 nouveaux styles : Netflix, Impact, Rose, Mono tech, Éditorial, Luxe, Comic et Brutal, avec les polices Bahnschrift, Consolas et Courier New.</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v130.f4.title">Menus déroulants fiabilisés</strong>
+                      <p data-i18n="history.v130.f4.desc">Le menu ne se ferme plus au défilement, s’ouvre vers le haut si besoin et limite sa hauteur à l’espace disponible.</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v130.f5.title">Publication manuelle sans contrainte</strong>
+                      <p data-i18n="history.v130.f5.desc">« Publier maintenant » reste immédiat et ignore la pause du dossier ainsi que le quota quotidien.</p>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="release-card" data-release="1.2.0">
+              <aside class="release-meta">
+                <span class="release-version">1.2.0</span>
+                <span class="release-date" data-i18n="history.v120.date">15 décembre 2026</span>
+                <span class="release-pill" data-i18n="history.v120.badge">Publication</span>
+                <a class="release-link" href="https://github.com/perrierilan2011-collab/clipforge/releases/tag/v1.2.0" target="_blank" rel="noopener">
+                  <span data-i18n="history.releaseLink">Notes de version</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+                </a>
+              </aside>
+              <div class="release-body">
+                <header class="release-head">
+                  <div class="release-chips">
+                    <span class="release-tag" data-i18n="history.v120.tag">Publication</span>
+                  </div>
+                  <h3 data-i18n="history.v120.title">La publication automatique arrive</h3>
+                  <p data-i18n="history.v120.lead">ClipForge ne fabrique plus seulement des clips : il les envoie sur vos réseaux connectés, avec planification, sécurité et une nouvelle identité néon.</p>
+                </header>
+                <ul class="release-features">
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v120.f1.title">10 réseaux + webhook universel</strong>
+                      <p data-i18n="history.v120.f1.desc">YouTube, TikTok, Instagram, Facebook, X, Threads, LinkedIn, Discord, Telegram et un webhook universel pour n8n, Make, Zapier ou votre API.</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v120.f2.title">Comptes et dossiers illimités</strong>
+                      <p data-i18n="history.v120.f2.desc">Un dossier relie des comptes à un projet : tous les nouveaux clips terminés partent automatiquement sur ses réseaux.</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v120.f3.title">Planification complète</strong>
+                      <p data-i18n="history.v120.f3.desc">Délai entre publications, variation aléatoire, délai de départ, limite quotidienne, modèles de titre et légende, hashtags, nouvelles tentatives et notification.</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v120.f4.title">Publier maintenant</strong>
+                      <p data-i18n="history.v120.f4.desc">Publication immédiate même si l’automatisation est désactivée ; un dossier en pause reporte sans jamais supprimer.</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v120.f5.title">Identifiants chiffrés</strong>
+                      <p data-i18n="history.v120.f5.desc">Les secrets sont protégés par le coffre-fort Windows et ne sont jamais renvoyés à l’interface.</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v120.f6.title">Sous-titres et projets enrichis</strong>
+                      <p data-i18n="history.v120.f6.desc">Aperçu direct des polices, presets personnalisés illimités, menus personnalisés, projets nommés et dossier de publication associé.</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v120.f7.title">Marque néon et installateur NSIS</strong>
+                      <p data-i18n="history.v120.f7.desc">Nouveaux logos ClipForge, page d’accueil et écran final personnalisés, en-tête et raccourcis, langue de l’installateur calée sur Windows.</p>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="release-card" data-release="1.1.0">
+              <aside class="release-meta">
+                <span class="release-version">1.1.0</span>
+                <span class="release-date" data-i18n="history.v110.date">15 décembre 2026</span>
+                <span class="release-pill is-first" data-i18n="history.badge.first">Première version publique</span>
+                <a class="release-link" href="https://github.com/perrierilan2011-collab/clipforge/releases/tag/v1.1.0" target="_blank" rel="noopener">
+                  <span data-i18n="history.releaseLink">Notes de version</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+                </a>
+              </aside>
+              <div class="release-body">
+                <header class="release-head">
+                  <div class="release-chips">
+                    <span class="release-tag" data-i18n="history.v110.tag">Les débuts</span>
+                  </div>
+                  <h3 data-i18n="history.v110.title">ClipForge voit le jour</h3>
+                  <p data-i18n="history.v110.lead">La première version publique transforme déjà une longue vidéo en clips sous-titrés, avec montage intégré, analyse IA locale et interface bilingue.</p>
+                </header>
+                <ul class="release-features">
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v110.f1.title">Éditeur de clip intégré</strong>
+                      <p data-i18n="history.v110.f1.desc">Découpe au dixième de seconde, cadrage automatique ou manuel, zoom et panoramique avec aperçu rendu.</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v110.f2.title">10 styles de sous-titres</strong>
+                      <p data-i18n="history.v110.f2.desc">Minimaliste, TikTok, Gaming, Podcast, Cinématique, Professionnel, Karaoké, Néon, Bulle et Vlog, personnalisables et fidèles au rendu.</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v110.f3.title">Hooks plus pertinents</strong>
+                      <p data-i18n="history.v110.f3.desc">Filtrage des formules creuses, score de concrétude et déduplication pour des accroches qui captent vraiment.</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v110.f4.title">Estimations avant rendu</strong>
+                      <p data-i18n="history.v110.f4.desc">Temps estimé selon la source, les clips et le matériel, puis temps restant recalculé en direct.</p>
+                    </div>
+                  </li>
+                  <li class="release-feature">
+                    <span class="release-feature-marker" aria-hidden="true"></span>
+                    <div>
+                      <strong data-i18n="history.v110.f5.title">Interface simplifiée et site bilingue</strong>
+                      <p data-i18n="history.v110.f5.desc">Nouveau logo, navigation épurée, interface FR/EN, file d’attente, arrière-plan et site de téléchargement bilingue.</p>
+                    </div>
+                  </li>
+                </ul>
               </div>
             </article>
           </div>
@@ -1055,6 +1524,7 @@
         </div>
         <p data-i18n="footer.note">Studio de clipping local pour Windows. Vos vidéos restent chez vous.</p>
         <div class="footer-links">
+          <a href="#versions" data-i18n="nav.versions">Versions</a>
           <a href="fonts.html" data-i18n="footer.fonts">Polices</a>
           <a href="guides.html" data-i18n="footer.guides">Guides de connexion</a>
           <a href="#install" data-i18n="footer.install">Installation</a>

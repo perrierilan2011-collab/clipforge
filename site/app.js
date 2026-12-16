@@ -3,6 +3,7 @@ const translations = {
     'a11y.skip': 'Aller au contenu',
     'nav.features': 'Fonctionnalités',
     'nav.changelog': 'Nouveautés 1.6',
+    'nav.versions': 'Versions',
     'nav.interactions': 'Interactions',
     'nav.workflow': 'Utilisation',
     'nav.fonts': 'Polices',
@@ -89,6 +90,161 @@ const translations = {
     'showcase.installer.title': 'Un installateur à l’image de ClipForge',
     'showcase.installer.desc':
       'Page d’accueil obsidian & ember, logo transparent, panneau latéral retravaillé : l’installateur NSIS a été entièrement personnalisé. Choisissez votre profil et la qualité maximale, puis laissez l’assistant télécharger exactement ce qu’il faut.',
+    'history.eyebrow': 'Historique des versions',
+    'history.title': 'Chaque mise à jour, depuis la toute première.',
+    'history.lead':
+      'De la 1.1.0 à la 1.6.0 : retrouvez toutes les nouveautés de ClipForge, version par version. Filtrez par version ou affichez l’historique complet.',
+    'history.tabsLabel': 'Versions de ClipForge',
+    'history.tab.all': 'Toutes les versions',
+    'history.releaseLink': 'Notes de version',
+    'history.badge.current': 'Version actuelle',
+    'history.badge.first': 'Première version publique',
+    'history.v160.date': '16 décembre 2026',
+    'history.v160.tag': 'IA & Studio',
+    'history.v160.title': 'Sous-titres IA, Studio et interface animée',
+    'history.v160.lead':
+      'Une mise à jour majeure : l’IA dessine vos sous-titres, le Studio permet de les corriger, les passages deviennent compacts et l’application comme le site passent à un niveau supérieur d’animation.',
+    'history.v160.f1.title': 'Style de sous-titres généré par IA',
+    'history.v160.f1.desc':
+      'Ollama analyse le ton de la vidéo et compose un style unique : police, taille, couleurs, contour, bandeau, rythme et animation, avec contrôle du contraste et repli local.',
+    'history.v160.f2.title': 'Sous-titres éditables dans le Studio',
+    'history.v160.f2.desc':
+      'Chaque réplique est listée avec son texte et ses timings. Corrigez, prévisualisez puis enregistrez : le clip est re-rendu en conservant votre montage.',
+    'history.v160.f3.title': 'Passages compacts et grande modale',
+    'history.v160.f3.desc':
+      'La page projet montre des cartes compactes ; un clic ouvre le détail complet : extrait, vidéo source, hook, description, hashtags et plan de montage.',
+    'history.v160.f4.title': 'Animations premium dans l’app et le site',
+    'history.v160.f4.desc':
+      'Toggles « splash & stretch », onglets en cascade, menus ancrés, skeletons, export progressif, hold-to-delete et bulle réactive au défilement.',
+    'history.v160.f5.title': 'Installateur NSIS entièrement personnalisé',
+    'history.v160.f5.desc':
+      'Page d’accueil obsidian & ember, logo transparent, panneau latéral retravaillé et écran de configuration avec choix du profil et de la qualité.',
+    'history.v160.f6.title': 'Site 1.6 et démo interactive',
+    'history.v160.f6.desc':
+      'Refonte premium du site : playground interactif, FAQ enrichie, aperçu animé de l’application et traductions FR/EN complètes.',
+    'history.v150.date': '16 décembre 2026',
+    'history.v150.badge': 'Montage pro',
+    'history.v150.tag': 'Montage & identité',
+    'history.v150.title': 'Hooks d’abord, montage pro et nouveau look',
+    'history.v150.lead':
+      'L’IA construit chaque clip autour de la meilleure accroche, planifie un montage professionnel et l’interface adopte le thème obsidian & ember.',
+    'history.v150.f1.title': 'Hooks d’abord',
+    'history.v150.f1.desc':
+      'L’IA cherche l’accroche la plus forte des deux premières secondes avant de construire chaque passage, avec une nouvelle catégorie de clips « Hook ».',
+    'history.v150.f2.title': 'Montage professionnel planifié par l’IA',
+    'history.v150.f2.desc':
+      'Rythme posé, équilibré ou énergique, coupes avec zooms progressifs et transitions : coupe franche, fondu ou flash.',
+    'history.v150.f3.title': 'Split-screen vertical',
+    'history.v150.f3.desc':
+      'Quand toute l’image doit rester visible, le clip passe en split-screen : moitié gauche en haut, moitié droite en bas.',
+    'history.v150.f4.title': 'Aucune musique ajoutée par l’IA',
+    'history.v150.f4.desc': 'Le son d’origine reste seul ; la musique reste uniquement manuelle dans le Studio.',
+    'history.v150.f5.title': 'Studio enrichi',
+    'history.v150.f5.desc':
+      'Zoom et cadrage par segment, transitions, split-screen, textes avec rotation et animations, température, grain et barre de progression.',
+    'history.v150.f6.title': 'Refonte de l’interface et nouveau logo',
+    'history.v150.f6.desc':
+      'Thème obsidian & ember, page projet repensée (hook mis en avant, plan de montage éditable, hashtags cliquables) et icônes transparentes.',
+    'history.v140.date': '16 décembre 2026',
+    'history.v140.badge': 'Studio & polices',
+    'history.v140.tag': 'Studio & polices',
+    'history.v140.title': 'Studio de montage, 2 000 polices et installateur sur mesure',
+    'history.v140.lead':
+      'ClipForge devient un vrai studio : montage complet, catalogue de 2 014 polices Google Fonts et assistant d’installation qui adapte les composants à votre PC.',
+    'history.v140.f1.title': 'Studio de montage complet',
+    'history.v140.f1.desc':
+      'Découpez, réordonnez, changez la vitesse, ajoutez textes, musique, filtres et réglages d’image avec aperçu, sans jamais modifier l’original.',
+    'history.v140.f2.title': '2 014 polices Google Fonts',
+    'history.v140.f2.desc':
+      'Catalogue filtrable sur le site avec aperçu réel et installation en un clic dans ClipForge, disponible hors ligne pour les sous-titres et le Studio.',
+    'history.v140.f3.title': 'Installateur avec profil et qualité',
+    'history.v140.f3.desc':
+      'L’installateur demande votre profil d’usage (équilibré, rapide, qualité max, sans IA) et la qualité maximale des clips : 720p, 1080p ou original.',
+    'history.v140.f4.title': 'Gestion IA simplifiée',
+    'history.v140.f4.desc':
+      'Supprimez les modèles Whisper ou Ollama inutilisés un par un ou d’un coup pour libérer de l’espace disque.',
+    'history.v140.f5.title': 'Parité aperçu / rendu des sous-titres',
+    'history.v140.f5.desc': 'Nouvelles métriques de polices et césure partagée : l’aperçu correspond fidèlement au clip final.',
+    'history.v140.f6.title': 'Nouvelle identité visuelle',
+    'history.v140.f6.desc': 'Nouveau logo, icônes retravaillées et page Polices dédiée sur le site.',
+    'history.v131.date': '15 décembre 2026',
+    'history.v131.badge': 'Sous-titres',
+    'history.v131.tag': 'Sous-titres',
+    'history.v131.title': 'Tous les styles de sous-titres en un coup d’œil',
+    'history.v131.lead': 'Le menu déroulant disparaît : chaque style s’affiche désormais dans une grille visuelle avec un aperçu fidèle.',
+    'history.v131.f1.title': 'Grille visuelle de styles',
+    'history.v131.f1.desc':
+      'Les 18 styles s’affichent côte à côte avec un aperçu réel de la police, des couleurs et de la mise en forme ; un clic applique le style.',
+    'history.v131.f2.title': 'Presets personnalisés au même endroit',
+    'history.v131.f2.desc':
+      'Vos styles enregistrés apparaissent dans la grille à côté des presets intégrés, avec leur nom et leur aperçu.',
+    'history.v131.f3.title': 'Édition complète toujours accessible',
+    'history.v131.f3.desc':
+      'Le bouton « Personnaliser le style » reste au-dessus de la grille et ouvre l’éditeur complet avec aperçu en direct.',
+    'history.v130.date': '15 décembre 2026',
+    'history.v130.badge': 'Réseaux & montage',
+    'history.v130.tag': 'Réseaux & montage',
+    'history.v130.title': 'Guides de connexion, punch-ins IA et 8 nouveaux styles',
+    'history.v130.lead':
+      'Chaque réseau explique désormais sa connexion pas à pas, le montage IA gagne des punch-ins rythmés et la bibliothèque passe à 18 styles.',
+    'history.v130.f1.title': 'Guides de connexion illustrés',
+    'history.v130.f1.desc':
+      'Un bouton Guide sur chaque réseau et une page dédiée sur le site : étapes, champs exacts à copier, erreurs fréquentes et schémas pour les 10 réseaux.',
+    'history.v130.f2.title': 'Punch-ins automatiques',
+    'history.v130.f2.desc':
+      'Le montage IA ajoute des zooms synchronisés sur les débuts de phrase et les mots forts, avec deux intensités : Doux et Dynamique.',
+    'history.v130.f3.title': '18 presets de sous-titres',
+    'history.v130.f3.desc':
+      '8 nouveaux styles : Netflix, Impact, Rose, Mono tech, Éditorial, Luxe, Comic et Brutal, avec les polices Bahnschrift, Consolas et Courier New.',
+    'history.v130.f4.title': 'Menus déroulants fiabilisés',
+    'history.v130.f4.desc':
+      'Le menu ne se ferme plus au défilement, s’ouvre vers le haut si besoin et limite sa hauteur à l’espace disponible.',
+    'history.v130.f5.title': 'Publication manuelle sans contrainte',
+    'history.v130.f5.desc': '« Publier maintenant » reste immédiat et ignore la pause du dossier ainsi que le quota quotidien.',
+    'history.v120.date': '15 décembre 2026',
+    'history.v120.badge': 'Publication',
+    'history.v120.tag': 'Publication',
+    'history.v120.title': 'La publication automatique arrive',
+    'history.v120.lead':
+      'ClipForge ne fabrique plus seulement des clips : il les envoie sur vos réseaux connectés, avec planification, sécurité et une nouvelle identité néon.',
+    'history.v120.f1.title': '10 réseaux + webhook universel',
+    'history.v120.f1.desc':
+      'YouTube, TikTok, Instagram, Facebook, X, Threads, LinkedIn, Discord, Telegram et un webhook universel pour n8n, Make, Zapier ou votre API.',
+    'history.v120.f2.title': 'Comptes et dossiers illimités',
+    'history.v120.f2.desc':
+      'Un dossier relie des comptes à un projet : tous les nouveaux clips terminés partent automatiquement sur ses réseaux.',
+    'history.v120.f3.title': 'Planification complète',
+    'history.v120.f3.desc':
+      'Délai entre publications, variation aléatoire, délai de départ, limite quotidienne, modèles de titre et légende, hashtags, nouvelles tentatives et notification.',
+    'history.v120.f4.title': 'Publier maintenant',
+    'history.v120.f4.desc':
+      'Publication immédiate même si l’automatisation est désactivée ; un dossier en pause reporte sans jamais supprimer.',
+    'history.v120.f5.title': 'Identifiants chiffrés',
+    'history.v120.f5.desc': 'Les secrets sont protégés par le coffre-fort Windows et ne sont jamais renvoyés à l’interface.',
+    'history.v120.f6.title': 'Sous-titres et projets enrichis',
+    'history.v120.f6.desc':
+      'Aperçu direct des polices, presets personnalisés illimités, menus personnalisés, projets nommés et dossier de publication associé.',
+    'history.v120.f7.title': 'Marque néon et installateur NSIS',
+    'history.v120.f7.desc':
+      'Nouveaux logos ClipForge, page d’accueil et écran final personnalisés, en-tête et raccourcis, langue de l’installateur calée sur Windows.',
+    'history.v110.date': '15 décembre 2026',
+    'history.v110.tag': 'Les débuts',
+    'history.v110.title': 'ClipForge voit le jour',
+    'history.v110.lead':
+      'La première version publique transforme déjà une longue vidéo en clips sous-titrés, avec montage intégré, analyse IA locale et interface bilingue.',
+    'history.v110.f1.title': 'Éditeur de clip intégré',
+    'history.v110.f1.desc': 'Découpe au dixième de seconde, cadrage automatique ou manuel, zoom et panoramique avec aperçu rendu.',
+    'history.v110.f2.title': '10 styles de sous-titres',
+    'history.v110.f2.desc':
+      'Minimaliste, TikTok, Gaming, Podcast, Cinématique, Professionnel, Karaoké, Néon, Bulle et Vlog, personnalisables et fidèles au rendu.',
+    'history.v110.f3.title': 'Hooks plus pertinents',
+    'history.v110.f3.desc':
+      'Filtrage des formules creuses, score de concrétude et déduplication pour des accroches qui captent vraiment.',
+    'history.v110.f4.title': 'Estimations avant rendu',
+    'history.v110.f4.desc': 'Temps estimé selon la source, les clips et le matériel, puis temps restant recalculé en direct.',
+    'history.v110.f5.title': 'Interface simplifiée et site bilingue',
+    'history.v110.f5.desc':
+      'Nouveau logo, navigation épurée, interface FR/EN, file d’attente, arrière-plan et site de téléchargement bilingue.',
     'play.eyebrow': 'Micro-interactions',
     'play.title': 'Une interface qui répond au doigt et à l’œil.',
     'play.lead':
@@ -322,6 +478,7 @@ const translations = {
     'a11y.skip': 'Skip to content',
     'nav.features': 'Features',
     'nav.changelog': 'What’s new in 1.6',
+    'nav.versions': 'Versions',
     'nav.interactions': 'Interactions',
     'nav.workflow': 'How it works',
     'nav.fonts': 'Fonts',
@@ -408,6 +565,162 @@ const translations = {
     'showcase.installer.title': 'An installer that looks like ClipForge',
     'showcase.installer.desc':
       'Obsidian & ember welcome page, transparent logo, reworked side panel: the NSIS installer has been fully customised. Pick your profile and maximum quality, then let the assistant download exactly what is needed.',
+    'history.eyebrow': 'Version history',
+    'history.title': 'Every release, since the very first one.',
+    'history.lead':
+      'From 1.1.0 to 1.6.0: browse every ClipForge release, version by version. Filter by release or show the full history.',
+    'history.tabsLabel': 'ClipForge releases',
+    'history.tab.all': 'All versions',
+    'history.releaseLink': 'Release notes',
+    'history.badge.current': 'Current version',
+    'history.badge.first': 'First public release',
+    'history.v160.date': 'December 16, 2026',
+    'history.v160.tag': 'AI & Studio',
+    'history.v160.title': 'AI subtitles, Studio and animated interface',
+    'history.v160.lead':
+      'A major update: AI designs your subtitles, the Studio lets you fix them, passages become compact and both the app and the website move up a level in animation.',
+    'history.v160.f1.title': 'AI-generated subtitle style',
+    'history.v160.f1.desc':
+      'Ollama analyses the tone of the video and composes a unique style: font, size, colours, outline, banner, pace and animation, with contrast checks and a local fallback.',
+    'history.v160.f2.title': 'Editable subtitles in the Studio',
+    'history.v160.f2.desc':
+      'Every line is listed with its text and timings. Fix, preview then save: the clip is re-rendered while keeping your edit.',
+    'history.v160.f3.title': 'Compact passages and large modal',
+    'history.v160.f3.desc':
+      'The project page shows compact cards; a click opens full details: excerpt, source video, hook, description, hashtags and editing plan.',
+    'history.v160.f4.title': 'Premium animations in the app and site',
+    'history.v160.f4.desc':
+      'Splash & stretch toggles, cascading tabs, anchored menus, skeletons, progressive export, hold-to-delete and a scroll-reactive bubble.',
+    'history.v160.f5.title': 'Fully custom NSIS installer',
+    'history.v160.f5.desc':
+      'Obsidian & ember welcome page, transparent logo, reworked side panel and a configuration screen to pick profile and quality.',
+    'history.v160.f6.title': '1.6 website and interactive demo',
+    'history.v160.f6.desc':
+      'Premium website redesign: interactive playground, expanded FAQ, animated app preview and complete FR/EN translations.',
+    'history.v150.date': 'December 16, 2026',
+    'history.v150.badge': 'Pro editing',
+    'history.v150.tag': 'Editing & identity',
+    'history.v150.title': 'Hooks first, pro editing and a new look',
+    'history.v150.lead':
+      'AI builds every clip around the strongest hook, plans a professional edit and the interface adopts the obsidian & ember theme.',
+    'history.v150.f1.title': 'Hooks first',
+    'history.v150.f1.desc':
+      'AI looks for the strongest hook in the first two seconds before building each passage, with a new “Hook” clip category.',
+    'history.v150.f2.title': 'Professional edit planned by AI',
+    'history.v150.f2.desc':
+      'Calm, balanced or energetic pacing, cuts with progressive zooms and transitions: hard cut, fade or flash.',
+    'history.v150.f3.title': 'Vertical split-screen',
+    'history.v150.f3.desc':
+      'When the whole picture must stay visible, the clip switches to split-screen: left half on top, right half below.',
+    'history.v150.f4.title': 'No music added by AI',
+    'history.v150.f4.desc': 'The original sound stays alone; music can only be added manually in the Studio.',
+    'history.v150.f5.title': 'Enriched Studio',
+    'history.v150.f5.desc':
+      'Per-segment zoom and framing, transitions, split-screen, text with rotation and animations, temperature, grain and progress bar.',
+    'history.v150.f6.title': 'Interface redesign and new logo',
+    'history.v150.f6.desc':
+      'Obsidian & ember theme, redesigned project page (hook highlighted, editable editing plan, clickable hashtags) and transparent icons.',
+    'history.v140.date': 'December 16, 2026',
+    'history.v140.badge': 'Studio & fonts',
+    'history.v140.tag': 'Studio & fonts',
+    'history.v140.title': 'Editing studio, 2,000 fonts and tailored installer',
+    'history.v140.lead':
+      'ClipForge becomes a real studio: full editing, a catalog of 2,014 Google Fonts and an installation assistant that adapts components to your PC.',
+    'history.v140.f1.title': 'Full editing studio',
+    'history.v140.f1.desc':
+      'Trim, reorder, change speed, add text, music, filters and image adjustments with live preview, without ever touching the original.',
+    'history.v140.f2.title': '2,014 Google Fonts',
+    'history.v140.f2.desc':
+      'Filterable catalog on the website with real previews and one-click installation into ClipForge, available offline for subtitles and the Studio.',
+    'history.v140.f3.title': 'Installer with profile and quality',
+    'history.v140.f3.desc':
+      'The installer asks for your usage profile (balanced, fast, max quality, no AI) and maximum clip quality: 720p, 1080p or original.',
+    'history.v140.f4.title': 'Simplified AI management',
+    'history.v140.f4.desc': 'Remove unused Whisper or Ollama models one by one or all at once to free up disk space.',
+    'history.v140.f5.title': 'Subtitle preview / render parity',
+    'history.v140.f5.desc': 'New font metrics and shared line wrapping: the preview matches the final clip faithfully.',
+    'history.v140.f6.title': 'New visual identity',
+    'history.v140.f6.desc': 'New logo, reworked icons and a dedicated Fonts page on the website.',
+    'history.v131.date': 'December 15, 2026',
+    'history.v131.badge': 'Subtitles',
+    'history.v131.tag': 'Subtitles',
+    'history.v131.title': 'Every subtitle style at a glance',
+    'history.v131.lead': 'The dropdown is gone: every style now appears in a visual grid with a faithful preview.',
+    'history.v131.f1.title': 'Visual style grid',
+    'history.v131.f1.desc':
+      'All 18 styles sit side by side with a real preview of the font, colours and formatting; one click applies the style.',
+    'history.v131.f2.title': 'Custom presets in the same place',
+    'history.v131.f2.desc':
+      'Your saved styles appear in the grid next to built-in presets, with their name and preview.',
+    'history.v131.f3.title': 'Full editor always within reach',
+    'history.v131.f3.desc':
+      'The “Customise style” button stays above the grid and opens the full editor with live preview.',
+    'history.v130.date': 'December 15, 2026',
+    'history.v130.badge': 'Networks & editing',
+    'history.v130.tag': 'Networks & editing',
+    'history.v130.title': 'Connection guides, AI punch-ins and 8 new styles',
+    'history.v130.lead':
+      'Every network now explains its connection step by step, AI editing gains rhythmic punch-ins and the library grows to 18 styles.',
+    'history.v130.f1.title': 'Illustrated connection guides',
+    'history.v130.f1.desc':
+      'A Guide button on every network and a dedicated page on the website: steps, exact fields to copy, common errors and diagrams for all 10 networks.',
+    'history.v130.f2.title': 'Automatic punch-ins',
+    'history.v130.f2.desc':
+      'AI editing adds zooms synced to sentence starts and strong words, with two intensities: Soft and Dynamic.',
+    'history.v130.f3.title': '18 subtitle presets',
+    'history.v130.f3.desc':
+      '8 new styles: Netflix, Impact, Pink, Mono tech, Editorial, Luxury, Comic and Brutal, with Bahnschrift, Consolas and Courier New fonts.',
+    'history.v130.f4.title': 'Reliable dropdown menus',
+    'history.v130.f4.desc':
+      'The menu no longer closes on scroll, opens upwards when needed and caps its height to available space.',
+    'history.v130.f5.title': 'Unrestricted manual publishing',
+    'history.v130.f5.desc': '“Publish now” stays instant and ignores folder pause as well as the daily quota.',
+    'history.v120.date': 'December 15, 2026',
+    'history.v120.badge': 'Publishing',
+    'history.v120.tag': 'Publishing',
+    'history.v120.title': 'Automatic publishing arrives',
+    'history.v120.lead':
+      'ClipForge no longer just makes clips: it sends them to your connected networks, with scheduling, security and a new neon identity.',
+    'history.v120.f1.title': '10 networks + universal webhook',
+    'history.v120.f1.desc':
+      'YouTube, TikTok, Instagram, Facebook, X, Threads, LinkedIn, Discord, Telegram and a universal webhook for n8n, Make, Zapier or your own API.',
+    'history.v120.f2.title': 'Unlimited accounts and folders',
+    'history.v120.f2.desc':
+      'A folder links accounts to a project: every newly finished clip automatically goes to its networks.',
+    'history.v120.f3.title': 'Complete scheduling',
+    'history.v120.f3.desc':
+      'Delay between posts, random variation, start delay, daily limit, title and caption templates, hashtags, retries and notification.',
+    'history.v120.f4.title': 'Publish now',
+    'history.v120.f4.desc':
+      'Instant publishing even when automation is disabled; a paused folder postpones without ever deleting.',
+    'history.v120.f5.title': 'Encrypted credentials',
+    'history.v120.f5.desc': 'Secrets are protected by the Windows vault and never sent back to the interface.',
+    'history.v120.f6.title': 'Richer subtitles and projects',
+    'history.v120.f6.desc':
+      'Live font preview, unlimited custom presets, custom menus, named projects and linked publishing folder.',
+    'history.v120.f7.title': 'Neon brand and NSIS installer',
+    'history.v120.f7.desc':
+      'New ClipForge logos, custom welcome and finish pages, header and shortcuts, installer language matching Windows.',
+    'history.v110.date': 'December 15, 2026',
+    'history.v110.tag': 'The beginning',
+    'history.v110.title': 'ClipForge is born',
+    'history.v110.lead':
+      'The first public release already turns a long video into subtitled clips, with built-in editing, local AI analysis and a bilingual interface.',
+    'history.v110.f1.title': 'Built-in clip editor',
+    'history.v110.f1.desc':
+      'Trim to a tenth of a second, choose automatic or manual framing, zoom and pan with rendered preview.',
+    'history.v110.f2.title': '10 subtitle styles',
+    'history.v110.f2.desc':
+      'Minimal, TikTok, Gaming, Podcast, Cinematic, Professional, Karaoke, Neon, Bubble and Vlog, customisable and faithful to the final render.',
+    'history.v110.f3.title': 'More relevant hooks',
+    'history.v110.f3.desc':
+      'Filtering of hollow phrases, concreteness scoring and deduplication for hooks that truly grab attention.',
+    'history.v110.f4.title': 'Pre-render estimates',
+    'history.v110.f4.desc':
+      'Estimated time based on source, clips and hardware, then live remaining time updated as it goes.',
+    'history.v110.f5.title': 'Simplified interface and bilingual site',
+    'history.v110.f5.desc':
+      'New logo, clean navigation, FR/EN interface, queue, background mode and bilingual download website.',
     'play.eyebrow': 'Micro-interactions',
     'play.title': 'An interface that responds to your finger and your eye.',
     'play.lead':
@@ -879,6 +1192,52 @@ document.querySelectorAll('.mock-tab').forEach((tab) => {
     });
   });
 });
+
+/* ------------------------------------------------------------------ */
+/* Release history filter                                              */
+/* ------------------------------------------------------------------ */
+
+const releaseTabs = document.querySelectorAll('[data-release-filter]');
+const releaseCards = document.querySelectorAll('.release-card[data-release]');
+
+function applyReleaseFilter(filter) {
+  releaseTabs.forEach((tab) => {
+    const active = tab.getAttribute('data-release-filter') === filter;
+    tab.classList.toggle('is-active', active);
+    tab.setAttribute('aria-selected', String(active));
+  });
+  let visibleIndex = 0;
+  releaseCards.forEach((card) => {
+    const show = filter === 'all' || card.getAttribute('data-release') === filter;
+    card.hidden = !show;
+    card.classList.remove('is-entering');
+    if (!show) return;
+    card.style.setProperty('--card-delay', `${Math.min(visibleIndex, 4) * 55}ms`);
+    visibleIndex += 1;
+    // Force reflow so the cascade animation replays on every filter change.
+    void card.offsetWidth;
+    card.classList.add('is-entering');
+  });
+}
+
+if (releaseTabs.length && releaseCards.length) {
+  releaseTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      applyReleaseFilter(tab.getAttribute('data-release-filter'));
+    });
+    tab.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+      event.preventDefault();
+      const tabs = [...releaseTabs];
+      const current = tabs.indexOf(tab);
+      const step = event.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(current + step + tabs.length) % tabs.length];
+      next.focus();
+      next.click();
+    });
+  });
+  applyReleaseFilter('all');
+}
 
 /* ------------------------------------------------------------------ */
 /* Playground: cascading tabs                                          */
