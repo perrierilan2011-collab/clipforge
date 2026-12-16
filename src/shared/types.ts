@@ -3,7 +3,7 @@
 export type Locale = 'fr' | 'en';
 export type AspectRatio = '9:16' | '16:9' | '1:1';
 export type Quality = '720p' | '1080p' | 'original';
-export type ClipStyle = 'interesting' | 'funny' | 'important' | 'emotional' | 'punchlines' | 'auto';
+export type ClipStyle = 'auto' | 'hook' | 'interesting' | 'funny' | 'important' | 'emotional' | 'punchlines';
 export type HwAccel = 'auto' | 'nvenc' | 'amf' | 'qsv' | 'cpu';
 export type WhisperModelId = 'tiny' | 'base' | 'small' | 'medium' | 'large-v3';
 export type SourceType = 'youtube' | 'file';
@@ -337,7 +337,37 @@ export interface ClipEdit {
   offsetY: number;
 }
 
+/* ---------- AI montage plan ---------- */
+
+export type ClipLayout = 'single' | 'split-vertical';
+export type MontagePacing = 'calm' | 'balanced' | 'energetic';
+export type MontageTransition = 'cut' | 'fade' | 'flash';
+
+export interface MontageCut {
+  /** Time relative to the start of the clip, in seconds. */
+  at: number;
+  /** Target zoom factor for the cut (1.04 – 1.45). */
+  zoom: number;
+}
+
+/**
+ * Professional edit plan produced by the AI (or by the local heuristic).
+ * No music is ever planned here: AI renders keep the original audio only.
+ */
+export interface PassageMontage {
+  layout: ClipLayout;
+  pacing: MontagePacing;
+  cuts: MontageCut[];
+  transition: MontageTransition;
+  /** Short human-readable reason for the layout/pacing choice. */
+  note?: string;
+}
+
 /* ---------- Studio timeline editing (CapCut-style) ---------- */
+
+export type StudioTransition = 'cut' | 'fade' | 'flash';
+export type StudioLayout = 'source' | 'split-vertical';
+export type StudioOverlayAnimation = 'none' | 'fade' | 'pop' | 'slide';
 
 export type StudioFilterPreset =
   | 'none'
@@ -358,6 +388,13 @@ export interface StudioSegment {
   speed: number;
   /** Per-segment audio volume multiplier (0 – 2). */
   volume: number;
+  /** Punch-in zoom on this segment (1 – 2.5). */
+  zoom: number;
+  /** Normalized framing offset (-1 – 1). */
+  offsetX: number;
+  offsetY: number;
+  /** Transition INTO this segment from the previous one. */
+  transition: StudioTransition;
 }
 
 export interface StudioOverlay {
@@ -381,6 +418,9 @@ export interface StudioOverlay {
   background: boolean;
   backgroundColor: string;
   backgroundOpacity: number;
+  /** Rotation in degrees (-45 – 45). */
+  rotation: number;
+  animation: StudioOverlayAnimation;
 }
 
 export interface StudioAudio {
@@ -405,16 +445,24 @@ export interface StudioAdjustments {
   flipV: boolean;
   vignette: boolean;
   fade: boolean;
+  /** Warm (+) to cool (-) color temperature, -1 .. 1. */
+  temperature: number;
+  /** Subtle film grain. */
+  grain: boolean;
+  /** Animated progress bar along the bottom edge. */
+  progressBar: boolean;
 }
 
 export interface ClipStudio {
-  version: 1;
+  version: 2;
   /** Duration of the untouched base clip the segments refer to. */
   sourceDuration: number;
   segments: StudioSegment[];
   overlays: StudioOverlay[];
   audio: StudioAudio;
   adjustments: StudioAdjustments;
+  /** Master layout: original frame or creative split-screen. */
+  layout: StudioLayout;
   updatedAt: number;
 }
 
@@ -467,6 +515,8 @@ export interface Passage {
   edited: boolean;
   source: 'ai' | 'heuristic';
   edit: ClipEdit | null;
+  /** AI edit plan (layout, cuts, pacing). Null for legacy rows. */
+  montage?: PassageMontage | null;
 }
 
 export interface Clip {
@@ -520,6 +570,8 @@ export interface RenderParams {
   outputHeight: number;
   hasAudio: boolean;
   edit: ClipEdit | null;
+  /** AI montage plan used for this render (split-screen, cuts…). */
+  montage?: PassageMontage | null;
   /** CapCut-style timeline edit applied on top of the rendered clip. */
   studio?: ClipStudio | null;
 }
@@ -706,6 +758,7 @@ export interface PreviewPayload {
   params: GenerationParams;
   subtitleStyle: SubtitleStyle;
   edit?: ClipEdit | null;
+  montage?: PassageMontage | null;
 }
 
 export interface PreviewResult {

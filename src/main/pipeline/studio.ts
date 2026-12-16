@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { even, fontUsesBoldFlag, rgbToAss } from '../../shared/catalog';
 import { studioOutputDuration } from '../../shared/studio';
-import type { ClipStudio, Settings, StudioOverlay } from '../../shared/types';
+import type { ClipStudio, Settings, StudioOverlay, StudioTransition } from '../../shared/types';
 import { assFontSizeFactor, fontTextWidthEm } from '../font-metrics';
 import { log } from '../logger';
 import { roundedRectPath } from './subtitles';
@@ -71,12 +71,29 @@ function atempoChain(speed: number): string {
   return parts.length ? `,${parts.join(',')}` : '';
 }
 
-function buildOverlayAss(overlays: StudioOverlay[], width: number, height: number): string {
+function buildOverlayAss(
+  overlays: StudioOverlay[],
+  width: number,
+  height: number,
+  opts?: { duration?: number; progressBar?: boolean },
+): string {
   const scale = height / 1080;
   const styles: string[] = [
     'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
   ];
   const events: string[] = [];
+  const animTags = (animation: StudioOverlay['animation'], localDur: number): string => {
+    if (animation === 'fade') {
+      let tags = '\\alpha&HFF&\\t(0,170,\\alpha&H00&)';
+      if (localDur > 0.7) {
+        const endMs = Math.round(localDur * 1000);
+        tags += `\\t(${Math.max(0, endMs - 220)},${endMs},\\alpha&HFF&)`;
+      }
+      return tags;
+    }
+    if (animation === 'pop') return '\\fscx20\\fscy20\\t(0,150,\\fscx100\\fscy100)';
+    return '';
+  };
   overlays.forEach((overlay, index) => {
     const styleName = `O${index}`;
     const fontName = overlay.font.replace(/,/g, ' ').trim() || 'Montserrat ExtraBold';
@@ -95,14 +112,24 @@ function buildOverlayAss(overlays: StudioOverlay[], width: number, height: numbe
       // CSS text-stroke is centered on glyph edges; ASS outlines grow outward.
       outlinePx = Math.round((overlay.outlineWidth * scale) / 2 * 2) / 2;
     }
+    const rotation = clamp(overlay.rotation ?? 0, -45, 45);
     styles.push(
-      `Style: ${styleName},${fontName},${fontSize},${primary},${primary},${outlineColour},&HFF000000,${bold},${italic},0,0,100,100,0,0,1,${outlinePx},0,5,0,0,0,1`,
+      `Style: ${styleName},${fontName},${fontSize},${primary},${primary},${outlineColour},&HFF000000,${bold},${italic},0,0,100,100,0,${rotation},1,${outlinePx},0,5,0,0,0,1`,
     );
     const rawText = overlay.uppercase ? overlay.text.toLocaleUpperCase() : overlay.text;
     const text = escapeAssText(rawText);
     if (!text) return;
     const px = (clamp(overlay.x, 0, 100) / 100) * width;
     const py = (clamp(overlay.y, 0, 100) / 100) * height;
+    const localDur = Math.max(0.1, overlay.end - overlay.start);
+    const anim = animTags(overlay.animation ?? 'none', localDur);
+    const rotTag = rotation ? `\\frz${rotation}` : '';
+    const startTag = (x: number, y: number, align: number, slideOffset = 0): string => {
+      if (overlay.animation === 'slide') {
+        return `\\an${align}${rotTag}\\move(${x.toFixed(1)},${(y + slideOffset).toFixed(1)},${x.toFixed(1)},${y.toFixed(1)},0,220)${anim}`;
+      }
+      return `\\an${align}${rotTag}\\pos(${x.toFixed(1)},${y.toFixed(1)})${anim}`;
+    };
     if (overlay.background) {
       // Rounded background box mirrors the preview's CSS pill.
       const padX = cssFontSize * 0.32;
@@ -118,13 +145,26 @@ function buildOverlayAss(overlays: StudioOverlay[], width: number, height: numbe
       const path = roundedRectPath(boxW, boxH, radius);
       events.push(
         `Dialogue: 0,${assTime(overlay.start)},${assTime(overlay.end)},${styleName},,0,0,0,,` +
-          `{\\an7\\pos(${(px - boxW / 2).toFixed(1)},${(py - boxH / 2).toFixed(1)})\\p1\\bord0\\shad0\\1c&H${bgHex}&\\1a&H${alpha}&}${path}`,
+          `{${startTag(px - boxW / 2, py - boxH / 2, 7, 24)}\\p1\\bord0\\shad0\\1c&H${bgHex}&\\1a&H${alpha}&}${path}`,
       );
     }
     events.push(
-      `Dialogue: ${overlay.background ? 1 : 0},${assTime(overlay.start)},${assTime(overlay.end)},${styleName},,0,0,0,,{\\an5\\pos(${px.toFixed(1)},${py.toFixed(1)})}${text}`,
+      `Dialogue: ${overlay.background ? 1 : 0},${assTime(overlay.start)},${assTime(overlay.end)},${styleName},,0,0,0,,{${startTag(px, py, 5)}}${text}`,
     );
   });
+  if (opts?.progressBar && opts.duration && opts.duration > 0.3) {
+    const barH = Math.max(5, Math.round(height * 0.007));
+    const barW = width;
+    const y = height - barH;
+    const path = `m 0 0 l ${barW} 0 l ${barW} ${barH} l 0 ${barH}`;
+    const durMs = Math.max(100, Math.round(opts.duration * 1000));
+    styles.push(
+      'Style: Progress,Montserrat,20,&H00457AFF,&H00457AFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1',
+    );
+    events.push(
+      `Dialogue: 3,0:00:00.00,${assTime(opts.duration)},Progress,,0,0,0,,{\\an7\\pos(0,${y})\\p1\\fscx0\\t(0,${durMs},\\fscx100)\\bord0\\shad0}${path}`,
+    );
+  }
   const sections = [
     '[Script Info]',
     'ScriptType: v4.00+',
@@ -185,6 +225,7 @@ function buildVideoAdjustments(studio: ClipStudio, outDuration: number): string[
   brightness = clamp(brightness, -0.5, 0.5);
   contrast = clamp(contrast, 0.5, 2);
   saturation = clamp(saturation, 0, 2.5);
+  const temperature = clamp(adj.temperature ?? 0, -1, 1);
   const filters: string[] = [];
   if (Math.abs(brightness) > 0.001 || Math.abs(contrast - 1) > 0.001 || Math.abs(saturation - 1) > 0.001) {
     filters.push(
@@ -192,9 +233,15 @@ function buildVideoAdjustments(studio: ClipStudio, outDuration: number): string[
     );
   }
   filters.push(...extra);
+  if (Math.abs(temperature) > 0.01) {
+    filters.push(
+      `colorbalance=rs=${(temperature * 0.14).toFixed(3)}:gs=${(temperature * 0.02).toFixed(3)}:bs=${(-temperature * 0.14).toFixed(3)}`,
+    );
+  }
   if (adj.flipH) filters.push('hflip');
   if (adj.flipV) filters.push('vflip');
   if (adj.vignette) filters.push('vignette=angle=PI/5');
+  if (adj.grain) filters.push('noise=alls=10:allf=t+u');
   if (adj.fade && outDuration > 1.2) {
     const fadeDur = 0.35;
     filters.push(`fade=t=in:st=0:d=${fadeDur}`);
@@ -234,41 +281,112 @@ export async function renderStudio(opts: StudioRenderOptions): Promise<StudioRen
   const hasBaseAudio = info.hasAudio;
   const hasTracks = studio.segments.length;
 
+  const transitionIntoNext = (index: number): StudioTransition => {
+    const next = studio.segments[index + 1];
+    return next?.transition ?? 'cut';
+  };
+  const splitLayout = studio.layout === 'split-vertical';
+  const tileW = outW;
+  const tileH = Math.max(2, Math.floor(outH / 4) * 2);
+  const stackH = tileH * 2;
+  const cover = `scale=${tileW}:${tileH}:force_original_aspect_ratio=increase:flags=lanczos,crop=${tileW}:${tileH},setsar=1`;
+  const splitFit = stackH === outH ? '' : `,scale=${outW}:${outH}:flags=lanczos`;
   studio.segments.forEach((segment, index) => {
     const start = clamp(segment.start, 0, info.duration);
     const end = clamp(segment.end, 0, info.duration);
     const dur = Math.max(0.04, end - start);
     const speed = clamp(segment.speed, 0.25, 4);
-    parts.push(
-      `[0:v]trim=start=${start.toFixed(3)}:end=${(start + dur).toFixed(3)},setpts=(PTS-STARTPTS)/${speed.toFixed(4)},fps=${fps.toFixed(3)},scale=${outW}:${outH}:flags=lanczos,setsar=1[v${index}]`,
-    );
+    const segOut = Math.max(0.04, dur / speed);
+    const timing = [
+      `trim=start=${start.toFixed(3)}:end=${(start + dur).toFixed(3)}`,
+      `setpts=(PTS-STARTPTS)/${speed.toFixed(4)}`,
+      `fps=${fps.toFixed(3)}`,
+    ];
+    if (splitLayout) {
+      // Split-screen is applied to the untouched source frame: left half on
+      // top, right half below, so nothing from the original shot is lost.
+      parts.push(`[0:v]${timing.join(',')}[vs${index}]`);
+      parts.push(`[vs${index}]split=2[sla${index}][sra${index}]`);
+      parts.push(`[sla${index}]crop=iw/2:ih:0:0,${cover}[sta${index}]`);
+      parts.push(`[sra${index}]crop=iw/2:ih:iw/2:0,${cover}[stb${index}]`);
+      parts.push(`[sta${index}][stb${index}]vstack=inputs=2${splitFit}[vstk${index}]`);
+    }
+    const segFilters = splitLayout
+      ? []
+      : [
+          ...timing,
+          `scale=${outW}:${outH}:force_original_aspect_ratio=increase:flags=lanczos`,
+          `crop=${outW}:${outH}`,
+          'setsar=1',
+        ];
+    const zoom = clamp(segment.zoom ?? 1, 1, 2.5);
+    const ox = clamp(segment.offsetX ?? 0, -1, 1);
+    const oy = clamp(segment.offsetY ?? 0, -1, 1);
+    if (Math.abs(zoom - 1) > 0.001 || Math.abs(ox) > 0.001 || Math.abs(oy) > 0.001) {
+      const px = ((ox + 1) / 2).toFixed(3);
+      const py = ((oy + 1) / 2).toFixed(3);
+      segFilters.push(
+        `zoompan=z='${zoom.toFixed(3)}':x='(iw-iw/zoom)*${px}':y='(ih-ih/zoom)*${py}':d=1:s=${outW}x${outH}:fps=${Number(fps.toFixed(3))}`,
+      );
+    }
+    if (index > 0 && segment.transition === 'fade') {
+      segFilters.push('fade=t=in:st=0:d=0.2');
+    }
+    if (index < studio.segments.length - 1 && transitionIntoNext(index) === 'fade') {
+      segFilters.push(`fade=t=out:st=${Math.max(0, segOut - 0.2).toFixed(3)}:d=0.2`);
+    }
+    if (index > 0 && segment.transition === 'flash') {
+      segFilters.push("drawbox=x=0:y=0:w=iw:h=ih:color=white@0.55:t=fill:enable='between(t,0,0.1)'");
+    }
+    if (index < studio.segments.length - 1 && transitionIntoNext(index) === 'flash') {
+      segFilters.push(
+        `drawbox=x=0:y=0:w=iw:h=ih:color=white@0.55:t=fill:enable='between(t,${Math.max(0, segOut - 0.1).toFixed(2)},${segOut.toFixed(2)})'`,
+      );
+    }
+    if (splitLayout) {
+      const tail = segFilters.length ? segFilters.join(',') : 'null';
+      parts.push(`[vstk${index}]${tail}[v${index}]`);
+    } else {
+      parts.push(`[0:v]${segFilters.join(',')}[v${index}]`);
+    }
     videoLabels.push(`[v${index}]`);
     if (hasBaseAudio) {
-      parts.push(
-        `[0:a]atrim=start=${start.toFixed(3)}:end=${(start + dur).toFixed(3)},asetpts=PTS-STARTPTS${atempoChain(speed)},volume=${clamp(segment.volume, 0, 2).toFixed(3)}[a${index}]`,
-      );
+      let audioChain =
+        `atrim=start=${start.toFixed(3)}:end=${(start + dur).toFixed(3)},asetpts=PTS-STARTPTS${atempoChain(speed)},volume=${clamp(segment.volume, 0, 2).toFixed(3)}`;
+      if (index > 0 && segment.transition === 'fade') {
+        audioChain += ',afade=t=in:st=0:d=0.18';
+      }
+      if (index < studio.segments.length - 1 && transitionIntoNext(index) === 'fade') {
+        audioChain += `,afade=t=out:st=${Math.max(0, segOut - 0.18).toFixed(3)}:d=0.18`;
+      }
+      parts.push(`[0:a]${audioChain}[a${index}]`);
       audioLabels.push(`[a${index}]`);
     }
   });
 
   parts.push(`${videoLabels.join('')}concat=n=${hasTracks}:v=1:a=0[vcat]`);
+  const currentLabel = 'vcat';
 
   const videoFilters = buildVideoAdjustments(studio, outDuration);
   let overlayFile: string | null = null;
   const validOverlays = studio.overlays.filter(
     (overlay) => overlay.text.trim() && overlay.end > overlay.start && overlay.start < outDuration,
   );
-  if (validOverlays.length) {
+  const needsAss = validOverlays.length > 0 || studio.adjustments.progressBar;
+  if (needsAss) {
     const dir = path.join(workspaceDir, 'studio', 'overlays');
     fs.mkdirSync(dir, { recursive: true });
     overlayFile = path.join(dir, `overlay-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.ass`);
-    const ass = buildOverlayAss(validOverlays, outW, outH);
+    const ass = buildOverlayAss(validOverlays, outW, outH, {
+      duration: outDuration,
+      progressBar: studio.adjustments.progressBar,
+    });
     fs.writeFileSync(overlayFile, ass, 'utf8');
     const rel = path.relative(workspaceDir, overlayFile).replace(/\\/g, '/');
     videoFilters.push(`subtitles=filename=${rel}:fontsdir=../../fonts`);
   }
   videoFilters.push('format=yuv420p');
-  parts.push(`[vcat]${videoFilters.join(',')}[vout]`);
+  parts.push(`[${currentLabel}]${videoFilters.join(',')}[vout]`);
 
   const musicPath =
     studio.audio.musicPath && fs.existsSync(studio.audio.musicPath) ? studio.audio.musicPath : null;

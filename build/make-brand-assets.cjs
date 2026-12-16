@@ -1,6 +1,10 @@
 /**
  * Generates every ClipForge brand asset from the metallic master logo.
  *
+ * The output is intentionally background-free: the emblem is extracted from
+ * the master artwork, brightened for dark UI surfaces and centered on a
+ * transparent square canvas. No colored tile, no rounded backdrop.
+ *
  * Usage:
  *   node build/make-brand-assets.cjs [source-logo.png]
  *
@@ -22,84 +26,73 @@ if (!fs.existsSync(SOURCE)) {
   process.exit(1);
 }
 
-async function trimmedLogo() {
-  const { data, info } = await sharp(SOURCE).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  let minX = info.width;
-  let minY = info.height;
-  let maxX = 0;
-  let maxY = 0;
-  for (let y = 0; y < info.height; y++) {
-    for (let x = 0; x < info.width; x++) {
-      const alpha = data[(y * info.width + x) * 4 + 3];
-      if (alpha > 16) {
-        if (x < minX) minX = x;
-        if (x > maxX) maxX = x;
-        if (y < minY) minY = y;
-        if (y > maxY) maxY = y;
-      }
-    }
-  }
-  const pad = 10;
-  const left = Math.max(0, minX - pad);
-  const top = Math.max(0, minY - pad);
-  const width = Math.min(info.width - left, maxX - minX + 1 + pad * 2);
-  const height = Math.min(info.height - top, maxY - minY + 1 + pad * 2);
-  return sharp(SOURCE).extract({ left, top, width, height }).png().toBuffer();
+/** Extract the C / clapperboard / play emblem (without the wordmark) and
+ *  keep its original alpha channel untouched. */
+async function extractEmblem() {
+  const meta = await sharp(SOURCE).metadata();
+  const sx = meta.width >= 1200 ? meta.width / 1254 : 1;
+  const sy = meta.height >= 1200 ? meta.height / 1254 : 1;
+  const crop = {
+    left: Math.round(30 * sx),
+    top: Math.round(130 * sy),
+    width: Math.round(1198 * sx),
+    height: Math.round(685 * sy),
+  };
+  const region = await sharp(SOURCE).ensureAlpha().extract(crop).png().toBuffer();
+  const trimmed = await sharp(region).trim({ threshold: 16 }).png().toBuffer();
+  // Lift the dark chrome so the transparent mark stays readable on obsidian UI.
+  return sharp(trimmed).linear(1.42, 26).modulate({ saturation: 0.86 }).png().toBuffer();
 }
 
 async function makeIcon() {
-  const logo = await trimmedLogo();
-  const logoMeta = await sharp(logo).metadata();
-  const scaled = await sharp(logo)
-    .resize({ width: 900, kernel: 'lanczos3' })
-    .png()
-    .toBuffer();
-  const scaledMeta = await sharp(scaled).metadata();
-
-  const backdropSvg = `<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#0b0c12"/>
-        <stop offset="0.5" stop-color="#11131c"/>
-        <stop offset="1" stop-color="#0a1020"/>
-      </linearGradient>
-      <radialGradient id="topGlow" cx="0.24" cy="0.14" r="0.62">
-        <stop offset="0" stop-color="#8b5cf6" stop-opacity="0.42"/>
-        <stop offset="0.55" stop-color="#6d28d9" stop-opacity="0.12"/>
-        <stop offset="1" stop-color="#6d28d9" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="bottomGlow" cx="0.82" cy="0.88" r="0.62">
-        <stop offset="0" stop-color="#2563eb" stop-opacity="0.4"/>
-        <stop offset="0.6" stop-color="#1d4ed8" stop-opacity="0.12"/>
-        <stop offset="1" stop-color="#1d4ed8" stop-opacity="0"/>
-      </radialGradient>
-      <linearGradient id="stroke" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#e5e7eb" stop-opacity="0.55"/>
-        <stop offset="0.5" stop-color="#94a3b8" stop-opacity="0.16"/>
-        <stop offset="1" stop-color="#60a5fa" stop-opacity="0.5"/>
-      </linearGradient>
-    </defs>
-    <rect x="0" y="0" width="1024" height="1024" rx="224" ry="224" fill="url(#base)"/>
-    <rect x="0" y="0" width="1024" height="1024" rx="224" ry="224" fill="url(#topGlow)"/>
-    <rect x="0" y="0" width="1024" height="1024" rx="224" ry="224" fill="url(#bottomGlow)"/>
-    <rect x="7" y="7" width="1010" height="1010" rx="218" ry="218" fill="none" stroke="url(#stroke)" stroke-width="3"/>
-  </svg>`;
-
-  const backdrop = await sharp(Buffer.from(backdropSvg)).png().toBuffer();
-  const composed = await sharp(backdrop)
+  const emblem = await extractEmblem();
+  const canvas = 1024;
+  const targetWidth = 928;
+  const resized = await sharp(emblem).resize({ width: targetWidth, kernel: 'lanczos3' }).png().toBuffer();
+  const meta = await sharp(resized).metadata();
+  return sharp({
+    create: { width: canvas, height: canvas, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+  })
     .composite([
       {
-        input: scaled,
-        left: Math.round((1024 - scaledMeta.width) / 2),
-        top: Math.round((1024 - scaledMeta.height) / 2),
+        input: resized,
+        left: Math.round((canvas - meta.width) / 2),
+        top: Math.round((canvas - meta.height) / 2),
       },
     ])
     .png()
     .toBuffer();
-  const mask = Buffer.from('<svg width="1024" height="1024"><rect width="1024" height="1024" rx="224" ry="224" fill="#fff"/></svg>');
-  const rounded = await sharp(mask).png().toBuffer();
-  void logoMeta;
-  return sharp(composed).composite([{ input: rounded, blend: 'dest-in' }]).png().toBuffer();
+}
+
+/** Monochrome light silhouette for the Windows system tray (transparent bg). */
+async function makeTrayIcon(emblem, size) {
+  const resized = await sharp(emblem)
+    .resize({ width: Math.round(size * 0.92), kernel: 'lanczos3' })
+    .png()
+    .toBuffer();
+  const meta = await sharp(resized).metadata();
+  const { data, info } = await sharp(resized).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  for (let i = 0; i < data.length; i += 4) {
+    const a = data[i + 3];
+    // Keep a crisp white silhouette, preserving antialiasing from alpha.
+    data[i] = 244;
+    data[i + 1] = 246;
+    data[i + 2] = 250;
+    data[i + 3] = a;
+  }
+  const silhouette = await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } }).png().toBuffer();
+  return sharp({
+    create: { width: size, height: size, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+  })
+    .composite([
+      {
+        input: silhouette,
+        left: Math.round((size - meta.width) / 2),
+        top: Math.round((size - meta.height) / 2),
+      },
+    ])
+    .png()
+    .toBuffer();
 }
 
 async function writePng(buffer, file, width) {
@@ -109,7 +102,9 @@ async function writePng(buffer, file, width) {
 
 (async () => {
   const icon = await makeIcon();
+  const emblem = await extractEmblem();
   fs.writeFileSync(path.join(ROOT, 'build/icon.png'), icon);
+  await sharp(icon).toFile(path.join(ROOT, 'build/brand-icon-transparent.png'));
 
   const icoSizes = [16, 24, 32, 48, 64, 128, 256];
   const icoBuffers = await Promise.all(
@@ -120,14 +115,14 @@ async function writePng(buffer, file, width) {
   for (const size of [16, 24, 32, 48, 64, 128, 256, 512]) {
     await writePng(icon, path.join(ROOT, `resources/icons/icon-${size}.png`), size);
   }
-  await writePng(icon, path.join(ROOT, 'resources/icons/tray.png'), 32);
-  await writePng(icon, path.join(ROOT, 'resources/icons/tray@2x.png'), 64);
+  await sharp(await makeTrayIcon(emblem, 32)).png().toFile(path.join(ROOT, 'resources/icons/tray.png'));
+  await sharp(await makeTrayIcon(emblem, 64)).png().toFile(path.join(ROOT, 'resources/icons/tray@2x.png'));
 
   for (const size of [64, 128, 256, 512]) {
     await writePng(icon, path.join(ROOT, `site/assets/icon-${size}.png`), size);
   }
 
-  console.log('Brand assets generated.');
+  console.log('Brand assets generated (transparent, background-free).');
 })().catch((err) => {
   console.error(err);
   process.exit(1);

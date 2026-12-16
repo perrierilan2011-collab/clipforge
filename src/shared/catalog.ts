@@ -28,6 +28,7 @@ export const QUALITIES: { id: Quality; labelKey: string }[] = [
 
 export const CLIP_STYLES: { id: ClipStyle; labelKey: string; descKey: string; icon: string }[] = [
   { id: 'auto', labelKey: 'style.auto', descKey: 'style.auto.desc', icon: 'Sparkles' },
+  { id: 'hook', labelKey: 'style.hook', descKey: 'style.hook.desc', icon: 'Flame' },
   { id: 'interesting', labelKey: 'style.interesting', descKey: 'style.interesting.desc', icon: 'Lightbulb' },
   { id: 'funny', labelKey: 'style.funny', descKey: 'style.funny.desc', icon: 'Laugh' },
   { id: 'important', labelKey: 'style.important', descKey: 'style.important.desc', icon: 'Zap' },
@@ -36,7 +37,8 @@ export const CLIP_STYLES: { id: ClipStyle; labelKey: string; descKey: string; ic
 ];
 
 export const STYLE_PROMPT_HINTS: Record<ClipStyle, string> = {
-  auto: 'le meilleur du contenu, tous registres confondus',
+  auto: 'le meilleur du contenu, tous registres confondus, en commençant toujours par le hook le plus fort',
+  hook: 'les hooks les plus puissants : une accroche immédiate dans les 2 premières secondes qui crée curiosité, tension ou surprise',
   interesting: 'les moments les plus intéressants, riches en informations ou en idées',
   funny: 'les moments drôles, les anecdotes légères et les punchlines humoristiques',
   important: 'les moments importants, les révélations et les conseils essentiels',

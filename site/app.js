@@ -10,17 +10,17 @@ const translations = {
     'nav.download': 'Télécharger',
     'meta.title': 'ClipForge — Studio de clipping local pour Windows',
     'meta.description':
-      'ClipForge transforme vos longues vidéos en clips verticaux sous-titrés, avec montage intégré et 2 000+ polices, 100 % en local sur Windows. Téléchargement gratuit.',
+      'ClipForge transforme vos longues vidéos en clips verticaux sous-titrés : hooks IA, montage professionnel, split-screen vertical, 2 000+ polices, 100 % en local sur Windows. Téléchargement gratuit.',
     'hero.eyebrow': '100 % local · Windows 10/11',
     'hero.title': 'Vos longues vidéos.<br>Des clips prêts à publier.',
     'hero.lead':
-      'ClipForge repère les meilleurs moments, les découpe, les recadre et incruste des sous-titres animés. Retouchez chaque clip dans un studio de montage complet, installez plus de 2 000 polices et publiez automatiquement sur vos réseaux. Le rendu reste 100 % local.',
+      'ClipForge repère les meilleurs moments, trouve d’abord le hook qui accroche, puis construit un montage professionnel : rythme, coupes, transitions et split-screen vertical quand toute l’image compte. Sous-titres animés, studio complet, 2 000+ polices et publication automatique — le tout 100 % local, sans musique imposée.',
     'hero.download': 'Télécharger pour Windows',
     'hero.how': 'Voir comment ça marche',
-    'hero.meta': 'Version 1.4.0 · Installateur ≈ 120 Mo · Gratuit',
-    'hero.point1': 'Studio de montage type CapCut intégré',
-    'hero.point2': '2 000+ polices Google Fonts installables en un clic',
-    'hero.point3': 'Analyse IA locale et publication automatique',
+    'hero.meta': 'Version 1.5.0 · Installateur ≈ 120 Mo · Gratuit',
+    'hero.point1': 'Hooks IA + montage professionnel automatique',
+    'hero.point2': 'Split-screen vertical et studio de montage complet',
+    'hero.point3': '2 000+ polices Google Fonts et publication automatique',
     'features.eyebrow': 'Fonctionnalités',
     'features.title': 'Tout ce qu’il faut pour publier plus vite',
     'features.lead':
@@ -30,16 +30,16 @@ const translations = {
       'Transcription, analyse et rendu tournent sur votre PC. Aucune vidéo n’est envoyée sur un serveur.',
     'feature.studio.title': 'Studio de montage complet',
     'feature.studio.desc':
-      'Découpez, réordonnez, changez la vitesse, ajoutez textes, musique, filtres et réglages façon CapCut. Le rendu s’applique directement au clip, sans jamais modifier l’original.',
+      'Découpez, réordonnez, changez la vitesse, zoomez par segment, ajoutez transitions, températures, grain, barre de progression, textes animés et musique manuelle. Le rendu s’applique directement au clip, sans jamais modifier l’original.',
     'feature.fonts.title': '2 000+ polices installables',
     'feature.fonts.desc':
       'Parcourez le catalogue Google Fonts depuis le site, sélectionnez vos polices et installez-les en un clic dans ClipForge. Elles restent disponibles hors ligne pour vos sous-titres et vos titres.',
     'feature.subs.title': '18 styles de sous-titres',
     'feature.subs.desc':
       'Minimaliste, TikTok, Gaming, Podcast, Netflix, Impact, Mono tech, Luxe, Brutal… Choisissez la police avec aperçu direct et créez vos propres presets, en nombre illimité.',
-    'feature.edit.title': 'Montage IA et zooms rythmés',
+    'feature.edit.title': 'Hooks IA et montage professionnel',
     'feature.edit.desc':
-      'L’IA place des zooms de relance sur les débuts de phrase et les mots forts, en douceur ou en dynamique. Découpez au dixième, choisissez le cadrage et déplacez l’image sans quitter ClipForge.',
+      'L’IA trouve d’abord les hooks qui accrochent, puis planifie le montage : rythme, coupes avec zoom progressif, transitions fondues ou flash, et split-screen vertical (moitié gauche en haut, droite en bas) quand tout doit rester visible. Aucune musique n’est ajoutée automatiquement.',
     'feature.installer.title': 'Installateur sur mesure',
     'feature.installer.desc':
       'Choisissez votre profil d’usage et la qualité maximale (720p, 1080p ou original) avec la taille que cela prend. L’assistant télécharge exactement ce dont vous avez besoin.',
@@ -72,7 +72,7 @@ const translations = {
       'Nombre de clips, durée, format 9:16 / 16:9 / 1:1, qualité, style de sous-titres et suivi du visage.',
     'workflow.step3.title': 'Vérifiez et montez vos clips',
     'workflow.step3.desc':
-      'Ajustez les hooks, les titres et le cadrage, puis ouvrez l’onglet Montage : coupez, réordonnez, ajoutez du texte, une musique ou des filtres et prévisualisez le résultat.',
+      'Relisez le hook mis en avant, ajustez description, hashtags et propositions, changez le plan de montage IA (plein cadre ou split-screen vertical), prévisualisez, puis ouvrez le Studio pour pousser le montage : coupes, vitesse, zooms, transitions, textes animés, étalonnage, grain et barre de progression.',
     'workflow.step4.title': 'Exportez et publiez',
     'workflow.step4.desc':
       'Les MP4 finaux et les miniatures sont prêts. Associez le projet à un dossier : ClipForge publie chaque clip sur les comptes connectés, avec un délai configurable entre deux envois.',
@@ -91,7 +91,7 @@ const translations = {
     'install.lead':
       'L’installateur inclut l’interface et demande votre profil d’usage ainsi que la qualité maximale souhaitée, avec la taille que cela prend. Les composants lourds sont ensuite téléchargés automatiquement.',
     'install.step1.title': 'Téléchargez l’installateur',
-    'install.step1.desc': 'Fichier ClipForge-Setup-1.4.0.exe, environ 120 Mo.',
+    'install.step1.desc': 'Fichier ClipForge-Setup-1.5.0.exe, environ 120 Mo.',
     'install.step2.title': 'Choisissez votre usage et votre qualité',
     'install.step2.desc':
       'Dans l’installateur personnalisé, sélectionnez votre profil (équilibré, rapide, qualité maximale ou sans analyse IA) et la qualité maximale des clips : 720p, 1080p ou original, avec la taille que cela prend.',
@@ -101,7 +101,7 @@ const translations = {
     'install.step4.title': 'Importez votre première vidéo',
     'install.step4.desc':
       'ClipForge est prêt. Vous pouvez fermer la fenêtre pendant un rendu : il continue en arrière-plan.',
-    'install.card.title': 'ClipForge 1.4.0',
+    'install.card.title': 'ClipForge 1.5.0',
     'install.card.desc': 'Windows 10 ou 11 · 64 bits · environ 120 Mo · gratuit',
     'install.card.download': 'Télécharger le .exe',
     'install.card.fonts': 'Catalogue de polices',
@@ -126,7 +126,7 @@ const translations = {
       'Non. Sans Ollama, ClipForge utilise une analyse locale par heuristiques. Avec Ollama, la sélection des passages et la génération des hooks sont plus fines. Vous pouvez supprimer un modèle inutilisé à tout moment depuis Réglages → IA.',
     'faq.q5': 'Comment fonctionne le studio de montage ?',
     'faq.a5':
-      'Dans chaque clip, l’onglet Montage permet de couper, réordonner, changer la vitesse, ajouter des textes, une musique de fond, des filtres et des réglages d’image. Le rendu est appliqué directement dans ClipForge, sans jamais modifier votre vidéo d’origine ni les autres clips.',
+      'Dans chaque clip, l’onglet Montage permet de couper, réordonner, changer la vitesse, zoomez chaque segment, ajouter des transitions (coupe, fondu, flash), des textes animés, des réglages d’image (température, grain, filtres, barre de progression), le tout en plein cadre ou en split-screen vertical. L’IA ne rajoute jamais de musique : vous seul pouvez en ajouter une manuellement dans le Studio. Le rendu est appliqué directement dans ClipForge, sans jamais modifier votre vidéo d’origine ni les autres clips.',
     'faq.q6': 'Comment installer des polices dans ClipForge ?',
     'faq.a6':
       'Ouvrez la page Polices du site, sélectionnez une ou plusieurs polices (ou un groupe entier comme le Top 100), puis cliquez sur Installer : ClipForge s’ouvre et télécharge les polices en arrière-plan. Vous pouvez aussi copier le lien et l’utiliser depuis Réglages → Polices → Importer depuis le presse-papiers.',
@@ -167,17 +167,17 @@ const translations = {
     'nav.download': 'Download',
     'meta.title': 'ClipForge — Local clipping studio for Windows',
     'meta.description':
-      'ClipForge turns long videos into subtitled vertical clips, with a built-in editor and 2,000+ fonts, fully locally on Windows. Free download.',
+      'ClipForge turns long videos into subtitled vertical clips: AI hooks, professional editing, vertical split-screen, 2,000+ fonts, fully locally on Windows. Free download.',
     'hero.eyebrow': '100% local · Windows 10/11',
     'hero.title': 'Long videos in.<br>Ready-to-post clips out.',
     'hero.lead':
-      'ClipForge finds the best moments, cuts them, reframes them and burns in animated subtitles. Refine every clip in a full editing studio, install 2,000+ fonts and publish automatically to your networks. Rendering stays 100% local.',
+      'ClipForge finds the best moments, writes the hook that grabs attention first, then builds a professional edit: pacing, cuts, transitions and vertical split-screen whenever the whole frame matters. Animated subtitles, full editing studio, 2,000+ fonts and auto publishing — 100% local, with no music forced on you.',
     'hero.download': 'Download for Windows',
     'hero.how': 'See how it works',
-    'hero.meta': 'Version 1.4.0 · Installer ≈ 120 MB · Free',
-    'hero.point1': 'Built-in CapCut-style editing studio',
-    'hero.point2': '2,000+ Google Fonts installable in one click',
-    'hero.point3': 'Local AI analysis and automatic publishing',
+    'hero.meta': 'Version 1.5.0 · Installer ≈ 120 MB · Free',
+    'hero.point1': 'AI hooks + automatic professional editing',
+    'hero.point2': 'Vertical split-screen and full editing studio',
+    'hero.point3': '2,000+ Google Fonts and automatic publishing',
     'features.eyebrow': 'Features',
     'features.title': 'Everything you need to publish faster',
     'features.lead':
@@ -187,16 +187,16 @@ const translations = {
       'Transcription, analysis and rendering run on your PC. No video is sent to a server.',
     'feature.studio.title': 'Full editing studio',
     'feature.studio.desc':
-      'Trim, reorder, change speed, add text, music, filters and adjustments like in CapCut. The render is applied straight to the clip without ever touching the original.',
+      'Trim, reorder, change speed, zoom each segment, add transitions, temperature, grain, progress bar, animated text and manual music. The render is applied straight to the clip without ever touching the original.',
     'feature.fonts.title': '2,000+ installable fonts',
     'feature.fonts.desc':
       'Browse the Google Fonts catalog from the website, pick your fonts and install them in one click into ClipForge. They stay available offline for subtitles and titles.',
     'feature.subs.title': '18 subtitle styles',
     'feature.subs.desc':
       'Minimal, TikTok, Gaming, Podcast, Netflix, Impact, Mono tech, Luxury, Brutal… Pick a font with a live preview and create your own presets, with no limit.',
-    'feature.edit.title': 'AI editing and rhythmic zooms',
+    'feature.edit.title': 'AI hooks and professional editing',
     'feature.edit.desc':
-      'AI adds punch-in zooms on sentence starts and strong words, softly or dynamically. Trim to the tenth, choose the framing and move the image without leaving ClipForge.',
+      'AI finds the hooks that grab attention first, then plans the edit: pacing, progressive zoom cuts, fade or flash transitions, and vertical split-screen (left half on top, right half below) whenever everything must stay visible. No music is ever added automatically.',
     'feature.installer.title': 'Tailored installer',
     'feature.installer.desc':
       'Pick your usage profile and maximum quality (720p, 1080p or original) with the space it takes. The assistant downloads exactly what you need.',
@@ -229,7 +229,7 @@ const translations = {
       'Clip count, duration, 9:16 / 16:9 / 1:1 format, quality, subtitle style and face tracking.',
     'workflow.step3.title': 'Review and edit your clips',
     'workflow.step3.desc':
-      'Adjust hooks, titles and framing, then open the Studio tab: trim, reorder, add text, music or filters and preview the result.',
+      'Review the highlighted hook, refine description, hashtags and suggestions, switch the AI edit plan (full frame or vertical split-screen), preview, then open the Studio to push the edit further: cuts, speed, zooms, transitions, animated text, color grading, grain and progress bar.',
     'workflow.step4.title': 'Export and publish',
     'workflow.step4.desc':
       'Final MP4s and thumbnails are ready. Link the project to a folder and ClipForge publishes every clip to the connected accounts, with a configurable delay between uploads.',
@@ -248,7 +248,7 @@ const translations = {
     'install.lead':
       'The installer includes the interface and asks for your usage profile and maximum quality with the space it takes. Larger components are then downloaded automatically.',
     'install.step1.title': 'Download the installer',
-    'install.step1.desc': 'ClipForge-Setup-1.4.0.exe, around 120 MB.',
+    'install.step1.desc': 'ClipForge-Setup-1.5.0.exe, around 120 MB.',
     'install.step2.title': 'Pick your usage and quality',
     'install.step2.desc':
       'In the custom installer, choose your profile (balanced, fast, maximum quality or no AI analysis) and the clip maximum quality: 720p, 1080p or original, with the space it takes.',
@@ -258,7 +258,7 @@ const translations = {
     'install.step4.title': 'Import your first video',
     'install.step4.desc':
       'ClipForge is ready. You can close the window during a render: it keeps running in the background.',
-    'install.card.title': 'ClipForge 1.4.0',
+    'install.card.title': 'ClipForge 1.5.0',
     'install.card.desc': 'Windows 10 or 11 · 64-bit · around 120 MB · free',
     'install.card.download': 'Download the .exe',
     'install.card.fonts': 'Font catalog',
@@ -283,7 +283,7 @@ const translations = {
       'No. Without Ollama, ClipForge uses local heuristic analysis. With Ollama, passage selection and hook generation are more precise. You can remove an unused model anytime from Settings → AI.',
     'faq.q5': 'How does the editing studio work?',
     'faq.a5':
-      'In every clip, the Studio tab lets you trim, reorder, change speed, add text, background music, filters and image adjustments. The render is applied directly in ClipForge without ever altering your source video or other clips.',
+      'In every clip, the Studio tab lets you trim, reorder, change speed, zoom each segment, add transitions (cut, fade, flash), animated text and image adjustments (temperature, grain, filters, progress bar), in full frame or vertical split-screen. AI never adds music: only you can add a track manually in the Studio. The render is applied directly in ClipForge without ever altering your source video or other clips.',
     'faq.q6': 'How do I install fonts into ClipForge?',
     'faq.a6':
       'Open the Fonts page on the website, select one or more fonts (or a whole group such as the Top 100) and click Install: ClipForge opens and downloads the fonts in the background. You can also copy the link and use it from Settings → Fonts → Import from clipboard.',

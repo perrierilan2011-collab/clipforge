@@ -12,9 +12,9 @@
   overflow: hidden;
   border-bottom: 1px solid var(--border);
   background:
-    radial-gradient(720px 380px at 82% 0%, rgba(77, 124, 255, 0.16), transparent 65%),
+    radial-gradient(720px 380px at 82% 0%, rgba(255, 122, 69, 0.16), transparent 65%),
     radial-gradient(520px 300px at 8% 34%, rgba(52, 211, 153, 0.06), transparent 62%),
-    linear-gradient(180deg, #0d0d10 0%, var(--bg) 88%);
+    linear-gradient(180deg, #0e0c0a 0%, var(--bg) 88%);
 }
 
 .fonts-hero h1 {
@@ -27,7 +27,7 @@
 }
 
 .fonts-grad {
-  background: linear-gradient(100deg, #c7d4ff 0%, #4d7cff 56%, #34d399 100%);
+  background: linear-gradient(100deg, #ffd9c4 0%, #ff7a45 56%, #34d399 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -80,8 +80,8 @@
 }
 
 .fonts-search:focus-within {
-  border-color: rgba(77, 124, 255, 0.55);
-  background: rgba(77, 124, 255, 0.06);
+  border-color: rgba(255, 122, 69, 0.55);
+  background: rgba(255, 122, 69, 0.06);
 }
 
 .fonts-search svg {
@@ -168,8 +168,8 @@
 }
 
 .font-chip.is-active {
-  border-color: rgba(77, 124, 255, 0.42);
-  background: rgba(77, 124, 255, 0.16);
+  border-color: rgba(255, 122, 69, 0.42);
+  background: rgba(255, 122, 69, 0.16);
   color: #e8efff;
 }
 
@@ -183,7 +183,7 @@
 }
 
 .font-chip.is-active .font-chip-count {
-  background: rgba(77, 124, 255, 0.28);
+  background: rgba(255, 122, 69, 0.28);
   color: #dbe6ff;
 }
 
@@ -237,10 +237,10 @@
 }
 
 .font-card.is-selected {
-  border-color: rgba(77, 124, 255, 0.7);
+  border-color: rgba(255, 122, 69, 0.7);
   background:
-    linear-gradient(180deg, rgba(77, 124, 255, 0.12), rgba(77, 124, 255, 0.035) 58%, var(--panel));
-  box-shadow: 0 0 0 1px rgba(77, 124, 255, 0.3), 0 16px 36px rgba(0, 0, 0, 0.28);
+    linear-gradient(180deg, rgba(255, 122, 69, 0.12), rgba(255, 122, 69, 0.035) 58%, var(--panel));
+  box-shadow: 0 0 0 1px rgba(255, 122, 69, 0.3), 0 16px 36px rgba(0, 0, 0, 0.28);
 }
 
 .font-card-preview {
@@ -381,9 +381,9 @@
 
 .font-group-card.is-featured {
   background:
-    radial-gradient(360px 160px at 100% 0%, rgba(77, 124, 255, 0.14), transparent 70%),
+    radial-gradient(360px 160px at 100% 0%, rgba(255, 122, 69, 0.14), transparent 70%),
     var(--panel);
-  border-color: rgba(77, 124, 255, 0.24);
+  border-color: rgba(255, 122, 69, 0.24);
 }
 
 .font-group-card h3 {

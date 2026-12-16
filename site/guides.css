@@ -2,7 +2,7 @@
 
 .guides-page {
   background:
-    radial-gradient(900px 500px at 12% -8%, rgba(77, 124, 255, 0.16), transparent 60%),
+    radial-gradient(900px 500px at 12% -8%, rgba(255, 122, 69, 0.16), transparent 60%),
     radial-gradient(700px 420px at 92% 4%, rgba(37, 244, 238, 0.07), transparent 60%),
     var(--bg);
 }
@@ -124,12 +124,12 @@
 
 .guides-nav a:hover,
 .guides-nav a.is-active {
-  background: rgba(77, 124, 255, 0.13);
+  background: rgba(255, 122, 69, 0.13);
   color: var(--text);
 }
 
 .guides-nav a.is-active {
-  box-shadow: inset 0 0 0 1px rgba(142, 171, 255, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(255, 176, 138, 0.22);
 }
 
 .guides-nav .nav-dot {
@@ -376,8 +376,8 @@
   margin-top: 10px;
   padding: 10px 12px;
   border-radius: 9px;
-  border: 1px solid rgba(77, 124, 255, 0.18);
-  background: rgba(77, 124, 255, 0.065);
+  border: 1px solid rgba(255, 122, 69, 0.18);
+  background: rgba(255, 122, 69, 0.065);
   color: #c8d5ff;
   font-size: 11px;
   line-height: 1.55;
@@ -549,7 +549,7 @@
 }
 
 .mock-side span.is-active {
-  background: rgba(77, 124, 255, 0.16);
+  background: rgba(255, 122, 69, 0.16);
   color: #c9d6ff;
 }
 
@@ -580,7 +580,7 @@
   height: 17px;
   padding: 0 6px;
   border-radius: 999px;
-  background: rgba(77, 124, 255, 0.16);
+  background: rgba(255, 122, 69, 0.16);
   color: #b9c9ff;
   font-size: 7px;
   font-weight: 700;
@@ -637,8 +637,8 @@
 }
 
 .mock-btn.is-primary {
-  border-color: rgba(77, 124, 255, 0.4);
-  background: #3b6ef6;
+  border-color: rgba(255, 122, 69, 0.4);
+  background: #ec5c25;
   color: #fff;
 }
 
@@ -655,11 +655,11 @@
   height: 15px;
   flex: none;
   border-radius: 50%;
-  background: #4d7cff;
+  background: #ff7a45;
   color: #fff;
   font-size: 7px;
   font-weight: 800;
-  box-shadow: 0 0 0 3px rgba(77, 124, 255, 0.16);
+  box-shadow: 0 0 0 3px rgba(255, 122, 69, 0.16);
 }
 
 .mock-field {
@@ -675,8 +675,8 @@
 }
 
 .mock-field.is-focus {
-  border-color: rgba(77, 124, 255, 0.5);
-  box-shadow: 0 0 0 2px rgba(77, 124, 255, 0.12);
+  border-color: rgba(255, 122, 69, 0.5);
+  box-shadow: 0 0 0 2px rgba(255, 122, 69, 0.12);
 }
 
 .mock-field span {
@@ -767,7 +767,7 @@
 .mock-bubble.me {
   align-self: flex-end;
   border-radius: 8px 8px 2px 8px;
-  background: rgba(77, 124, 255, 0.2);
+  background: rgba(255, 122, 69, 0.2);
   color: #dce6ff;
 }
 
@@ -813,7 +813,7 @@
 }
 
 .mock-arrow {
-  color: #4d7cff;
+  color: #ff7a45;
   font-size: 12px;
   font-weight: 800;
 }

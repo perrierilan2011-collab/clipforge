@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { shell } from 'electron';
 import { translate, type TranslationKey } from '../shared/i18n';
+import { normalizeMontage } from '../shared/montage';
 import type {
   Clip,
   ClipEdit,
@@ -205,7 +206,7 @@ export function updateProjectMeta(
 
 export function updatePassageDetails(
   passageId: string,
-  patch: Partial<Pick<Passage, 'start' | 'end' | 'title' | 'hook' | 'description' | 'hashtags' | 'selected' | 'edit'>>,
+  patch: Partial<Pick<Passage, 'start' | 'end' | 'title' | 'hook' | 'description' | 'hashtags' | 'selected' | 'edit' | 'montage'>>,
 ): Passage {
   const current = getPassage(passageId);
   if (!current) throw new Error(tr('err.noProject'));
@@ -223,6 +224,13 @@ export function updatePassageDetails(
     Math.abs(nextStart - current.start) > 0.005 || Math.abs(nextEnd - current.end) > 0.005;
   const edit = patch.edit !== undefined ? normalizeClipEdit(patch.edit) : current.edit;
   const editChanged = JSON.stringify(edit) !== JSON.stringify(current.edit);
+  const montage =
+    patch.montage !== undefined
+      ? patch.montage
+        ? normalizeMontage(patch.montage, nextEnd - nextStart, current.montage ?? undefined)
+        : null
+      : current.montage ?? null;
+  const montageChanged = JSON.stringify(montage) !== JSON.stringify(current.montage ?? null);
   const updated = updatePassageRow(passageId, {
     start: nextStart,
     end: nextEnd,
@@ -231,8 +239,9 @@ export function updatePassageDetails(
     description: patch.description !== undefined ? String(patch.description).slice(0, 800) : current.description,
     hashtags: patch.hashtags !== undefined ? patch.hashtags.map((t) => t.trim()).filter(Boolean).slice(0, 12) : current.hashtags,
     selected: patch.selected !== undefined ? !!patch.selected : current.selected,
-    edited: timingChanged || editChanged ? true : current.edited,
+    edited: timingChanged || editChanged || montageChanged ? true : current.edited,
     edit,
+    montage,
   });
   if (!updated) throw new Error(tr('err.noProject'));
   broadcast('data:changed', { kind: 'passages', projectId: project.id });
@@ -330,6 +339,7 @@ export async function previewPassage(payload: PreviewPayload): Promise<PreviewRe
       params: payload.params ?? project.params,
       subtitleStyle: style,
       edit: payload.edit ?? null,
+      montage: payload.montage ? normalizeMontage(payload.montage, end - start) : null,
     });
     return { ok: true, filePath: result.filePath };
   } catch (err) {

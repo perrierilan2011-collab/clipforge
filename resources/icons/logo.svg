@@ -1,6 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <rect width="1024" height="1024" rx="224" fill="#101114"/>
-  <rect x="20" y="20" width="984" height="984" rx="204" fill="none" stroke="#FFFFFF" stroke-opacity="0.07" stroke-width="8"/>
-  <rect x="248" y="248" width="528" height="528" rx="132" fill="none" stroke="#F7F7F8" stroke-width="68"/>
-  <path d="M455 389 C455 368 477 355 495 366 L673 501 C690 513 690 537 673 549 L495 684 C477 695 455 682 455 661 Z" fill="#4D7CFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" fill="none">
+  <!-- ClipForge background-free emblem: forged C, clapper bars and play triangle. -->
+  <defs>
+    <linearGradient id="chromeA" x1="180" y1="300" x2="840" y2="760" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.42" stop-color="#D7DCE4"/>
+      <stop offset="0.68" stop-color="#8B93A1"/>
+      <stop offset="1" stop-color="#F1F3F7"/>
+    </linearGradient>
+    <linearGradient id="chromeB" x1="250" y1="760" x2="760" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9AA2AF"/>
+      <stop offset="0.5" stop-color="#F8FAFC"/>
+      <stop offset="1" stop-color="#AEB6C3"/>
+    </linearGradient>
+  </defs>
+  <path d="M220 360 L398 258 L684 208 L690 278 L438 326 L394 352 C326 388 300 446 300 512 C300 584 334 636 402 652 L506 676 L690 642 L806 742 L520 806 C332 826 188 712 188 520 C188 448 196 398 220 360 Z" fill="url(#chromeA)"/>
+  <path d="M494 236 L574 222 L522 318 L438 330 Z" fill="url(#chromeB)"/>
+  <path d="M606 216 L696 200 L646 300 L558 318 Z" fill="url(#chromeB)"/>
+  <path d="M724 192 L842 174 L784 288 L670 306 Z" fill="url(#chromeB)"/>
+  <path d="M786 184 C862 172 916 226 906 308 C894 404 824 474 728 520 C794 456 832 386 834 310 C836 250 814 210 786 184 Z" fill="url(#chromeB)"/>
+  <path d="M452 392 C452 374 473 363 489 373 L632 482 C647 493 647 515 632 526 L489 638 C473 648 452 637 452 619 Z" fill="#0E1116" stroke="#F8FAFC" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M480 444 L480 572 L586 508 Z" fill="url(#chromeB)"/>
 </svg>

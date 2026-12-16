@@ -18,18 +18,18 @@
 }
 
 :root {
-  --bg: #0a0a0c;
-  --bg-soft: #0e0e10;
-  --panel: #131316;
-  --panel-2: #17171b;
+  --bg: #0b0a09;
+  --bg-soft: #12100e;
+  --panel: #191613;
+  --panel-2: #1f1a16;
   --border: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.14);
-  --text: #f4f4f5;
-  --dim: #a1a1aa;
-  --faint: #71717a;
-  --accent: #4d7cff;
-  --accent-strong: #3b6ef6;
-  --accent-pale: #c7d4ff;
+  --text: #f7f3ee;
+  --dim: #b5aca1;
+  --faint: #847a70;
+  --accent: #ff7a45;
+  --accent-strong: #ec5c25;
+  --accent-pale: #ffd9c4;
   --green: #34d399;
   --amber: #fbbf24;
   --radius: 16px;
@@ -118,6 +118,12 @@ svg {
   gap: 24px;
 }
 
+.brand span {
+  background: linear-gradient(100deg, #fff5ec 0%, #ffd9c4 45%, #ff9a6b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 .brand {
   display: inline-flex;
   align-items: center;
@@ -128,7 +134,8 @@ svg {
 }
 
 .brand img {
-  border-radius: 9px;
+  border-radius: 0;
+  filter: drop-shadow(0 4px 12px rgba(255, 122, 69, 0.28));
 }
 
 .nav {
@@ -173,7 +180,7 @@ svg {
 }
 
 .lang-switch button.is-active {
-  background: rgba(77, 124, 255, 0.2);
+  background: rgba(255, 122, 69, 0.2);
   color: #e8efff;
 }
 
@@ -213,11 +220,13 @@ svg {
   font-size: 14.5px;
 }
 .btn-primary {
-  background: var(--accent-strong);
+  background: linear-gradient(135deg, #ff8752 0%, #f06a34 48%, #e4521d 100%);
   color: #fff;
+  box-shadow: 0 10px 26px rgba(236, 92, 37, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 .btn-primary:hover {
-  background: var(--accent);
+  background: linear-gradient(135deg, #ff9866 0%, #fb7a42 48%, #ef622e 100%);
+  box-shadow: 0 14px 32px rgba(236, 92, 37, 0.42);
 }
 .btn-ghost {
   border-color: var(--border);
@@ -237,8 +246,9 @@ svg {
   padding: 84px 0 76px;
   overflow: hidden;
   background:
-    radial-gradient(700px 420px at 78% 6%, rgba(77, 124, 255, 0.12), transparent 66%),
-    linear-gradient(180deg, #0d0d10 0%, var(--bg) 80%);
+    radial-gradient(700px 420px at 78% 6%, rgba(255, 122, 69, 0.14), transparent 66%),
+    radial-gradient(600px 380px at 8% 10%, rgba(200, 121, 65, 0.08), transparent 62%),
+    linear-gradient(180deg, #110f0d 0%, var(--bg) 80%);
 }
 
 .hero::after {
@@ -333,7 +343,7 @@ svg {
   position: absolute;
   inset: 8% 6% -8%;
   z-index: 0;
-  background: radial-gradient(ellipse at center, rgba(77, 124, 255, 0.2), transparent 68%);
+  background: radial-gradient(ellipse at center, rgba(255, 122, 69, 0.2), transparent 68%);
   filter: blur(18px);
 }
 
@@ -342,7 +352,7 @@ svg {
   z-index: 1;
   border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.11);
-  background: #111114;
+  background: #15120f;
   box-shadow: 0 40px 100px rgba(0, 0, 0, 0.55);
   overflow: hidden;
   transform: perspective(1200px) rotateY(-4deg) rotateX(1.5deg);
@@ -355,7 +365,7 @@ svg {
   gap: 12px;
   padding: 0 14px;
   border-bottom: 1px solid var(--border);
-  background: #0d0d10;
+  background: #0e0c0a;
   color: var(--faint);
   font-size: 10px;
   font-weight: 600;
@@ -389,13 +399,13 @@ svg {
   gap: 8px;
   padding: 12px 10px;
   border-right: 1px solid var(--border);
-  background: #0e0e10;
+  background: #12100e;
 }
 
 .preview-logo img {
   width: 26px;
   height: 26px;
-  border-radius: 7px;
+  border-radius: 0;
   margin-bottom: 10px;
 }
 
@@ -405,7 +415,7 @@ svg {
   background: rgba(255, 255, 255, 0.04);
 }
 .preview-nav.is-active {
-  background: rgba(77, 124, 255, 0.18);
+  background: rgba(255, 122, 69, 0.18);
 }
 .preview-nav-short {
   width: 68%;
@@ -416,7 +426,7 @@ svg {
   flex-direction: column;
   gap: 10px;
   padding: 16px;
-  background: #0b0b0d;
+  background: #0c0a09;
 }
 
 .preview-video {
@@ -426,7 +436,7 @@ svg {
   border-radius: 9px;
   overflow: hidden;
   background:
-    radial-gradient(circle at 50% 28%, rgba(77, 124, 255, 0.22), transparent 58%),
+    radial-gradient(circle at 50% 28%, rgba(255, 122, 69, 0.22), transparent 58%),
     linear-gradient(160deg, #1e222b, #101114 70%);
   border: 1px solid rgba(255, 255, 255, 0.07);
 }
@@ -439,7 +449,7 @@ svg {
   aspect-ratio: 0.82;
   transform: translateX(-50%);
   border-radius: 48% 48% 42% 42%;
-  background: linear-gradient(165deg, rgba(199, 212, 255, 0.38), rgba(77, 124, 255, 0.12));
+  background: linear-gradient(165deg, rgba(255, 217, 196, 0.38), rgba(255, 122, 69, 0.12));
 }
 
 .preview-subtitle {
@@ -494,7 +504,7 @@ svg {
   width: 48%;
   border-left: 2px solid var(--accent);
   border-right: 2px solid var(--accent);
-  background: rgba(77, 124, 255, 0.18);
+  background: rgba(255, 122, 69, 0.18);
 }
 
 .preview-panel {
@@ -503,7 +513,7 @@ svg {
   gap: 8px;
   padding: 13px 10px;
   border-left: 1px solid var(--border);
-  background: #0e0e10;
+  background: #12100e;
 }
 
 .preview-chip {
@@ -513,8 +523,8 @@ svg {
   background: rgba(255, 255, 255, 0.03);
 }
 .preview-chip.is-on {
-  border-color: rgba(77, 124, 255, 0.4);
-  background: rgba(77, 124, 255, 0.18);
+  border-color: rgba(255, 122, 69, 0.4);
+  background: rgba(255, 122, 69, 0.18);
 }
 
 .preview-slider {
@@ -552,7 +562,7 @@ svg {
 }
 .preview-styles span.is-on {
   border-color: var(--accent);
-  background: rgba(77, 124, 255, 0.16);
+  background: rgba(255, 122, 69, 0.16);
 }
 
 /* Sections */
@@ -608,8 +618,8 @@ svg {
   width: 38px;
   height: 38px;
   border-radius: 10px;
-  border: 1px solid rgba(77, 124, 255, 0.22);
-  background: rgba(77, 124, 255, 0.09);
+  border: 1px solid rgba(255, 122, 69, 0.22);
+  background: rgba(255, 122, 69, 0.09);
   color: var(--accent-pale);
   margin-bottom: 14px;
 }
@@ -646,8 +656,8 @@ svg {
   width: 27px;
   height: 27px;
   border-radius: 8px;
-  background: rgba(77, 124, 255, 0.18);
-  border: 1px solid rgba(77, 124, 255, 0.24);
+  background: rgba(255, 122, 69, 0.18);
+  border: 1px solid rgba(255, 122, 69, 0.24);
   color: var(--accent-pale);
   font-size: 11.5px;
   font-weight: 800;
@@ -765,7 +775,7 @@ svg {
   padding: 18px;
   border-radius: 14px;
   border: 1px solid var(--border);
-  background: linear-gradient(160deg, rgba(77, 124, 255, 0.1), rgba(255, 255, 255, 0.015) 62%);
+  background: linear-gradient(160deg, rgba(255, 122, 69, 0.1), rgba(255, 255, 255, 0.015) 62%);
 }
 
 .fonts-promo-stat strong {
@@ -792,8 +802,9 @@ svg {
   background: var(--panel);
 }
 .install-card img {
-  border-radius: 12px;
+  border-radius: 0;
   margin-bottom: 2px;
+  align-self: flex-start;
 }
 .install-card h3 {
   font-size: 17px;
@@ -883,7 +894,7 @@ svg {
 
 .download-band {
   padding: 46px 0;
-  background: linear-gradient(90deg, rgba(77, 124, 255, 0.12), rgba(77, 124, 255, 0.03));
+  background: linear-gradient(90deg, rgba(255, 122, 69, 0.12), rgba(255, 122, 69, 0.03));
   border-bottom: 1px solid var(--border);
 }
 .download-inner {
@@ -927,7 +938,7 @@ svg {
   font-weight: 700;
 }
 .footer-brand img {
-  border-radius: 7px;
+  border-radius: 0;
 }
 .footer-version {
   padding: 1px 6px;

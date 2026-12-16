@@ -4,15 +4,19 @@ import {
   ArrowUp,
   Check,
   Copy,
+  Crop,
   Film,
+  Layers,
   Music,
   Pause,
   Play,
   Plus,
   RotateCcw,
+  RotateCw,
   Save,
   Scissors,
   SlidersHorizontal,
+  Sparkles,
   Trash2,
   Type,
   Volume2,
@@ -27,6 +31,8 @@ import {
   normalizeStudio,
   STUDIO_FILTER_PRESETS,
   STUDIO_FONTS,
+  STUDIO_OVERLAY_ANIMATIONS,
+  STUDIO_TRANSITIONS,
   studioOutputDuration,
   studioOutputToBaseTime,
   studioBaseToOutputTime,
@@ -81,6 +87,10 @@ function cssFilter(studio: ClipStudio): string {
       break;
     default:
       break;
+  }
+  const temp = adj.temperature ?? 0;
+  if (Math.abs(temp) > 0.01) {
+    extra += ` sepia(${(Math.max(0, temp) * 0.28).toFixed(3)}) hue-rotate(${(temp * -10).toFixed(1)}deg)`;
   }
   return `brightness(${(1 + brightness).toFixed(3)}) contrast(${contrast.toFixed(3)}) saturate(${saturation.toFixed(3)})${extra}`;
 }
@@ -137,6 +147,7 @@ export function StudioEditor({
 
   const stageRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const videoRef2 = useRef<HTMLVideoElement>(null);
   const musicRef = useRef<HTMLAudioElement>(null);
   const rafRef = useRef<number | null>(null);
   const outTimeRef = useRef(0);
@@ -207,18 +218,23 @@ export function StudioEditor({
 
   const syncVideoToOutput = useCallback(
     (outT: number) => {
-      const video = videoRef.current;
-      if (!video) return;
       const baseT = studioOutputToBaseTime(studio, outT);
-      try {
-        if (Number.isFinite(video.duration) && video.duration > 0) {
-          video.currentTime = Math.min(Math.max(0, baseT), Math.max(0, video.duration - 0.03));
-        }
-      } catch {
-        // ignore seek errors while metadata loads
-      }
       const info = segmentAtOutput(outT);
-      video.playbackRate = Math.min(4, Math.max(0.25, info?.segment.speed ?? 1));
+      const syncOne = (video: HTMLVideoElement | null) => {
+        if (!video) return;
+        try {
+          if (Number.isFinite(video.duration) && video.duration > 0) {
+            video.currentTime = Math.min(Math.max(0, baseT), Math.max(0, video.duration - 0.03));
+          } else {
+            video.currentTime = Math.max(0, baseT);
+          }
+        } catch {
+          // ignore seek errors while metadata loads
+        }
+        video.playbackRate = Math.min(4, Math.max(0.25, info?.segment.speed ?? 1));
+      };
+      syncOne(videoRef.current);
+      syncOne(videoRef2.current);
       const music = musicRef.current;
       if (music) {
         music.volume = Math.min(1, Math.max(0, studio.audio.musicVolume));
@@ -238,6 +254,7 @@ export function StudioEditor({
       rafRef.current = null;
     }
     videoRef.current?.pause();
+    videoRef2.current?.pause();
     musicRef.current?.pause();
     setPlaying(false);
   }, []);
@@ -257,6 +274,10 @@ export function StudioEditor({
     outTimeRef.current = startOut;
     syncVideoToOutput(startOut);
     video.muted = true;
+    if (videoRef2.current) {
+      videoRef2.current.muted = true;
+      void videoRef2.current.play().catch(() => undefined);
+    }
     void video
       .play()
       .then(() => {
@@ -493,6 +514,12 @@ export function StudioEditor({
     : 0;
   const previewDuration = Math.max(0.2, studio.sourceDuration);
 
+  const layoutSplit = studio.layout === 'split-vertical';
+  const activeSegment = currentSegmentInfo?.segment ?? null;
+  const segZoom = activeSegment?.zoom ?? 1;
+  const segOx = activeSegment?.offsetX ?? 0;
+  const segOy = activeSegment?.offsetY ?? 0;
+
   const stageStyle: CSSProperties = {
     aspectRatio: aspect,
     width: detail.aspect === '16:9' ? '100%' : detail.aspect === '1:1' ? 'min(100%, 340px)' : 'min(100%, 270px)',
@@ -500,7 +527,7 @@ export function StudioEditor({
   };
   const videoStyle: CSSProperties = {
     filter: cssFilter(studio),
-    transform: `scaleX(${studio.adjustments.flipH ? -1 : 1}) scaleY(${studio.adjustments.flipV ? -1 : 1})`,
+    transform: `scaleX(${studio.adjustments.flipH ? -1 : 1}) scaleY(${studio.adjustments.flipV ? -1 : 1}) scale(${segZoom}) translate(${(-segOx * 7).toFixed(2)}%, ${(-segOy * 7).toFixed(2)}%)`,
   };
 
   const trackSegments = useMemo(() => {
@@ -519,18 +546,52 @@ export function StudioEditor({
         <div className="studio-stage-col">
           <div className="studio-stage-shell">
             <div ref={stageRef} className="studio-stage" style={stageStyle}>
-              <video
-                ref={videoRef}
-                className="studio-stage-video"
-                src={baseSrc}
-                style={videoStyle}
-                playsInline
-                preload="metadata"
-                onLoadedMetadata={() => {
-                  syncVideoToOutput(outTimeRef.current);
-                }}
-              />
+              {layoutSplit ? (
+                <div className="studio-split-preview">
+                  <div className="studio-split-tile">
+                    <video
+                      ref={videoRef}
+                      className="studio-stage-video studio-split-video is-left"
+                      src={baseSrc}
+                      style={videoStyle}
+                      playsInline
+                      preload="metadata"
+                      onLoadedMetadata={() => {
+                        syncVideoToOutput(outTimeRef.current);
+                      }}
+                    />
+                  </div>
+                  <div className="studio-split-tile">
+                    <video
+                      ref={videoRef2}
+                      className="studio-stage-video studio-split-video is-right"
+                      src={baseSrc}
+                      style={videoStyle}
+                      playsInline
+                      muted
+                      preload="metadata"
+                      onLoadedMetadata={() => {
+                        if (videoRef2.current) videoRef2.current.muted = true;
+                        syncVideoToOutput(outTimeRef.current);
+                      }}
+                    />
+                  </div>
+                </div>
+              ) : (
+                <video
+                  ref={videoRef}
+                  className="studio-stage-video"
+                  src={baseSrc}
+                  style={videoStyle}
+                  playsInline
+                  preload="metadata"
+                  onLoadedMetadata={() => {
+                    syncVideoToOutput(outTimeRef.current);
+                  }}
+                />
+              )}
               {studio.adjustments.vignette && <div className="studio-vignette" />}
+              {studio.adjustments.grain && <div className="studio-grain" />}
               {activeOverlays.map((ovl) => {
                 const scale = stageSize.height / 1080;
                 const fontSize = Math.max(8, ovl.fontSize * scale);
@@ -539,7 +600,7 @@ export function StudioEditor({
                   position: 'absolute',
                   left: `${ovl.x}%`,
                   top: `${ovl.y}%`,
-                  transform: 'translate(-50%, -50%)',
+                  transform: `translate(-50%, -50%) rotate(${ovl.rotation ?? 0}deg)`,
                   fontFamily: `'${ovl.font}', 'Montserrat', 'Segoe UI', sans-serif`,
                   fontSize: `${fontSize}px`,
                   fontWeight: fontUsesBoldFlag(ovl.font, ovl.bold) ? 700 : 400,
@@ -559,11 +620,24 @@ export function StudioEditor({
                   pointerEvents: 'none',
                 };
                 return (
-                  <div key={ovl.id} style={textStyle}>
+                  <div
+                    key={`${ovl.id}-${ovl.animation}-${Math.floor(ovl.start * 10)}`}
+                    className={`studio-ovl studio-ovl-anim-${ovl.animation ?? 'none'}`}
+                    style={textStyle}
+                  >
                     {ovl.text}
                   </div>
                 );
               })}
+              {studio.adjustments.progressBar && (
+                <div className="studio-progress-track">
+                  <span
+                    style={{
+                      width: `${outputDuration > 0 ? Math.min(100, (time / outputDuration) * 100) : 0}%`,
+                    }}
+                  />
+                </div>
+              )}
               {fadeAlpha > 0 && <div className="studio-fade" style={{ opacity: fadeAlpha }} />}
               <button
                 type="button"
@@ -575,6 +649,7 @@ export function StudioEditor({
               </button>
               <span className="studio-stage-badge">
                 {detail.aspect} · {formatDuration(outputDuration)}
+                {layoutSplit ? ' · Split' : ''}
               </span>
             </div>
           </div>
@@ -677,6 +752,32 @@ export function StudioEditor({
           <div className="studio-side-body">
             {panel === 'edit' && (
               <>
+                <div className="studio-block">
+                  <div className="studio-block-head">
+                    <span>{t('studio.layout')}</span>
+                    <Layers size={14} />
+                  </div>
+                  <div className="studio-layout-grid">
+                    <button
+                      type="button"
+                      className={`studio-layout-card ${studio.layout === 'source' ? 'is-active' : ''}`}
+                      onClick={() => updateStudio({ layout: 'source' })}
+                    >
+                      <Film size={17} />
+                      <strong>{t('studio.layout.source')}</strong>
+                      <small>{t('studio.layout.sourceDesc')}</small>
+                    </button>
+                    <button
+                      type="button"
+                      className={`studio-layout-card ${studio.layout === 'split-vertical' ? 'is-active' : ''}`}
+                      onClick={() => updateStudio({ layout: 'split-vertical' })}
+                    >
+                      <Crop size={17} />
+                      <strong>{t('studio.layout.split')}</strong>
+                      <small>{t('studio.layout.splitDesc')}</small>
+                    </button>
+                  </div>
+                </div>
                 {selectedSeg ? (
                   <div className="studio-block">
                     <div className="studio-block-head">
@@ -767,6 +868,78 @@ export function StudioEditor({
                         onChange={(e) => updateSelectedSegment({ volume: Number(e.target.value) })}
                       />
                     </div>
+                    <div className="slider-row">
+                      <div className="slider-head">
+                        <span className="field-label">{t('studio.segmentZoom')}</span>
+                        <span className="slider-value">×{selectedSeg.zoom.toFixed(2)}</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={1}
+                        max={2.5}
+                        step={0.01}
+                        value={selectedSeg.zoom}
+                        onChange={(e) => updateSelectedSegment({ zoom: Number(e.target.value) })}
+                      />
+                      <div className="studio-pill-row">
+                        {[1, 1.15, 1.3, 1.5, 2].map((value) => (
+                          <button
+                            key={value}
+                            type="button"
+                            className={`studio-pill ${Math.abs(selectedSeg.zoom - value) < 0.01 ? 'is-active' : ''}`}
+                            onClick={() => updateSelectedSegment({ zoom: value })}
+                          >
+                            ×{value}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="studio-grid-2">
+                      <div className="slider-row">
+                        <div className="slider-head">
+                          <span className="field-label">{t('studio.segmentOffsetX')}</span>
+                          <span className="slider-value">{Math.round(selectedSeg.offsetX * 100)} %</span>
+                        </div>
+                        <input
+                          type="range"
+                          min={-1}
+                          max={1}
+                          step={0.02}
+                          value={selectedSeg.offsetX}
+                          onChange={(e) => updateSelectedSegment({ offsetX: Number(e.target.value) })}
+                        />
+                      </div>
+                      <div className="slider-row">
+                        <div className="slider-head">
+                          <span className="field-label">{t('studio.segmentOffsetY')}</span>
+                          <span className="slider-value">{Math.round(selectedSeg.offsetY * 100)} %</span>
+                        </div>
+                        <input
+                          type="range"
+                          min={-1}
+                          max={1}
+                          step={0.02}
+                          value={selectedSeg.offsetY}
+                          onChange={(e) => updateSelectedSegment({ offsetY: Number(e.target.value) })}
+                        />
+                      </div>
+                    </div>
+                    <label className="field">
+                      <span className="field-label">{t('studio.transition')}</span>
+                      <select
+                        className="input studio-select"
+                        value={selectedSeg.transition}
+                        onChange={(e) =>
+                          updateSelectedSegment({ transition: e.target.value as StudioSegment['transition'] })
+                        }
+                      >
+                        {STUDIO_TRANSITIONS.map((tr) => (
+                          <option key={tr.id} value={tr.id}>
+                            {t(tr.labelKey as any)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
                   </div>
                 ) : (
                   <div className="studio-empty">{t('studio.selectSegment')}</div>
@@ -1018,6 +1191,35 @@ export function StudioEditor({
                         />
                       </div>
                     </div>
+                    <div className="slider-row">
+                      <div className="slider-head">
+                        <span className="field-label">{t('studio.rotation')}</span>
+                        <span className="slider-value">{selectedOvl.rotation ?? 0}°</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={-45}
+                        max={45}
+                        step={1}
+                        value={selectedOvl.rotation ?? 0}
+                        onChange={(e) => updateSelectedOverlay({ rotation: Number(e.target.value) })}
+                      />
+                    </div>
+                    <div className="field">
+                      <span className="field-label">{t('studio.animation')}</span>
+                      <div className="studio-pill-row">
+                        {STUDIO_OVERLAY_ANIMATIONS.map((anim) => (
+                          <button
+                            key={anim.id}
+                            type="button"
+                            className={`studio-pill ${(selectedOvl.animation ?? 'none') === anim.id ? 'is-active' : ''}`}
+                            onClick={() => updateSelectedOverlay({ animation: anim.id })}
+                          >
+                            {t(anim.labelKey as any)}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 )}
               </>
@@ -1209,6 +1411,28 @@ export function StudioEditor({
                       }
                     />
                   </div>
+                  <div className="slider-row">
+                    <div className="slider-head">
+                      <span className="field-label">{t('studio.temperature')}</span>
+                      <span className="slider-value">
+                        {studio.adjustments.temperature > 0.02
+                          ? `+${Math.round(studio.adjustments.temperature * 100)} %`
+                          : `${Math.round(studio.adjustments.temperature * 100)} %`}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={-1}
+                      max={1}
+                      step={0.02}
+                      value={studio.adjustments.temperature ?? 0}
+                      onChange={(e) =>
+                        updateStudio({
+                          adjustments: { ...studio.adjustments, temperature: Number(e.target.value) },
+                        })
+                      }
+                    />
+                  </div>
                   <div className="studio-grid-2">
                     <div className="toggle-row">
                       <span>{t('studio.flipH')}</span>
@@ -1238,6 +1462,20 @@ export function StudioEditor({
                         onChange={(fade) => updateStudio({ adjustments: { ...studio.adjustments, fade } })}
                       />
                     </div>
+                    <div className="toggle-row">
+                      <span>{t('studio.grain')}</span>
+                      <Toggle
+                        checked={studio.adjustments.grain}
+                        onChange={(grain) => updateStudio({ adjustments: { ...studio.adjustments, grain } })}
+                      />
+                    </div>
+                    <div className="toggle-row">
+                      <span>{t('studio.progressBar')}</span>
+                      <Toggle
+                        checked={studio.adjustments.progressBar}
+                        onChange={(progressBar) => updateStudio({ adjustments: { ...studio.adjustments, progressBar } })}
+                      />
+                    </div>
                   </div>
                   <button
                     type="button"
@@ -1253,6 +1491,9 @@ export function StudioEditor({
                           flipV: false,
                           vignette: false,
                           fade: false,
+                          temperature: 0,
+                          grain: false,
+                          progressBar: false,
                         },
                       })
                     }

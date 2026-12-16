@@ -7,9 +7,13 @@ import {
   ChevronDown,
   Clapperboard,
   Clock,
+  Crop,
   Film,
+  Flame,
+  Hash,
   Hourglass,
   Info,
+  Layers,
   Loader2,
   Palette,
   Pause,
@@ -24,14 +28,16 @@ import {
   Sparkles,
   Timer,
   TriangleAlert,
+  Volume2,
   Wand2,
   X,
 } from 'lucide-react';
 import { formatDuration, resolveSubtitleStyleFor } from '../../shared/catalog';
+import { defaultMontageCuts, normalizeMontage } from '../../shared/montage';
 import { getSocialPlatform } from '../../shared/social';
 import { estimateProcessing, estimateRemainingSeconds } from '../../shared/estimate';
 import { mediaUrl } from '../../shared/media';
-import type { Passage, ProjectDetail, SubtitleStyle } from '../../shared/types';
+import type { ClipLayout, Passage, PassageMontage, ProjectDetail, SubtitleStyle } from '../../shared/types';
 import { useApp } from '../state/AppContext';
 import { errorText, formatDate, percent } from '../lib/helpers';
 import {
@@ -74,12 +80,14 @@ export function ProjectDetailPage() {
   const [renameName, setRenameName] = useState('');
   const [savingName, setSavingName] = useState(false);
   const [changingFolder, setChangingFolder] = useState(false);
-  const [preview, setPreview] = useState<{ open: boolean; loading: boolean; url: string | null; error: string | null }>({
-    open: false,
-    loading: false,
-    url: null,
-    error: null,
-  });
+  const [preview, setPreview] = useState<{
+    open: boolean;
+    loading: boolean;
+    url: string | null;
+    error: string | null;
+    title?: string;
+    subtitle?: string;
+  }>({ open: false, loading: false, url: null, error: null });
   const lastId = useRef<string | null>(null);
 
   useEffect(() => {
@@ -154,9 +162,16 @@ export function ProjectDetailPage() {
     setDetail((prev) => (prev ? { ...prev, passages: prev.passages.map((p) => (p.id === updated.id ? updated : p)) } : prev));
   };
 
-  const runPreview = async (passage: Passage) => {
+  const runPreview = async (passage: Passage, index: number) => {
     if (!detail) return;
-    setPreview({ open: true, loading: true, url: null, error: null });
+    setPreview({
+      open: true,
+      loading: true,
+      url: null,
+      error: null,
+      title: passage.title,
+      subtitle: `${t('project.previewPassage', { n: index + 1 })} · ${formatDuration(passage.end - passage.start)}`,
+    });
     try {
       const result = await window.clipforge.projects.preview({
         projectId: detail.project.id,
@@ -166,14 +181,15 @@ export function ProjectDetailPage() {
         params: { ...detail.project.params, subtitlesEnabled: true },
         subtitleStyle: previewStyle,
         edit: passage.edit ?? null,
+        montage: passage.montage ?? null,
       });
       if (result.ok && result.filePath) {
-        setPreview({ open: true, loading: false, url: mediaUrl(result.filePath, Date.now()), error: null });
+        setPreview((prev) => ({ ...prev, open: true, loading: false, url: mediaUrl(result.filePath, Date.now()), error: null }));
       } else {
-        setPreview({ open: true, loading: false, url: null, error: result.error ?? t('project.previewError') });
+        setPreview((prev) => ({ ...prev, open: true, loading: false, url: null, error: result.error ?? t('project.previewError') }));
       }
     } catch (err) {
-      setPreview({ open: true, loading: false, url: null, error: errorText(err) });
+      setPreview((prev) => ({ ...prev, open: true, loading: false, url: null, error: errorText(err) }));
     }
   };
 
@@ -295,21 +311,23 @@ export function ProjectDetailPage() {
                   <Film size={34} />
                 </div>
               )}
+              <div className="project-hero-shade" />
               <span className="project-hero-duration">{formatDuration(liveProject.duration)}</span>
+              <span className="project-hero-source-pill">
+                {liveProject.sourceType === 'youtube' ? t('source.badge.youtube') : t('source.badge.file')}
+              </span>
             </div>
             <div className="project-hero-info">
               <div className="project-hero-badges">
                 <StatusBadge status={status} pulse />
-                <Chip tone={liveProject.sourceType === 'youtube' ? 'red' : 'violet'}>
-                  {liveProject.sourceType === 'youtube' ? t('source.badge.youtube') : t('source.badge.file')}
-                </Chip>
                 {liveProject.analysisEngine && (
-                  <Chip tone="pink">
+                  <Chip tone="violet">
                     {liveProject.analysisEngine === 'ollama' ? t('project.analysisEngine.ai') : t('project.analysisEngine.heuristic')}
                   </Chip>
                 )}
                 <Chip tone="neutral">{liveProject.params.aspect}</Chip>
                 <Chip tone="neutral">{liveProject.params.quality}</Chip>
+                <Chip tone="neutral">{liveProject.params.style}</Chip>
               </div>
               <h1>{liveProject.title}</h1>
               <div className="project-hero-meta">
@@ -327,30 +345,16 @@ export function ProjectDetailPage() {
                 </span>
                 {liveProject.width > 0 && (
                   <span>
+                    <Film size={13} />
                     {liveProject.width}×{liveProject.height}
                   </span>
                 )}
               </div>
               <div className="project-hero-actions">
-                <button type="button" className="btn btn-outline" onClick={() => setStyleModalOpen(true)}>
-                  <Palette size={15} />
-                  {t('project.customizeSubtitles')}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-ghost"
-                  onClick={() => {
-                    setRenameName(liveProject.title);
-                    setRenameOpen(true);
-                  }}
-                >
-                  <Pencil size={15} />
-                  {t('project.rename')}
-                </button>
                 {isAwaitingReview && (
                   <button
                     type="button"
-                    className="btn btn-primary"
+                    className="btn btn-primary btn-lg"
                     onClick={() => void startFinalRender(false)}
                     disabled={startingRender || selectedPassages.length === 0}
                   >
@@ -390,7 +394,7 @@ export function ProjectDetailPage() {
                 {(isCompleted || isFailed) && selectedPassages.length > 0 && (
                   <button
                     type="button"
-                    className="btn btn-outline"
+                    className="btn btn-primary"
                     onClick={() => void startFinalRender(!isCompleted)}
                     disabled={startingRender}
                   >
@@ -398,6 +402,21 @@ export function ProjectDetailPage() {
                     {isCompleted ? t('project.relaunch') : t('project.finalRender', { n: selectedPassages.length })}
                   </button>
                 )}
+                <button type="button" className="btn btn-outline" onClick={() => setStyleModalOpen(true)}>
+                  <Palette size={15} />
+                  {t('project.customizeSubtitles')}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => {
+                    setRenameName(liveProject.title);
+                    setRenameOpen(true);
+                  }}
+                >
+                  <Pencil size={15} />
+                  {t('project.rename')}
+                </button>
               </div>
             </div>
             <div className="project-hero-progress">
@@ -416,6 +435,16 @@ export function ProjectDetailPage() {
               </div>
               <div className="project-hero-progress-label">
                 {(t as (k: string) => string)(`step.${Math.max(0, Math.min(7, step))}`)}
+              </div>
+              <div className="project-hero-progress-stats">
+                <div>
+                  <strong>{selectedPassages.length}</strong>
+                  <span>{t('project.passages')}</span>
+                </div>
+                <div>
+                  <strong>{detail.clips.length}</strong>
+                  <span>{t('project.clips')}</span>
+                </div>
               </div>
             </div>
           </div>
@@ -506,7 +535,7 @@ export function ProjectDetailPage() {
                 {isCompleted && <StatusBadge status="completed" />}
               </div>
               <StepPills step={step} failed={isFailed} />
-              <ProgressBar value={progress} height={8} tone={isFailed ? 'red' : isCompleted ? 'green' : 'violet'} animated={isRunning} />
+              <ProgressBar value={progress} height={8} tone={isFailed ? 'red' : isCompleted ? 'green' : 'ember'} animated={isRunning} />
               {remaining !== null && (
                 <div className="progress-eta">
                   <Timer size={14} />
@@ -558,7 +587,10 @@ export function ProjectDetailPage() {
           <section className="section-block">
             <div className="section-head">
               <div>
-                <h2>{t('project.passages')}</h2>
+                <h2>
+                  <Sparkles size={17} />
+                  {t('project.passages')}
+                </h2>
                 <p className="section-sub">{t('project.passagesDesc')}</p>
               </div>
               <Chip tone={selectedPassages.length > 0 ? 'violet' : 'amber'}>
@@ -578,9 +610,9 @@ export function ProjectDetailPage() {
                     passage={passage}
                     index={index}
                     maxDuration={liveProject.duration}
-                    defaultOpen={detail.passages.length <= 3 || index === 0}
+                    defaultOpen={detail.passages.length <= 2 || index === 0}
                     onSaved={updatePassageLocal}
-                    onPreview={() => void runPreview(passage)}
+                    onPreview={() => void runPreview(passage, index)}
                     onEdit={() => setEditingPassage(passage)}
                     onSelect={async (selected) => {
                       try {
@@ -602,7 +634,7 @@ export function ProjectDetailPage() {
                 </div>
                 <button
                   type="button"
-                  className="btn btn-primary"
+                  className="btn btn-primary btn-lg"
                   onClick={() => void startFinalRender(isCompleted)}
                   disabled={startingRender || selectedPassages.length === 0}
                 >
@@ -615,7 +647,12 @@ export function ProjectDetailPage() {
 
           <section className="section-block">
             <div className="section-head">
-              <h2>{t('project.clips')}</h2>
+              <div>
+                <h2>
+                  <Clapperboard size={17} />
+                  {t('project.clips')}
+                </h2>
+              </div>
               {detail.clips.length > 0 && <Chip tone="green">{t('projects.clipsCount', { n: detail.clips.length })}</Chip>}
             </div>
             {detail.clips.length === 0 ? (
@@ -631,7 +668,12 @@ export function ProjectDetailPage() {
 
           <section className="section-block">
             <div className="section-head">
-              <h2>{t('project.transcript')}</h2>
+              <div>
+                <h2>
+                  <Captions size={17} />
+                  {t('project.transcript')}
+                </h2>
+              </div>
               <Chip tone="neutral">
                 {detail.transcriptSegments.length} {t('common.min')}
                 {detail.transcriptLanguage ? ` · ${detail.transcriptLanguage.toUpperCase()}` : ''}
@@ -644,31 +686,44 @@ export function ProjectDetailPage() {
 
       <Modal
         open={preview.open}
-        title={t('project.previewTitle')}
-        icon={<Captions size={20} />}
-        size="lg"
+        title={preview.title || t('project.previewTitle')}
+        subtitle={preview.subtitle}
+        icon={<Clapperboard size={20} />}
+        size="xl"
         onClose={() => setPreview({ open: false, loading: false, url: null, error: null })}
+        bodyClassName="preview-modal-body"
         footer={
-          <button type="button" className="btn btn-ghost" onClick={() => setPreview({ open: false, loading: false, url: null, error: null })}>
-            {t('common.close')}
-          </button>
+          <>
+            <span className="preview-foot-hint">
+              <Volume2 size={14} />
+              {t('project.previewHint')}
+            </span>
+            <button type="button" className="btn btn-ghost" onClick={() => setPreview({ open: false, loading: false, url: null, error: null })}>
+              {t('common.close')}
+            </button>
+          </>
         }
       >
         {preview.loading && (
           <div className="preview-loading">
-            <Spinner size={28} />
-            <span>{t('project.previewGenerating')}</span>
+            <div className="preview-loading-orb">
+              <Spinner size={30} />
+            </div>
+            <strong>{t('project.previewRendering')}</strong>
             <span className="preview-hint">{t('project.previewHint')}</span>
           </div>
         )}
         {preview.error && !preview.loading && (
           <div className="preview-loading error">
-            <TriangleAlert size={26} />
-            <span>{preview.error}</span>
+            <TriangleAlert size={28} />
+            <strong>{t('project.previewError')}</strong>
+            <span className="preview-hint">{preview.error}</span>
           </div>
         )}
         {preview.url && !preview.loading && (
-          <video className="preview-video" src={preview.url} controls autoPlay playsInline />
+          <div className="preview-stage">
+            <video className="preview-video" src={preview.url} controls autoPlay playsInline />
+          </div>
         )}
       </Modal>
 
@@ -677,7 +732,7 @@ export function ProjectDetailPage() {
         title={t('project.renameTitle')}
         subtitle={t('project.renameDesc')}
         icon={<Pencil size={19} />}
-        size="sm"
+        size="md"
         onClose={() => setRenameOpen(false)}
         footer={
           <>
@@ -694,7 +749,7 @@ export function ProjectDetailPage() {
         <label className="field">
           <span className="field-label">{t('new.projectName')}</span>
           <input
-            className="input"
+            className="input input-lg"
             value={renameName}
             placeholder={t('project.renamePlaceholder')}
             maxLength={160}
@@ -744,6 +799,23 @@ export function ProjectDetailPage() {
 /* Passage card                                                        */
 /* ------------------------------------------------------------------ */
 
+function normalizeTag(raw: string): string {
+  const cleaned = raw
+    .trim()
+    .replace(/^#+/, '')
+    .replace(/[^\p{L}\p{N}_]/gu, '');
+  return cleaned ? `#${cleaned}` : '';
+}
+
+function montageSummary(montage: PassageMontage | null | undefined): { layout: ClipLayout; pacing: string; cuts: number; transition: string } {
+  return {
+    layout: montage?.layout === 'split-vertical' ? 'split-vertical' : 'single',
+    pacing: montage?.pacing ?? 'balanced',
+    cuts: montage?.cuts?.length ?? 0,
+    transition: montage?.transition ?? 'cut',
+  };
+}
+
 function PassageCard({
   passage,
   index,
@@ -767,32 +839,62 @@ function PassageCard({
   const [open, setOpen] = useState(defaultOpen);
   const [saving, setSaving] = useState(false);
   const [selecting, setSelecting] = useState(false);
+  const initialMontage = montageSummary(passage.montage);
   const [draft, setDraft] = useState({
     start: String(passage.start.toFixed(1)),
     end: String(passage.end.toFixed(1)),
     title: passage.title,
     hook: passage.hook,
     description: passage.description,
-    hashtags: passage.hashtags.join(' '),
+    hashtags: passage.hashtags,
+    hashtagInput: '',
+    montageLayout: initialMontage.layout as ClipLayout,
   });
   const [dirty, setDirty] = useState(false);
 
   useEffect(() => {
+    const m = montageSummary(passage.montage);
     setDraft({
       start: String(passage.start.toFixed(1)),
       end: String(passage.end.toFixed(1)),
       title: passage.title,
       hook: passage.hook,
       description: passage.description,
-      hashtags: passage.hashtags.join(' '),
+      hashtags: passage.hashtags,
+      hashtagInput: '',
+      montageLayout: m.layout,
     });
     setDirty(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [passage.id, passage.start, passage.end, passage.title, passage.hook, passage.description, passage.hashtags]);
+  }, [passage.id, passage.start, passage.end, passage.title, passage.hook, passage.description, passage.hashtags, passage.montage]);
+
+  useEffect(() => {
+    if (defaultOpen) setOpen(true);
+  }, [defaultOpen]);
 
   const edit = (patch: Partial<typeof draft>) => {
     setDraft((prev) => ({ ...prev, ...patch }));
     setDirty(true);
+  };
+
+  const addTags = (raw: string) => {
+    const incoming = raw
+      .split(/[\s,]+/)
+      .map(normalizeTag)
+      .filter(Boolean);
+    if (!incoming.length) {
+      edit({ hashtagInput: '' });
+      return;
+    }
+    const merged = [...draft.hashtags];
+    for (const tag of incoming) {
+      if (!merged.some((existing) => existing.toLowerCase() === tag.toLowerCase())) merged.push(tag);
+    }
+    edit({ hashtags: merged.slice(0, 12), hashtagInput: '' });
+  };
+
+  const removeTag = (tag: string) => {
+    edit({ hashtags: draft.hashtags.filter((item) => item !== tag) });
   };
 
   const save = async () => {
@@ -804,13 +906,28 @@ function PassageCard({
     }
     setSaving(true);
     try {
+      const duration = Math.max(0.5, end - start);
+      const baseMontage: PassageMontage = passage.montage ?? {
+        layout: draft.montageLayout,
+        pacing: 'balanced',
+        cuts: defaultMontageCuts(duration, 'balanced'),
+        transition: 'cut',
+      };
+      const montage = normalizeMontage({ ...baseMontage, layout: draft.montageLayout }, duration, baseMontage);
+      const pendingInput = draft.hashtagInput.trim();
+      const pendingTags = pendingInput ? [normalizeTag(pendingInput)].filter(Boolean) : [];
+      const hashtags = [...draft.hashtags];
+      for (const tag of pendingTags) {
+        if (!hashtags.some((existing) => existing.toLowerCase() === tag.toLowerCase())) hashtags.push(tag);
+      }
       const updated = await window.clipforge.projects.updatePassage(passage.id, {
         start,
         end,
         title: draft.title.trim(),
         hook: draft.hook.trim(),
         description: draft.description.trim(),
-        hashtags: draft.hashtags.split(/\s+/).map((x) => x.trim()).filter(Boolean),
+        hashtags,
+        montage,
       });
       onSaved(updated);
       setDirty(false);
@@ -823,6 +940,9 @@ function PassageCard({
   };
 
   const duration = Math.max(0, Number(draft.end) - Number(draft.start));
+  const summary = montageSummary(passage.montage);
+  const pacingLabel = (t as (k: string) => string)(`project.pacing.${summary.pacing}`);
+  const transitionLabel = (t as (k: string) => string)(`project.transition.${summary.transition}`);
 
   return (
     <div className={`passage-card ${passage.selected ? 'is-selected' : 'is-unselected'} ${open ? 'is-open' : ''}`}>
@@ -830,7 +950,7 @@ function PassageCard({
         <button
           type="button"
           className={`passage-check ${passage.selected ? 'is-checked' : ''}`}
-          title={passage.selected ? t('common.no') : t('common.yes')}
+          title={t('project.selectedPassage')}
           onClick={(e) => {
             e.stopPropagation();
             if (selecting) return;
@@ -848,15 +968,31 @@ function PassageCard({
               {formatDuration(Number(draft.start))} → {formatDuration(Number(draft.end))}
             </span>
             <span className="meta-dot" />
-            <span>{Math.round(duration)} s</span>
+            <span>{Math.max(0, Math.round(duration))} s</span>
             {draft.hook && (
               <>
                 <span className="meta-dot" />
-                <span className="passage-hook-preview">{draft.hook}</span>
+                <span className="passage-hook-preview">
+                  <Flame size={12} />
+                  {draft.hook}
+                </span>
               </>
             )}
           </div>
         </div>
+        <Chip tone={summary.layout === 'split-vertical' ? 'pink' : 'neutral'}>
+          {summary.layout === 'split-vertical' ? (
+            <>
+              <Crop size={11} />
+              Split
+            </>
+          ) : (
+            <>
+              <Film size={11} />
+              {t('project.montageSingle')}
+            </>
+          )}
+        </Chip>
         <div className={`score-ring ${passage.score >= 75 ? 'is-high' : passage.score >= 55 ? 'is-mid' : 'is-low'}`}>
           <svg viewBox="0 0 36 36">
             <circle cx="18" cy="18" r="15" className="ring-bg" />
@@ -873,135 +1009,418 @@ function PassageCard({
         <Chip tone={passage.source === 'ai' ? 'violet' : 'neutral'}>
           {passage.source === 'ai' ? t('clips.analysis.ai') : t('clips.analysis.heuristic')}
         </Chip>
-        <button type="button" className="icon-btn passage-toggle" onClick={(e) => { e.stopPropagation(); setOpen(!open); }}>
+        <button
+          type="button"
+          className="btn btn-outline btn-sm passage-quick-preview"
+          onClick={(e) => {
+            e.stopPropagation();
+            onPreview();
+          }}
+        >
+          <Play size={13} />
+          {t('project.preview')}
+        </button>
+        <button
+          type="button"
+          className="icon-btn passage-toggle"
+          onClick={(e) => {
+            e.stopPropagation();
+            setOpen(!open);
+          }}
+          aria-label={t('project.detailsTab')}
+        >
           <ChevronDown size={17} className={open ? 'is-rotated' : ''} />
         </button>
       </div>
 
       {open && (
         <div className="passage-body">
-          <div className="passage-times">
-            <label className="field">
-              <span className="field-label">
-                {t('project.startTime')} <span className="field-unit">s</span>
-              </span>
-              <input className="input" type="number" step={0.1} min={0} max={Math.max(0, maxDuration)} value={draft.start} onChange={(e) => edit({ start: e.target.value })} />
-            </label>
-            <label className="field">
-              <span className="field-label">
-                {t('project.endTime')} <span className="field-unit">s</span>
-              </span>
-              <input className="input" type="number" step={0.1} min={0} max={Math.max(0, maxDuration)} value={draft.end} onChange={(e) => edit({ end: e.target.value })} />
-            </label>
-            <div className="passage-duration">
-              <span>{t('project.passageDuration')}</span>
-              <strong>{Math.round(duration)} s</strong>
-            </div>
-            <button type="button" className="btn btn-outline btn-sm" onClick={onEdit}>
-              <Scissors size={14} />
-              {t('editor.button')}
-            </button>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={onPreview}>
-              <Play size={14} />
-              {t('project.preview')}
-            </button>
-          </div>
-
-          <div className="passage-fields">
-            <label className="field">
-              <span className="field-label">{t('project.titleLabel')}</span>
-              <input className="input" value={draft.title} onChange={(e) => edit({ title: e.target.value })} />
-            </label>
-            <label className="field">
-              <span className="field-label">{t('project.hook')}</span>
-              <input className="input" value={draft.hook} onChange={(e) => edit({ hook: e.target.value })} />
-            </label>
-            <label className="field field-full">
-              <span className="field-label">{t('project.description')}</span>
-              <textarea className="input textarea" rows={3} value={draft.description} onChange={(e) => edit({ description: e.target.value })} />
-            </label>
-            <label className="field field-full">
-              <span className="field-label">{t('project.hashtags')}</span>
-              <input className="input" value={draft.hashtags} onChange={(e) => edit({ hashtags: e.target.value })} />
-            </label>
-          </div>
-
-          {passage.reason && (
-            <div className="passage-reason">
-              <Sparkles size={14} />
-              <div>
-                <span>{t('project.reason')}</span>
-                <p>{passage.reason}</p>
+          <div className="passage-main">
+            <section className="passage-section">
+              <div className="passage-section-title">
+                <Scissors size={14} />
+                <span>{t('project.montageTitle')} · cadrage</span>
               </div>
-            </div>
-          )}
+              <div className="passage-times">
+                <label className="field">
+                  <span className="field-label">
+                    {t('project.startTime')} <span className="field-unit">s</span>
+                  </span>
+                  <input
+                    className="input"
+                    type="number"
+                    step={0.1}
+                    min={0}
+                    max={Math.max(0, maxDuration)}
+                    value={draft.start}
+                    onChange={(e) => edit({ start: e.target.value })}
+                  />
+                </label>
+                <label className="field">
+                  <span className="field-label">
+                    {t('project.endTime')} <span className="field-unit">s</span>
+                  </span>
+                  <input
+                    className="input"
+                    type="number"
+                    step={0.1}
+                    min={0}
+                    max={Math.max(0, maxDuration)}
+                    value={draft.end}
+                    onChange={(e) => edit({ end: e.target.value })}
+                  />
+                </label>
+                <div className="passage-duration">
+                  <span>{t('project.passageDuration')}</span>
+                  <strong>{Math.max(0, Math.round(duration))} s</strong>
+                </div>
+                <div className="passage-time-actions">
+                  <button type="button" className="btn btn-outline btn-sm" onClick={onPreview}>
+                    <Play size={14} />
+                    {t('project.preview')}
+                  </button>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={onEdit}>
+                    <Wand2 size={14} />
+                    {t('editor.button')}
+                  </button>
+                </div>
+              </div>
+            </section>
 
-          {(passage.alternatives.titles.length > 1 || passage.alternatives.hooks.length > 1 || passage.alternatives.descriptions.length > 0) && (
-            <div className="passage-proposals">
-              <div className="proposal-title">{t('project.proposals')}</div>
-              {passage.alternatives.titles.length > 1 && (
-                <div className="proposal-group">
-                  <span>{t('project.titleLabel')}</span>
-                  <div className="proposal-chips">
-                    {passage.alternatives.titles.map((title, i) => (
-                      <button key={`${title}-${i}`} type="button" className="chip chip-click chip-neutral" onClick={() => edit({ title })}>
-                        {title}
-                      </button>
+            <section className="passage-section">
+              <div className="passage-section-title">
+                <Sparkles size={14} />
+                <span>{t('project.detailsTab')}</span>
+              </div>
+              <div className="passage-fields">
+                <label className="field field-full hook-field">
+                  <span className="field-label hook-label">
+                    <Flame size={13} />
+                    {t('project.hook')}
+                  </span>
+                  <input
+                    className="input input-lg hook-input"
+                    value={draft.hook}
+                    placeholder={t('project.hook')}
+                    onChange={(e) => edit({ hook: e.target.value })}
+                  />
+                  <span className="field-hint">{t('project.hookHint')}</span>
+                </label>
+                <label className="field field-full">
+                  <span className="field-label">{t('project.titleLabel')}</span>
+                  <input className="input input-lg" value={draft.title} onChange={(e) => edit({ title: e.target.value })} />
+                </label>
+                <label className="field field-full">
+                  <span className="field-label">
+                    {t('project.description')}
+                    <span className="field-counter">
+                      {t('project.descriptionCount', { n: draft.description.length })}
+                    </span>
+                  </span>
+                  <textarea
+                    className="input textarea description-input"
+                    rows={4}
+                    value={draft.description}
+                    onChange={(e) => edit({ description: e.target.value })}
+                  />
+                </label>
+                <div className="field field-full hashtags-field">
+                  <span className="field-label">
+                    <Hash size={12} />
+                    {t('project.hashtags')}
+                  </span>
+                  <div className="hashtag-editor">
+                    {draft.hashtags.map((tag) => (
+                      <span key={tag} className="hashtag-pill">
+                        {tag}
+                        <button
+                          type="button"
+                          title={t('project.removeHashtag')}
+                          onClick={() => removeTag(tag)}
+                          aria-label={t('project.removeHashtag')}
+                        >
+                          <X size={11} />
+                        </button>
+                      </span>
                     ))}
+                    <input
+                      className="hashtag-input"
+                      value={draft.hashtagInput}
+                      placeholder={draft.hashtags.length === 0 ? t('project.hashtagPlaceholder') : '+ #'}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (/[\s,]/.test(value)) addTags(value);
+                        else edit({ hashtagInput: value });
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          addTags(draft.hashtagInput);
+                        } else if (e.key === 'Backspace' && !draft.hashtagInput && draft.hashtags.length > 0) {
+                          edit({ hashtags: draft.hashtags.slice(0, -1) });
+                        }
+                      }}
+                      onBlur={() => {
+                        if (draft.hashtagInput.trim()) addTags(draft.hashtagInput);
+                      }}
+                    />
                   </div>
+                  <span className="field-hint">{t('project.hashtagsHint')}</span>
                 </div>
-              )}
-              {passage.alternatives.hooks.length > 1 && (
-                <div className="proposal-group">
-                  <span>{t('project.hook')}</span>
-                  <div className="proposal-chips">
-                    {passage.alternatives.hooks.map((hook, i) => (
-                      <button key={`${hook}-${i}`} type="button" className="chip chip-click chip-neutral" onClick={() => edit({ hook })}>
-                        {hook}
-                      </button>
-                    ))}
-                  </div>
+              </div>
+            </section>
+
+            <section className="passage-section montage-section">
+              <div className="passage-section-title">
+                <Layers size={14} />
+                <span>{t('project.montageTitle')}</span>
+                <span className="passage-section-note">{t('project.montageDesc')}</span>
+              </div>
+              <div className="montage-layout-grid">
+                <button
+                  type="button"
+                  className={`montage-layout-card ${draft.montageLayout === 'single' ? 'is-active' : ''}`}
+                  onClick={() => edit({ montageLayout: 'single' })}
+                >
+                  <span className="montage-layout-icon">
+                    <Film size={18} />
+                  </span>
+                  <span>
+                    <strong>{t('project.montageSingle')}</strong>
+                    <small>{t('project.montageSingleDesc')}</small>
+                  </span>
+                  {draft.montageLayout === 'single' && <Check size={15} className="montage-layout-check" />}
+                </button>
+                <button
+                  type="button"
+                  className={`montage-layout-card ${draft.montageLayout === 'split-vertical' ? 'is-active' : ''}`}
+                  onClick={() => edit({ montageLayout: 'split-vertical' })}
+                >
+                  <span className="montage-layout-icon split">
+                    <Crop size={18} />
+                  </span>
+                  <span>
+                    <strong>{t('project.montageSplit')}</strong>
+                    <small>{t('project.montageSplitDesc')}</small>
+                  </span>
+                  {draft.montageLayout === 'split-vertical' && <Check size={15} className="montage-layout-check" />}
+                </button>
+              </div>
+              <div className="montage-facts">
+                <span className="montage-fact">
+                  <strong>{t('project.montagePacing')}</strong>
+                  {pacingLabel}
+                </span>
+                <span className="montage-fact">
+                  <strong>{t('project.montageCuts', { n: summary.cuts })}</strong>
+                  {summary.cuts === 0 ? t('project.montageCutsNone') : `${summary.cuts} × 1.04–1.45`}
+                </span>
+                <span className="montage-fact">
+                  <strong>{t('project.montageTransition')}</strong>
+                  {transitionLabel}
+                </span>
+                {passage.montage?.note && <span className="montage-note">{passage.montage.note}</span>}
+              </div>
+            </section>
+          </div>
+
+          <aside className="passage-side">
+            {passage.reason && (
+              <div className="passage-reason">
+                <span className="passage-reason-icon">
+                  <Sparkles size={15} />
+                </span>
+                <div>
+                  <span>{t('project.reason')}</span>
+                  <p>{passage.reason}</p>
                 </div>
-              )}
-              {passage.alternatives.descriptions.length > 1 && (
-                <div className="proposal-group">
-                  <span>{t('project.description')}</span>
-                  <div className="proposal-chips">
-                    {passage.alternatives.descriptions.map((description, i) => (
-                      <button key={`${description.slice(0, 24)}-${i}`} type="button" className="chip chip-click chip-neutral proposal-desc" onClick={() => edit({ description })}>
-                        {description}
-                      </button>
-                    ))}
-                  </div>
+              </div>
+            )}
+
+            <div className="proposal-panel">
+              <div className="proposal-panel-head">
+                <span className="proposal-panel-icon">
+                  <Sparkles size={15} />
+                </span>
+                <div>
+                  <strong>{t('project.proposals')}</strong>
+                  <span>{t('project.proposalsHint')}</span>
                 </div>
-              )}
-              {passage.alternatives.hashtags.length > 1 && (
-                <div className="proposal-group">
-                  <span>{t('project.hashtags')}</span>
-                  <div className="proposal-chips">
-                    {passage.alternatives.hashtags.map((tags, i) => (
-                      <button key={i} type="button" className="chip chip-click chip-neutral" onClick={() => edit({ hashtags: tags.join(' ') })}>
-                        {tags.join(' ')}
-                      </button>
-                    ))}
-                  </div>
+              </div>
+              {passage.alternatives.titles.length > 0 ||
+              passage.alternatives.hooks.length > 0 ||
+              passage.alternatives.descriptions.length > 0 ||
+              passage.alternatives.hashtags.length > 0 ? (
+                <div className="proposal-groups">
+                  {passage.alternatives.hooks.length > 0 && (
+                    <div className="proposal-group">
+                      <div className="proposal-group-label">
+                        <Flame size={12} />
+                        {t('project.hook')}
+                      </div>
+                      <div className="proposal-items">
+                        {passage.alternatives.hooks.map((hook, i) => {
+                          const applied = draft.hook.trim() === hook.trim();
+                          return (
+                            <button
+                              key={`${hook}-${i}`}
+                              type="button"
+                              className={`proposal-item ${applied ? 'is-applied' : ''}`}
+                              onClick={() => edit({ hook })}
+                            >
+                              <span className="proposal-item-index">{i + 1}</span>
+                              <span className="proposal-item-text">{hook}</span>
+                              <span className="proposal-item-action">{applied ? t('project.appliedProposal') : t('project.useProposal')}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                  {passage.alternatives.titles.length > 0 && (
+                    <div className="proposal-group">
+                      <div className="proposal-group-label">
+                        <TypeIcon />
+                        {t('project.titleLabel')}
+                      </div>
+                      <div className="proposal-items">
+                        {passage.alternatives.titles.map((title, i) => {
+                          const applied = draft.title.trim() === title.trim();
+                          return (
+                            <button
+                              key={`${title}-${i}`}
+                              type="button"
+                              className={`proposal-item ${applied ? 'is-applied' : ''}`}
+                              onClick={() => edit({ title })}
+                            >
+                              <span className="proposal-item-index">{i + 1}</span>
+                              <span className="proposal-item-text">{title}</span>
+                              <span className="proposal-item-action">{applied ? t('project.appliedProposal') : t('project.useProposal')}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                  {passage.alternatives.descriptions.length > 0 && (
+                    <div className="proposal-group">
+                      <div className="proposal-group-label">
+                        <QuoteIcon />
+                        {t('project.description')}
+                      </div>
+                      <div className="proposal-items">
+                        {passage.alternatives.descriptions.map((description, i) => {
+                          const applied = draft.description.trim() === description.trim();
+                          return (
+                            <button
+                              key={`${description.slice(0, 24)}-${i}`}
+                              type="button"
+                              className={`proposal-item proposal-item-block ${applied ? 'is-applied' : ''}`}
+                              onClick={() => edit({ description })}
+                            >
+                              <span className="proposal-item-index">{i + 1}</span>
+                              <span className="proposal-item-text">{description}</span>
+                              <span className="proposal-item-action">{applied ? t('project.appliedProposal') : t('project.useProposal')}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                  {passage.alternatives.hashtags.length > 0 && (
+                    <div className="proposal-group">
+                      <div className="proposal-group-label">
+                        <Hash size={12} />
+                        {t('project.hashtags')}
+                      </div>
+                      <div className="proposal-items">
+                        {passage.alternatives.hashtags.map((tags, i) => {
+                          const applied =
+                            tags.length === draft.hashtags.length &&
+                            tags.every((tag) => draft.hashtags.some((existing) => existing.toLowerCase() === tag.toLowerCase()));
+                          return (
+                            <button
+                              key={i}
+                              type="button"
+                              className={`proposal-item proposal-item-tags ${applied ? 'is-applied' : ''}`}
+                              onClick={() => edit({ hashtags: [...tags], hashtagInput: '' })}
+                            >
+                              <span className="proposal-item-index">{i + 1}</span>
+                              <span className="proposal-item-text proposal-tags">
+                                {tags.map((tag) => (
+                                  <span key={tag} className="proposal-tag">
+                                    {tag}
+                                  </span>
+                                ))}
+                              </span>
+                              <span className="proposal-item-action">{applied ? t('project.appliedProposal') : t('project.useProposal')}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
+              ) : (
+                <div className="proposal-empty">{t('project.noProposals')}</div>
               )}
             </div>
-          )}
+          </aside>
 
           <div className="passage-actions">
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpen(false)}>
-              {t('common.close')}
-            </button>
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => void save()} disabled={saving || !dirty}>
-              {saving ? <Spinner size={15} /> : <Save size={15} />}
-              {t('project.savePassage')}
-            </button>
+            <span className="passage-actions-hint">
+              {dirty ? t('project.savePassage') : t('project.detailsTab')}
+            </span>
+            <div className="passage-actions-btns">
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => {
+                  const m = montageSummary(passage.montage);
+                  setDraft({
+                    start: String(passage.start.toFixed(1)),
+                    end: String(passage.end.toFixed(1)),
+                    title: passage.title,
+                    hook: passage.hook,
+                    description: passage.description,
+                    hashtags: passage.hashtags,
+                    hashtagInput: '',
+                    montageLayout: m.layout,
+                  });
+                  setDirty(false);
+                }}
+                disabled={!dirty}
+              >
+                {t('common.cancel')}
+              </button>
+              <button type="button" className="btn btn-primary btn-sm" onClick={() => void save()} disabled={saving || !dirty}>
+                {saving ? <Spinner size={15} /> : <Save size={15} />}
+                {t('project.savePassage')}
+              </button>
+            </div>
           </div>
         </div>
       )}
     </div>
+  );
+}
+
+function TypeIcon() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="4 7 4 4 20 4 20 7" />
+      <line x1="9" y1="20" x2="15" y2="20" />
+      <line x1="12" y1="4" x2="12" y2="20" />
+    </svg>
+  );
+}
+
+function QuoteIcon() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z" />
+      <path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z" />
+    </svg>
   );
 }
 

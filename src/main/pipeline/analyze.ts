@@ -1,10 +1,13 @@
 import crypto from 'node:crypto';
 import { STYLE_PROMPT_HINTS } from '../../shared/catalog';
+import { defaultMontage, normalizeMontage } from '../../shared/montage';
 import type {
+  AspectRatio,
   ClipStyle,
   Locale,
   Passage,
   PassageAlternatives,
+  PassageMontage,
   Transcript,
 } from '../../shared/types';
 import { log } from '../logger';
@@ -28,6 +31,7 @@ export interface AnalyzeOptions {
   targetCount: number;
   targetDuration: number;
   style: ClipStyle;
+  aspect?: AspectRatio;
   locale: Locale;
   useAi: boolean;
   ollamaPort: number;
@@ -56,6 +60,11 @@ function norm(text: string): string {
 
 const STYLE_KEYWORDS: Record<ClipStyle, string[]> = {
   auto: [],
+  hook: [
+    'attends', 'regarde', 'ecoute', 'figure toi', 'tu ne vas pas croire', 'le probleme', 'l\'erreur',
+    'la verite', 'personne ne', 'arretes', 'stop', 'imagine', 'si tu', 'voici pourquoi', 'en fait',
+    'wait', 'look', 'listen', 'the problem', 'the mistake', 'the truth', 'nobody', 'imagine', 'stop',
+  ],
   interesting: [
     'comment', 'pourquoi', 'secret', 'methode', 'technique', 'astuce', 'idee', 'exemple', 'histoire',
     'comprendre', 'apprendre', 'decouvrir', 'lecon', 'verite', 'chiffre', 'etude', 'how', 'why', 'method',
@@ -165,6 +174,11 @@ export function heuristicScore(
   if (style === 'punchlines') {
     if (text.length >= 20 && text.length <= 130) score += 6;
     if (wps > 3.4) score += 2;
+  }
+  if (style === 'hook') {
+    if (question) score += 3;
+    if (number) score += 2;
+    if (generalHits >= 1) score += 3;
   }
   if (style === 'funny' && /!/.test(text)) score += 2;
   const strong = generalHits >= 1 || styleHits >= 1;
@@ -316,6 +330,20 @@ function buildReason(score: number, features: ReturnType<typeof heuristicScore>[
   return locale === 'fr' ? `${intro} : ${list}.` : `${intro}: ${list}.`;
 }
 
+/** Approximate sentence starts inside a passage so cuts land on real phrase boundaries. */
+function estimateCutTimes(text: string, duration: number): number[] {
+  const sentences = splitSentences(text);
+  if (sentences.length < 2 || duration < 3) return [];
+  const totalChars = sentences.reduce((sum, s) => sum + Math.max(1, s.length), 0);
+  const times: number[] = [];
+  let elapsed = 0;
+  for (let i = 0; i < sentences.length - 1; i++) {
+    elapsed += (Math.max(1, sentences[i].length) / totalChars) * duration;
+    if (elapsed > 0.7 && elapsed < duration - 0.6) times.push(Math.round(elapsed * 100) / 100);
+  }
+  return times;
+}
+
 function buildPassage(params: {
   projectId: string;
   index: number;
@@ -329,6 +357,8 @@ function buildPassage(params: {
   style: ClipStyle;
   locale: Locale;
   source: 'ai' | 'heuristic';
+  aspect?: string;
+  montage?: unknown;
   alternatives?: Partial<PassageAlternatives>;
 }): Passage {
   const fallback = extractiveProposals(params.text, params.style, params.locale);
@@ -348,6 +378,16 @@ function buildPassage(params: {
   const hashtags = hashtagGroups[0] ?? ['#shorts'];
   const finalTitles = titles.length ? titles : [cleanTitle(params.title || 'Clip', 70)];
   const finalHooks = hooks.length ? hooks : [cleanTitle(params.hook || params.title, 70)];
+  const duration = Math.max(0.5, params.end - params.start);
+  const heurMontage = defaultMontage({
+    duration,
+    style: params.style,
+    text: params.text,
+    cutTimes: estimateCutTimes(params.text, duration),
+    aspect: params.aspect,
+    locale: params.locale,
+  });
+  const montage: PassageMontage = normalizeMontage(params.montage, duration, heurMontage);
   return {
     id: crypto.randomUUID(),
     projectId: params.projectId,
@@ -370,6 +410,7 @@ function buildPassage(params: {
     edited: false,
     source: params.source,
     edit: null,
+    montage,
   };
 }
 
@@ -478,6 +519,7 @@ interface AiMoment {
   hook: string;
   score: number;
   reason: string;
+  montage?: unknown;
 }
 
 interface Chunk {
@@ -533,19 +575,31 @@ function parseJsonLoose<T = unknown>(raw: string): T | null {
   }
 }
 
-const SYSTEM_ANALYSIS = `Tu es un monteur vidéo professionnel spécialisé dans les clips courts à fort potentiel. Tu analyses des transcriptions horodatées et tu repères les moments qui fonctionnent seuls, sans contexte extérieur.
+const SYSTEM_ANALYSIS = `Tu es un monteur vidéo professionnel spécialisé dans les clips courts viraux à fort potentiel. Tu analyses des transcriptions horodatées et tu repères les moments qui fonctionnent seuls, sans contexte extérieur.
+Méthode obligatoire (hooks d'abord) :
+- Pour chaque moment, tu identifies D'ABORD le hook : la phrase d'accroche la plus forte, placée dans les 2 premières secondes, qui crée curiosité, tension, surprise ou promesse concrète.
+- Tu construis ensuite le passage autour de ce hook : il doit commencer et se terminer sur une phrase complète, sans préambule mollet.
+Règles de montage professionnel :
+- Tu proposes un plan de montage réaliste pour chaque moment : "layout" ("single" = plein cadre, ou "split-vertical" = le cadre est coupé en deux, une moitié en haut et l'autre en bas, à choisir quand il faut tout voir en même temps : comparaison, démonstration, interlocuteur + action, schéma, deux sujets distincts), "pacing" ("calm", "balanced" ou "energetic"), "cuts" (punch-ins de zoom : {"at": secondes relatives au début du clip, "zoom": 1.04 à 1.45}, max 8, jamais dans les 0,4 premières secondes), "transition" ("cut", "fade" ou "flash") et "note" (courte justification en une phrase).
+- Un bon montage alterne les valeurs de zoom, respecte le rythme de la parole et ne surcharge pas les clips posés.
+- AUCUNE musique : tu n'ajoutes ni ne suggères jamais de musique ni de piste audio, le son d'origine reste seul.
 Règles absolues :
 - Tu respectes strictement le sens des propos : tu n'inventes aucune citation, aucun chiffre et aucun fait.
-- Tu ne sélectionnes que des passages qui commencent et se terminent sur une phrase complète.
 - Tu évites les passages répétitifs ou redondants entre eux.
 - Tu privilégies les passages avec une idée forte, un exemple concret, une tension ou une question réelle.
 - Tu réponds uniquement avec un objet JSON valide, sans texte autour.`;
 
-const SYSTEM_ENRICH = `Tu es un rédacteur de contenus courts pour les réseaux sociaux. À partir d'un extrait de transcription, tu proposes des titres, des hooks, une description et des hashtags.
+const SYSTEM_ENRICH = `Tu es un rédacteur et monteur de contenus courts pour les réseaux sociaux. À partir d'un extrait de transcription, tu proposes d'abord les hooks les plus puissants, puis des titres, une description, des hashtags et un plan de montage professionnel.
+Méthode obligatoire (hooks d'abord) :
+- Tu commences par écrire les 4 hooks les plus forts, classés du plus fort au plus faible : 5 à 10 mots, autonomes, concrets, qui donnent envie de connaître la suite sans mentir.
+- Un bon hook part d'un détail précis du passage : une idée contre-intuitive, un chiffre réel, une erreur, une question que le passage résout vraiment.
+- Ensuite seulement tu écris les titres, la description et les hashtags, cohérents avec le meilleur hook.
+Règles de montage :
+- "montage" : {"layout":"single" ou "split-vertical","pacing":"calm" ou "balanced" ou "energetic","cuts":[{"at":secondes relatives au début du clip,"zoom":1.04 à 1.45}],"transition":"cut" ou "fade" ou "flash","note":"..."}.
+- Choisis "split-vertical" uniquement quand il faut tout voir en même temps (comparaison, démonstration, deux sujets, schéma) : le cadre est alors coupé en deux, une moitié en haut et l'autre en bas.
+- AUCUNE musique : ne propose ni ne mentionne jamais de musique ou de piste audio.
 Règles absolues :
 - Tu restes strictement fidèle au sens du passage : aucune citation inventée, aucun chiffre inventé, aucune promesse absente du texte.
-- Les hooks sont courts (5 à 10 mots), autonomes et donnent envie de connaître la suite sans mentir.
-- Un bon hook part d'un détail précis du passage : une idée contre-intuitive, un chiffre réel, une erreur, une question que le passage résout vraiment.
 - Tu évites les formules creuses et les ouvertures de transcript : « Découvrez », « Plongez », « Dans cette vidéo », « Voici pourquoi », « Incroyable », « Vous ne croirez jamais », « Et », « Donc », « Alors ».
 - Tu écris dans la même langue que le passage.
 - Tu réponds uniquement avec un objet JSON valide, sans texte autour.`;
@@ -587,20 +641,22 @@ async function analyzeChunkWithOllama(
   const user = `Extrait ${chunkIndex + 1}/${chunkCount} de la transcription (de ${chunk.start.toFixed(1)} s à ${chunk.end.toFixed(1)} s) :
 ${chunk.text}
 
-Mission :
-- Style de clipping recherché : ${styleHint}.
-- Durée cible de chaque clip : ${opts.targetDuration} secondes (tolérance ±25 %).
-- Propose ${askCount} moments différents et autonomes dans cet extrait.
+Mission (dans cet ordre) :
+1. Repère d'abord le meilleur HOOK de chaque moment : la phrase d'accroche la plus forte, dès les 2 premières secondes.
+2. Style de clipping recherché : ${styleHint}.
+3. Durée cible de chaque clip : ${opts.targetDuration} secondes (tolérance ±25 %).
+4. Propose ${askCount} moments différents et autonomes dans cet extrait.
+5. Pour chaque moment, définis un plan de montage professionnel : "layout" ("single" ou "split-vertical" si et seulement s'il faut tout voir en même temps : comparaison, démonstration, deux sujets, schéma), "pacing" ("calm", "balanced" ou "energetic"), "cuts" (punch-ins {"at": secondes relatives au début du clip, "zoom": 1.04 à 1.45}, 1 à 8 selon le rythme, jamais avant 0,4 s), "transition" ("cut", "fade" ou "flash") et "note".
 Contraintes :
 - "start" et "end" sont des nombres en secondes, compris entre ${chunk.start.toFixed(1)} et ${chunk.end.toFixed(1)}, alignés sur les bornes des phrases.
 - Chaque passage doit être compréhensible sans avoir vu le reste de la vidéo.
 - Ne coupe jamais au milieu d'une phrase et ne propose pas deux moments qui répètent la même idée.
-- "score" est un entier de 0 à 100 mesurant l'intérêt du passage pour le style demandé.
-- "title" : titre accrocheur et fidèle (80 caractères max), sans point final. "hook" : accroche orale de 5 à 10 mots, fidèle, concrète, qui crée une vraie curiosité (question, contraste, chiffre réel ou conséquence). "reason" : une phrase expliquant le choix.
+- "hook" est l'accroche orale de 5 à 10 mots, fidèle, concrète, qui crée une vraie curiosité (question, contraste, chiffre réel ou conséquence). "title" : titre accrocheur et fidèle (80 caractères max), sans point final, aligné sur le hook. "reason" : une phrase expliquant le choix, hook compris. "score" : entier de 0 à 100.
 - Interdits dans title et hook : « Découvrez », « Plongez », « Dans cette vidéo », « Incroyable », « Vous ne croirez jamais », et toute promesse absente du passage.
-- Même langue que la transcription pour title, hook et reason.${languageDirective(opts.transcript.language, 'title, hook et reason')}
+- Aucune musique : ne propose jamais de musique, de beat ou de piste audio ; seul le son original du passage est conservé.
+- Même langue que la transcription pour title, hook, reason et note.${languageDirective(opts.transcript.language, 'title, hook, reason et note')}
 Réponds uniquement avec ce JSON :
-{"moments":[{"start":0,"end":30,"title":"...","hook":"...","score":80,"reason":"..."}]}`;
+{"moments":[{"start":0,"end":30,"title":"...","hook":"...","score":80,"reason":"...","montage":{"layout":"single","pacing":"balanced","cuts":[{"at":3.2,"zoom":1.12}],"transition":"cut","note":"..."}}]}`;
   const raw = await chatOllama(opts.ollamaPort, opts.ollamaModel, SYSTEM_ANALYSIS, user, {
     temperature: opts.temperature,
     json: true,
@@ -629,9 +685,18 @@ Réponds uniquement avec ce JSON :
       hook: hook || title || 'Découvrez ce passage',
       score: Math.min(100, Math.max(0, score)),
       reason,
+      montage: m.montage ?? m.edit ?? m.montage_plan,
     });
   }
   return moments;
+}
+
+interface EnrichmentResult {
+  titles: string[];
+  hooks: string[];
+  description: string;
+  hashtags: string[];
+  montage?: unknown;
 }
 
 async function enrichWithOllama(
@@ -639,8 +704,8 @@ async function enrichWithOllama(
   textByIndex: Map<number, string>,
   opts: AnalyzeOptions,
   onBatchDone?: (done: number, total: number) => void,
-): Promise<Map<number, { titles: string[]; hooks: string[]; description: string; hashtags: string[] }>> {
-  const results = new Map<number, { titles: string[]; hooks: string[]; description: string; hashtags: string[] }>();
+): Promise<Map<number, EnrichmentResult>> {
+  const results = new Map<number, EnrichmentResult>();
   // One passage per request: small local models mix up attachment indices in batches.
   const BATCH = 1;
   const totalBatches = Math.ceil(passages.length / BATCH);
@@ -653,17 +718,18 @@ async function enrichWithOllama(
         return `Passage ${i} (index ${i}) — titre actuel : ${p.title} — hook actuel : ${p.hook}\nTexte : ${text}`;
       })
       .join('\n\n');
-    const user = `Pour chaque passage ci-dessous, propose :
-- "titles" : 4 titres accrocheurs et fidèles (80 caractères max chacun), classés du plus fort au plus faible.
-- "hooks" : 4 hooks courts et fidèles (5 à 10 mots chacun), classés du plus fort au plus faible. Chaque hook doit être une phrase autonome, concrète, avec une vraie tension ou curiosité. Interdits : « Découvrez », « Plongez », « Dans cette vidéo », « Incroyable », « Vous ne croirez jamais », et toute affirmation absente du texte.
-- "description" : 1 à 2 phrases de description fidèles.
-- "hashtags" : 6 hashtags pertinents (chacun commençant par #), en lien direct avec le contenu.
-Ne recopie pas forcément les titres et hooks actuels : propose de vraies alternatives, sans inventer de citation ni de chiffre. Garde la langue du passage.${languageDirective(opts.transcript.language, 'titles, hooks et description')}
+    const user = `Pour chaque passage ci-dessous, travaille dans cet ordre :
+1. "hooks" : trouve D'ABORD les 4 hooks les plus puissants (5 à 10 mots chacun), classés du plus fort au plus faible. Chaque hook est une phrase autonome, concrète, avec une vraie tension ou curiosité, fidèle au texte. Interdits : « Découvrez », « Plongez », « Dans cette vidéo », « Incroyable », « Vous ne croirez jamais », et toute affirmation absente du texte.
+2. "titles" : 4 titres accrocheurs et fidèles (80 caractères max chacun), classés du plus fort au plus faible, cohérents avec les hooks.
+3. "description" : 1 à 2 phrases de description fidèles.
+4. "hashtags" : 6 hashtags pertinents (chacun commençant par #), en lien direct avec le contenu.
+5. "montage" : plan de montage professionnel du passage : {"layout":"single" ou "split-vertical","pacing":"calm" ou "balanced" ou "energetic","cuts":[{"at":secondes relatives au début du passage,"zoom":1.04 à 1.45}],"transition":"cut" ou "fade" ou "flash","note":"courte justification"}. Choisis "split-vertical" seulement s'il faut tout voir en même temps (comparaison, démonstration, deux sujets, schéma) : le cadre est coupé en deux, une moitié en haut et l'autre en bas. Les coupes tombent sur des débuts de phrases, jamais avant 0,4 s, et restent sobres sur un passage posé.
+Aucune musique : ne propose jamais de musique, de beat ou de piste audio. Ne recopie pas forcément les titres et hooks actuels : propose de vraies alternatives, sans inventer de citation ni de chiffre. Garde la langue du passage.${languageDirective(opts.transcript.language, 'titles, hooks, description et note')}
 
 ${blocks}
 
 Réponds uniquement avec ce JSON :
-{"clips":[{"index":0,"titles":["...","...","...","..."],"hooks":["...","...","...","..."],"description":"...","hashtags":["#...","#..."]}]}`;
+{"clips":[{"index":0,"hooks":["...","...","...","..."],"titles":["...","...","...","..."],"description":"...","hashtags":["#...","#..."],"montage":{"layout":"single","pacing":"balanced","cuts":[{"at":3.2,"zoom":1.12}],"transition":"cut","note":"..."}}]}`;
     try {
       const raw = await chatOllama(opts.ollamaPort, opts.ollamaModel, SYSTEM_ENRICH, user, {
         temperature: Math.max(0.2, opts.temperature),
@@ -693,7 +759,7 @@ Réponds uniquement avec ce JSON :
           : typeof c.hashtags === 'string'
             ? String(c.hashtags).split(/[\s,]+/)
             : [];
-        results.set(p.index, { titles, hooks, description, hashtags });
+        results.set(p.index, { titles, hooks, description, hashtags, montage: c.montage ?? c.edit ?? c.montage_plan });
       });
     } catch (err) {
       if (opts.signal?.aborted) throw err;
@@ -879,7 +945,7 @@ export async function analyzeTranscript(opts: AnalyzeOptions): Promise<AnalyzeRe
     }
   }
 
-  let aiPassages: (RawCandidate & { aiScore: number; title: string; hook: string; reason: string })[] = [];
+  let aiPassages: (RawCandidate & { aiScore: number; title: string; hook: string; reason: string; montage?: unknown })[] = [];
 
   if (aiAvailable) {
     try {
@@ -916,6 +982,7 @@ export async function analyzeTranscript(opts: AnalyzeOptions): Promise<AnalyzeRe
             title: m.title,
             hook: m.hook,
             reason: m.reason || buildReason(score, h.features, opts.locale),
+            montage: m.montage,
             features: h.features,
           });
         }
@@ -931,7 +998,7 @@ export async function analyzeTranscript(opts: AnalyzeOptions): Promise<AnalyzeRe
   // Rank and dedupe AI candidates
   aiPassages.sort((a, b) => b.score - a.score || a.start - b.start);
   const chosenAi = selectNonOverlapping(aiPassages, opts.targetCount, 0.3);
-  type AiCandidate = RawCandidate & { aiScore?: number; title?: string; hook?: string };
+  type AiCandidate = RawCandidate & { aiScore?: number; title?: string; hook?: string; montage?: unknown };
   let chosen: AiCandidate[] = chosenAi;
   if (chosen.length < opts.targetCount) {
     // relax overlap constraint to fill more clips from AI candidates
@@ -977,6 +1044,8 @@ export async function analyzeTranscript(opts: AnalyzeOptions): Promise<AnalyzeRe
       reason,
       style: opts.style,
       locale: opts.locale,
+      aspect: opts.aspect,
+      montage: (c as AiCandidate).montage,
       source: aiPassages.some((a) => a === (c as unknown)) ? 'ai' : 'heuristic',
     });
   });
@@ -1011,6 +1080,9 @@ export async function analyzeTranscript(opts: AnalyzeOptions): Promise<AnalyzeRe
         if (p.alternatives.hooks.length) p.hook = p.alternatives.hooks[0];
         if (p.alternatives.descriptions.length) p.description = p.alternatives.descriptions[0];
         if (p.alternatives.hashtags.length) p.hashtags = p.alternatives.hashtags[0];
+        if (e.montage) {
+          p.montage = normalizeMontage(e.montage, p.end - p.start, p.montage ?? undefined);
+        }
         if (p.hashtags.length < 6) {
           const seen = new Set(p.hashtags);
           for (const tag of p.alternatives.hashtags.flat()) {

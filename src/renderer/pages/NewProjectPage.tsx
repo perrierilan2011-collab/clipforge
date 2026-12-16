@@ -6,6 +6,7 @@ import {
   Check,
   Crop,
   Film,
+  Flame,
   FolderOpen,
   Heart,
   Laugh,
@@ -51,6 +52,7 @@ import { PresetGrid } from '../components/SubtitlePreview';
 
 const STYLE_ICONS: Record<ClipStyle, typeof Sparkles> = {
   auto: Sparkles,
+  hook: Flame,
   interesting: Lightbulb,
   funny: Laugh,
   important: Zap,

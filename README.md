@@ -10,13 +10,13 @@ Tout le traitement s'effectue sur la machine : aucune API payante, aucun envoi d
 
 - **Sources** : import d'un fichier local (MP4, MOV, MKV, WebM, AVI…) ou d'un lien YouTube public, avec validation des métadonnées et confirmation des droits.
 - **Transcription locale** : faster-whisper, horodatage mot par mot et découpage en phrases.
-- **Analyse IA locale** : Ollama analyse le transcript et propose des passages autonomes (début, fin, score, raison, titre, accroche, description, hashtags). Repli heuristique intégré si Ollama est indisponible.
-- **Passages éditables** : ajustement des bornes, titre, accroche, description et hashtags avant le rendu final.
-- **Montage intégré** : éditeur de clip dans le projet pour découper au dixième de seconde, choisir un cadrage automatique ou manuel, zoomer et déplacer l’image, avec aperçu rendu. Le montage IA ajoute des punch-ins rythmés sur les débuts de phrase et les mots forts (intensités Doux / Dynamique, désactivables).
+- **Analyse IA locale** : Ollama cherche d’abord le hook le plus fort des 2 premières secondes, puis construit chaque passage autour (début, fin, score, raison, titre, accroche, description, hashtags) et planifie un montage professionnel : cadrage plein cadre ou split-screen vertical (moitié gauche en haut, moitié droite en bas quand toute l’image doit rester visible), rythme (posé / équilibré / énergique), coupes avec zooms progressifs, transition (coupe franche / fondu / flash). Aucune musique n’est jamais ajoutée par l’IA : le son d’origine reste seul. Repli heuristique intégré si Ollama est indisponible.
+- **Passages éditables** : hook mis en avant, ajustement des bornes, titre, description, hashtags, propositions alternatives cliquables et plan de montage (plein cadre ou split-screen vertical) avec aperçu rendu.
+- **Studio de montage** : segments avec coupe, vitesse, volume, zoom et cadrage par segment, transitions coupe/fondu/flash, split-screen vertical, overlays texte avec rotation et animations (fondu, pop, glissement), étalonnage (filtres, luminosité, contraste, saturation, température), grain, vignette, barre de progression animée et musique ajoutée uniquement manuellement.
 - **Sous-titres** : 18 styles prédéfinis (Minimaliste, TikTok, Gaming, Podcast, Cinématique, Professionnel, Karaoké, Néon, Bulle, Vlog, Netflix, Impact, Rose, Mono tech, Éditorial, Luxe, Comic, Brutal), sélecteur de police avec aperçu direct, presets personnalisés illimités, personnalisation complète (taille, couleurs, contour, ombre, position, bandeau, animation), mise en évidence du mot prononcé, césure de lignes partagée entre l’aperçu et le rendu ASS.
 - **Publication automatique** : comptes et dossiers illimités, YouTube, TikTok, Instagram, Facebook, X, Threads, LinkedIn, Discord, Telegram et webhook universel. Un dossier relie des comptes à un projet ; chaque clip terminé est planifié avec délai, variation aléatoire, limite quotidienne, modèles de titre/légende, nouvelles tentatives et notification. Les identifiants sont chiffrés avec le coffre-fort Windows.
-- **Hooks plus pertinents** : consignes de rédaction renforcées, filtrage des formules creuses et classement des accroches par concrétude, sans déduplication entre passages.
-- **Rendu MP4** : coupe précise, recadrage 9:16 / 16:9 / 1:1, suivi de visage (YuNet/Haar) avec repli centré, incrustation ASS via libass, effets zoom/fondu/vignette.
+- **Hooks plus pertinents** : consignes hook-first, filtrage des formules creuses et classement des accroches par concrétude, sans déduplication entre passages, plus un style de clips dédié « Hook ».
+- **Rendu MP4** : coupe précise, recadrage 9:16 / 16:9 / 1:1, split-screen vertical, suivi de visage (YuNet/Haar) avec repli centré, incrustation ASS via libass, effets zoom/fondu/vignette, coupes IA et transitions flash.
 - **Estimations** : temps estimé avant rendu (source, nombre de clips, qualité, matériel) et temps restant recalculé en direct pendant le traitement.
 - **Encodage matériel** : NVENC, AMD AMF ou Intel QSV détecté automatiquement, avec repli automatique sur libx264.
 - **Bibliothèque de clips** : lecture, dossier, renommage, suppression (corbeille), régénération, édition des sous-titres avec réexport, export vers un fichier, publication manuelle sur les comptes connectés.
@@ -30,7 +30,7 @@ Tout le traitement s'effectue sur la machine : aucune API payante, aucun envoi d
 
 ## Installation (utilisateur final)
 
-1. Télécharger `ClipForge-Setup-1.3.1.exe` depuis le dossier `release/` ou depuis la page GitHub Releases.
+1. Télécharger `ClipForge-Setup-1.5.0.exe` depuis le dossier `release/` ou depuis la page GitHub Releases.
 2. Lancer l'installateur personnalisé : il reprend la langue de Windows (français / anglais), propose le dossier d'installation et crée les raccourcis.
 3. Au premier démarrage, l'**assistant d'installation** propose de télécharger les composants officiels :
    - FFmpeg (avec libass)

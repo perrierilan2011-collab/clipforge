@@ -74,7 +74,7 @@ export interface ClipForgeApi {
     delete(id: string): Promise<void>;
     updatePassage(
       passageId: string,
-      patch: Partial<Pick<Passage, 'start' | 'end' | 'title' | 'hook' | 'description' | 'hashtags' | 'selected' | 'edit'>>,
+      patch: Partial<Pick<Passage, 'start' | 'end' | 'title' | 'hook' | 'description' | 'hashtags' | 'selected' | 'edit' | 'montage'>>,
     ): Promise<Passage>;
     updateSubtitleStyle(projectId: string, style: SubtitleStyle | null): Promise<Project>;
     updateMeta(projectId: string, patch: { title?: string; folderId?: string | null }): Promise<Project>;

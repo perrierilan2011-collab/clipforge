@@ -232,7 +232,7 @@ export function ProgressBar({
   animated,
 }: {
   value: number;
-  tone?: 'violet' | 'green' | 'amber' | 'red' | 'blue';
+  tone?: 'violet' | 'green' | 'amber' | 'red' | 'blue' | 'ember';
   height?: number;
   animated?: boolean;
 }) {
@@ -268,7 +268,7 @@ export function Chip({
   onClick,
 }: {
   children: ReactNode;
-  tone?: 'neutral' | 'violet' | 'green' | 'amber' | 'red' | 'blue' | 'pink';
+  tone?: 'neutral' | 'violet' | 'green' | 'amber' | 'red' | 'blue' | 'pink' | 'ember';
   className?: string;
   title?: string;
   onClick?: () => void;

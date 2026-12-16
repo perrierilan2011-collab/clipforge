@@ -89,7 +89,8 @@ export function initDb(): DB {
       selected INTEGER NOT NULL DEFAULT 1,
       edited INTEGER NOT NULL DEFAULT 0,
       source TEXT NOT NULL DEFAULT 'ai',
-      edit_json TEXT
+      edit_json TEXT,
+      montage_json TEXT
     );
 
     CREATE TABLE IF NOT EXISTS clips (
@@ -153,6 +154,9 @@ export function initDb(): DB {
   const passageColumns = db.prepare('PRAGMA table_info(passages)').all() as { name: string }[];
   if (!passageColumns.some((column) => column.name === 'edit_json')) {
     db.exec('ALTER TABLE passages ADD COLUMN edit_json TEXT');
+  }
+  if (!passageColumns.some((column) => column.name === 'montage_json')) {
+    db.exec('ALTER TABLE passages ADD COLUMN montage_json TEXT');
   }
   const projectColumns = db.prepare('PRAGMA table_info(projects)').all() as { name: string }[];
   if (!projectColumns.some((column) => column.name === 'folder_id')) {
@@ -392,6 +396,7 @@ interface PassageRow {
   edited: number;
   source: string;
   edit_json: string | null;
+  montage_json?: string | null;
 }
 
 const EMPTY_ALTERNATIVES: PassageAlternatives = { titles: [], hooks: [], descriptions: [], hashtags: [] };
@@ -414,16 +419,25 @@ function rowToPassage(row: PassageRow): Passage {
     edited: !!row.edited,
     source: row.source === 'heuristic' ? 'heuristic' : 'ai',
     edit: parseJson<ClipEdit | null>(row.edit_json, null),
+    montage: rowsafeParseMontage(row.montage_json),
   };
+}
+
+function rowsafeParseMontage(raw: string | null | undefined): Passage['montage'] {
+  const parsed = parseJson<unknown>(raw ?? null, null);
+  if (!parsed || typeof parsed !== 'object') return null;
+  const m = parsed as Record<string, unknown>;
+  if (!m.layout && !m.pacing && !m.transition && !Array.isArray(m.cuts)) return null;
+  return parsed as Passage['montage'];
 }
 
 export function replacePassages(projectId: string, passages: Passage[]): void {
   const dbh = getDb();
   const insert = dbh.prepare(
     `INSERT INTO passages (id, project_id, idx, start, end, title, hook, score, reason, description,
-      hashtags_json, alternatives_json, selected, edited, source, edit_json)
+      hashtags_json, alternatives_json, selected, edited, source, edit_json, montage_json)
      VALUES (@id, @projectId, @idx, @start, @end, @title, @hook, @score, @reason, @description,
-      @hashtags, @alternatives, @selected, @edited, @source, @edit)`,
+      @hashtags, @alternatives, @selected, @edited, @source, @edit, @montage)`,
   );
   const tx = dbh.transaction((items: Passage[]) => {
     dbh.prepare('DELETE FROM passages WHERE project_id = ?').run(projectId);
@@ -445,6 +459,7 @@ export function replacePassages(projectId: string, passages: Passage[]): void {
         edited: p.edited ? 1 : 0,
         source: p.source,
         edit: p.edit ? JSON.stringify(p.edit) : null,
+        montage: p.montage ? JSON.stringify(p.montage) : null,
       });
     }
   });
@@ -465,7 +480,7 @@ export function getPassage(id: string): Passage | null {
 
 export function updatePassage(
   id: string,
-  patch: Partial<Pick<Passage, 'start' | 'end' | 'title' | 'hook' | 'description' | 'hashtags' | 'selected' | 'edited' | 'edit'>>,
+  patch: Partial<Pick<Passage, 'start' | 'end' | 'title' | 'hook' | 'description' | 'hashtags' | 'selected' | 'edited' | 'edit' | 'montage'>>,
 ): Passage | null {
   const current = getPassage(id);
   if (!current) return null;
@@ -473,7 +488,7 @@ export function updatePassage(
   getDb()
     .prepare(
       `UPDATE passages SET start=@start, end=@end, title=@title, hook=@hook, description=@description,
-        hashtags_json=@hashtags, selected=@selected, edited=@edited, edit_json=@edit WHERE id=@id`,
+        hashtags_json=@hashtags, selected=@selected, edited=@edited, edit_json=@edit, montage_json=@montage WHERE id=@id`,
     )
     .run({
       id,
@@ -486,6 +501,7 @@ export function updatePassage(
       selected: next.selected ? 1 : 0,
       edited: next.edited ? 1 : 0,
       edit: next.edit ? JSON.stringify(next.edit) : null,
+      montage: next.montage ? JSON.stringify(next.montage) : null,
     });
   return getPassage(id);
 }

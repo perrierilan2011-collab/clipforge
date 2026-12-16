@@ -3,8 +3,11 @@ import type {
   StudioAdjustments,
   StudioAudio,
   StudioFilterPreset,
+  StudioLayout,
   StudioOverlay,
+  StudioOverlayAnimation,
   StudioSegment,
+  StudioTransition,
 } from './types';
 
 export const STUDIO_FILTER_PRESETS: { id: StudioFilterPreset; labelKey: string }[] = [
@@ -67,6 +70,19 @@ export function defaultStudioAudio(): StudioAudio {
   };
 }
 
+export const STUDIO_TRANSITIONS: { id: StudioTransition; labelKey: string }[] = [
+  { id: 'cut', labelKey: 'studio.transition.cut' },
+  { id: 'fade', labelKey: 'studio.transition.fade' },
+  { id: 'flash', labelKey: 'studio.transition.flash' },
+];
+
+export const STUDIO_OVERLAY_ANIMATIONS: { id: StudioOverlayAnimation; labelKey: string }[] = [
+  { id: 'none', labelKey: 'studio.animation.none' },
+  { id: 'fade', labelKey: 'studio.animation.fade' },
+  { id: 'pop', labelKey: 'studio.animation.pop' },
+  { id: 'slide', labelKey: 'studio.animation.slide' },
+];
+
 export function defaultStudioAdjustments(): StudioAdjustments {
   return {
     preset: 'none',
@@ -77,13 +93,16 @@ export function defaultStudioAdjustments(): StudioAdjustments {
     flipV: false,
     vignette: false,
     fade: false,
+    temperature: 0,
+    grain: false,
+    progressBar: false,
   };
 }
 
 export function defaultStudio(sourceDuration: number): ClipStudio {
   const duration = Math.max(0.2, Number.isFinite(sourceDuration) ? sourceDuration : 0);
   return {
-    version: 1,
+    version: 2,
     sourceDuration: duration,
     segments: [
       {
@@ -92,11 +111,16 @@ export function defaultStudio(sourceDuration: number): ClipStudio {
         end: Math.round(duration * 100) / 100,
         speed: 1,
         volume: 1,
+        zoom: 1,
+        offsetX: 0,
+        offsetY: 0,
+        transition: 'cut',
       },
     ],
     overlays: [],
     audio: defaultStudioAudio(),
     adjustments: defaultStudioAdjustments(),
+    layout: 'source',
     updatedAt: Date.now(),
   };
 }
@@ -120,6 +144,8 @@ export function defaultStudioOverlay(start: number, end: number): StudioOverlay 
     background: false,
     backgroundColor: '#0B0714',
     backgroundOpacity: 70,
+    rotation: 0,
+    animation: 'none',
   };
 }
 
@@ -135,12 +161,18 @@ export function normalizeStudio(input: ClipStudio | null | undefined, sourceDura
     const start = clamp(raw.start, 0, duration, 0);
     const end = clamp(raw.end, 0, duration, duration);
     if (end - start < 0.08) continue;
+    const transition: StudioTransition =
+      raw.transition === 'fade' || raw.transition === 'flash' ? raw.transition : 'cut';
     segments.push({
       id: typeof raw.id === 'string' && raw.id ? raw.id.slice(0, 80) : newStudioId('seg'),
       start: Math.round(start * 1000) / 1000,
       end: Math.round(end * 1000) / 1000,
       speed: Math.round(clamp(raw.speed, 0.25, 4, 1) * 100) / 100,
       volume: Math.round(clamp(raw.volume, 0, 2, 1) * 100) / 100,
+      zoom: Math.round(clamp(raw.zoom, 1, 2.5, 1) * 100) / 100,
+      offsetX: Math.round(clamp(raw.offsetX, -1, 1, 0) * 100) / 100,
+      offsetY: Math.round(clamp(raw.offsetY, -1, 1, 0) * 100) / 100,
+      transition,
     });
   }
   if (!segments.length) segments.push(...base.segments);
@@ -172,6 +204,11 @@ export function normalizeStudio(input: ClipStudio | null | undefined, sourceDura
       background: !!raw.background,
       backgroundColor: hexColor(raw.backgroundColor, '#0B0714'),
       backgroundOpacity: Math.round(clamp(raw.backgroundOpacity, 0, 100, 70)),
+      rotation: Math.round(clamp(raw.rotation, -45, 45, 0)),
+      animation:
+        raw.animation === 'fade' || raw.animation === 'pop' || raw.animation === 'slide'
+          ? raw.animation
+          : 'none',
     });
   }
 
@@ -200,15 +237,21 @@ export function normalizeStudio(input: ClipStudio | null | undefined, sourceDura
     flipV: !!rawAdj.flipV,
     vignette: !!rawAdj.vignette,
     fade: !!rawAdj.fade,
+    temperature: clamp(rawAdj.temperature, -1, 1, 0),
+    grain: !!rawAdj.grain,
+    progressBar: !!rawAdj.progressBar,
   };
 
+  const layout: StudioLayout = input.layout === 'split-vertical' ? 'split-vertical' : 'source';
+
   return {
-    version: 1,
+    version: 2,
     sourceDuration: duration,
     segments,
     overlays,
     audio,
     adjustments,
+    layout,
     updatedAt: typeof input.updatedAt === 'number' ? input.updatedAt : Date.now(),
   };
 }
@@ -256,8 +299,12 @@ export function studioHasEdits(studio: ClipStudio | null | undefined): boolean {
     segs[0].start <= 0.001 &&
     segs[0].end >= studio.sourceDuration - 0.01 &&
     Math.abs(segs[0].speed - 1) < 0.001 &&
-    Math.abs(segs[0].volume - 1) < 0.001;
+    Math.abs(segs[0].volume - 1) < 0.001 &&
+    Math.abs((segs[0].zoom ?? 1) - 1) < 0.001 &&
+    Math.abs(segs[0].offsetX ?? 0) < 0.001 &&
+    Math.abs(segs[0].offsetY ?? 0) < 0.001;
   if (!untouched) return true;
+  if (studio.layout === 'split-vertical') return true;
   if ((studio.overlays?.length ?? 0) > 0) return true;
   const audio = studio.audio;
   if (audio) {
@@ -271,7 +318,8 @@ export function studioHasEdits(studio: ClipStudio | null | undefined): boolean {
     if (Math.abs(adj.brightness) > 0.001) return true;
     if (Math.abs(adj.contrast - 1) > 0.001) return true;
     if (Math.abs(adj.saturation - 1) > 0.001) return true;
-    if (adj.flipH || adj.flipV || adj.vignette || adj.fade) return true;
+    if (Math.abs((adj.temperature ?? 0)) > 0.001) return true;
+    if (adj.flipH || adj.flipV || adj.vignette || adj.fade || adj.grain || adj.progressBar) return true;
   }
   return false;
 }

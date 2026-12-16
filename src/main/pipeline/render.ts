@@ -2,11 +2,14 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { computeOutputSize, even } from '../../shared/catalog';
+import { normalizeMontage } from '../../shared/montage';
 import type {
   ClipEdit,
   ClipStyle,
   GenerationParams,
+  MontageCut,
   MontageIntensity,
+  PassageMontage,
   Project,
   RenderParams,
   Settings,
@@ -40,6 +43,7 @@ export interface RenderClipOptions {
   signal?: AbortSignal;
   previewHeight?: number;
   edit?: ClipEdit | null;
+  montage?: PassageMontage | null;
   onProgress?: (percent: number) => void;
   onStage?: (stage: 'face' | 'render' | 'thumbnail', percent: number) => void;
 }
@@ -117,13 +121,21 @@ function buildPunchTimes(
  * zoom punches. The decay keeps the motion smooth instead of a hard jump cut.
  */
 function buildSmartZoomExpr(
-  opts: { duration: number; fps: number; slowZoom: boolean; montage: MontageIntensity; punchTimes: number[] },
+  opts: {
+    duration: number;
+    fps: number;
+    slowZoom: boolean;
+    montage: MontageIntensity;
+    punchTimes: number[];
+    cuts?: MontageCut[];
+  },
 ): string | null {
   const frames = Math.max(1, Math.round(opts.duration * opts.fps));
   const baseAmount = opts.slowZoom ? 0.05 : 0;
   const pulseAmount =
     opts.montage === 'dynamic' ? 0.075 : opts.montage === 'soft' ? 0.042 : 0;
-  if (baseAmount <= 0 && pulseAmount <= 0) return null;
+  const cuts = (opts.cuts ?? []).filter((cut) => cut.at > 0.05 && cut.at < opts.duration - 0.05);
+  if (baseAmount <= 0 && pulseAmount <= 0 && !cuts.length) return null;
 
   const decay = opts.montage === 'dynamic' ? 0.24 : 0.34;
   const fps = Number(opts.fps.toFixed(3));
@@ -133,7 +145,19 @@ function buildSmartZoomExpr(
       expression += `+${pulseAmount}*if(gte(on/${fps},${time.toFixed(2)}),exp(-(on/${fps}-${time.toFixed(2)})/${decay}),0)`;
     }
   }
-  return `min(${expression},1.17)`;
+  // AI plan cuts: hard zoom jumps (punch-ins) that stay until the next cut.
+  if (cuts.length) {
+    let previous = 1;
+    for (const cut of cuts) {
+      const target = Math.min(1.45, Math.max(1.02, cut.zoom));
+      const delta = target - previous;
+      previous = target;
+      if (Math.abs(delta) > 0.005) {
+        expression += `+(${delta.toFixed(3)})*gte(on/${fps},${cut.at.toFixed(2)})`;
+      }
+    }
+  }
+  return `min(max(${expression},1),1.5)`;
 }
 
 export async function renderClip(opts: RenderClipOptions): Promise<RenderClipResult> {
@@ -201,13 +225,16 @@ export async function renderClip(opts: RenderClipOptions): Promise<RenderClipRes
   }
   const useSubtitles = params.subtitlesEnabled && assResult.captions.length > 0;
 
+  const montage = opts.montage ? normalizeMontage(opts.montage, duration) : null;
+  const splitLayout = montage?.layout === 'split-vertical';
+
   // Smart reframing
   const { cropW, cropH } = nativeCropSize(srcW, srcH, params.aspect);
   const manualEdit = !!opts.edit && (opts.edit.mode === 'manual' || Math.abs(opts.edit.zoom - 1) > 0.001 || Math.abs(opts.edit.offsetX) > 0.001 || Math.abs(opts.edit.offsetY) > 0.001);
   const needsCrop = !(cropW >= srcW - 2 && cropH >= srcH - 2) || manualEdit;
   let cropPath = computeCropPath({ srcW, srcH, aspect: params.aspect, duration, reframe: 'center', faceData: null, edit: opts.edit });
   let tracking = false;
-  if (needsCrop && params.reframe === 'auto' && opts.edit?.mode !== 'manual') {
+  if (!splitLayout && needsCrop && params.reframe === 'auto' && opts.edit?.mode !== 'manual') {
     try {
       const facesDir = path.join(workspaceDir, 'faces');
       fs.mkdirSync(facesDir, { recursive: true });
@@ -258,34 +285,70 @@ export async function renderClip(opts: RenderClipOptions): Promise<RenderClipRes
     cropFilter = `crop=w=${cw}:h=${ch}:x=${Math.round(centerX)}:y=${Math.round(centerY)}`;
   }
 
-  const filters: string[] = [cropFilter, `scale=${outW}:${outH}:flags=lanczos`, 'setsar=1'];
-  const montage = params.effects.montage ?? 'dynamic';
-  if (duration > 1 && (params.effects.zoom || montage !== 'off')) {
-    const punchTimes = montage === 'off' ? [] : buildPunchTimes(opts.words, start, end, montage);
-    const zoomExpr = buildSmartZoomExpr({
+  const montageCuts = montage?.cuts ?? [];
+  const montageIntensity = params.effects.montage ?? 'dynamic';
+  let zoomExpr: string | null = null;
+  if (duration > 1 && (params.effects.zoom || montageIntensity !== 'off' || montageCuts.length > 0)) {
+    const punchTimes = montageIntensity === 'off' ? [] : buildPunchTimes(opts.words, start, end, montageIntensity);
+    zoomExpr = buildSmartZoomExpr({
       duration,
       fps: srcFps,
       slowZoom: params.effects.zoom,
-      montage,
+      montage: montageIntensity,
       punchTimes,
+      cuts: montageCuts,
     });
     if (zoomExpr) {
-      filters.push(
-        `zoompan=z='${zoomExpr}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=${outW}x${outH}:fps=${Number(srcFps.toFixed(3))}`,
-      );
-      log('debug', 'render', `Smart montage: ${punchTimes.length} punch-ins, intensity=${montage}`);
+      log('debug', 'render', `Smart montage: ${punchTimes.length} punch-ins, ${montageCuts.length} AI cuts, intensity=${montageIntensity}, layout=${montage?.layout ?? 'single'}`);
     }
   }
-  if (params.effects.vignette) filters.push('vignette=angle=PI/5');
+  const zoomFilter = zoomExpr
+    ? `zoompan=z='${zoomExpr}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=${outW}x${outH}:fps=${Number(srcFps.toFixed(3))}`
+    : null;
+
+  const tailFilters: string[] = [];
+  if (params.effects.vignette) tailFilters.push('vignette=angle=PI/5');
   if (useSubtitles) {
-    filters.push(`subtitles=filename=${assRel}:fontsdir=../../fonts`);
+    tailFilters.push(`subtitles=filename=${assRel}:fontsdir=../../fonts`);
   }
-  if (params.effects.fade && duration > 1.2) {
-    const fadeDur = 0.35;
-    filters.push(`fade=t=in:st=0:d=${fadeDur},fade=t=out:st=${(duration - fadeDur).toFixed(3)}:d=${fadeDur}`);
+  const wantsFade = (params.effects.fade || montage?.transition === 'fade') && duration > 1.2;
+  if (wantsFade) {
+    const fadeDur = montage?.transition === 'fade' ? 0.28 : 0.35;
+    tailFilters.push(`fade=t=in:st=0:d=${fadeDur},fade=t=out:st=${(duration - fadeDur).toFixed(3)}:d=${fadeDur}`);
   }
-  filters.push('format=yuv420p');
-  const filterChain = filters.join(',');
+  if (montage?.transition === 'flash' && montageCuts.length) {
+    for (const cut of montageCuts) {
+      const from = Math.max(0, cut.at - 0.05);
+      const to = Math.min(duration, cut.at + 0.09);
+      tailFilters.push(
+        `drawbox=x=0:y=0:w=iw:h=ih:color=white@0.5:t=fill:enable='between(t,${from.toFixed(2)},${to.toFixed(2)})'`,
+      );
+    }
+  }
+  tailFilters.push('format=yuv420p');
+
+  let filterChain = '';
+  let filterComplex: string | null = null;
+  if (splitLayout) {
+    // Split-screen vertical: left half of the frame on top, right half below.
+    const tileW = outW;
+    const tileH = Math.max(2, Math.floor(outH / 4) * 2);
+    const stackH = tileH * 2;
+    const cover = `scale=${tileW}:${tileH}:force_original_aspect_ratio=increase:flags=lanczos,crop=${tileW}:${tileH},setsar=1`;
+    const post = [zoomFilter, ...(stackH === outH ? [] : [`scale=${outW}:${outH}:flags=lanczos`]), ...tailFilters].filter(Boolean).join(',');
+    filterComplex = [
+      `[0:v]split=2[sl][sr]`,
+      `[sl]crop=iw/2:ih:0:0,${cover}[st]`,
+      `[sr]crop=iw/2:ih:iw/2:0,${cover}[sb]`,
+      `[st][sb]vstack=inputs=2[vst]`,
+      `[vst]${post}[vout]`,
+    ].join(';');
+  } else {
+    const filters: string[] = [cropFilter, `scale=${outW}:${outH}:flags=lanczos`, 'setsar=1'];
+    if (zoomFilter) filters.push(zoomFilter);
+    filters.push(...tailFilters);
+    filterChain = filters.join(',');
+  }
 
   const hw = await hwDetector.resolve(settings.hwAccel);
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
@@ -300,6 +363,9 @@ export async function renderClip(opts: RenderClipOptions): Promise<RenderClipRes
   }
 
   const buildArgs = (encoderId: typeof hw.id): string[] => {
+    const videoArgs: string[] = filterComplex
+      ? ['-filter_complex', filterComplex, '-map', '[vout]']
+      : ['-vf', filterChain, '-map', '0:v:0'];
     const args: string[] = [
       '-y',
       '-ss',
@@ -308,11 +374,8 @@ export async function renderClip(opts: RenderClipOptions): Promise<RenderClipRes
       sourcePath,
       '-t',
       duration.toFixed(3),
-      '-vf',
-      filterChain,
+      ...videoArgs,
       ...encoderArgs(encoderId, outW, outH, srcFps, qualityForEncoder),
-      '-map',
-      '0:v:0',
       '-map',
       '0:a:0?',
       '-c:a',
@@ -407,8 +470,9 @@ export async function renderClip(opts: RenderClipOptions): Promise<RenderClipRes
     outputHeight: outH,
     hasAudio,
     edit: opts.edit ?? null,
+    montage: montage ?? null,
   };
-  log('info', 'render', `Rendered ${path.basename(outputPath)} (${outW}x${outH}, encoder=${usedEncoder}, tracking=${tracking})`);
+  log('info', 'render', `Rendered ${path.basename(outputPath)} (${outW}x${outH}, encoder=${usedEncoder}, tracking=${tracking}, layout=${montage?.layout ?? 'single'})`);
   return {
     outputPath,
     thumbnailPath: thumbOut,

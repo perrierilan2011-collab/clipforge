@@ -369,6 +369,7 @@ export async function runPipeline(ctx: RunnerContext): Promise<PipelineOutcome> 
         targetCount: params.clipCount,
         targetDuration: params.clipDuration,
         style: params.style,
+        aspect: params.aspect,
         locale: settings.language,
         useAi: settings.ollamaEnabled,
         ollamaPort: settings.ollamaPort,
@@ -496,6 +497,7 @@ export async function runPipeline(ctx: RunnerContext): Promise<PipelineOutcome> 
         settings,
         signal: ctx.signal,
         edit: passage.edit ?? null,
+        montage: passage.montage ?? null,
         onProgress: (pct) => {
           report(5, (i + pct / 100) / total, `${t('step.detail.render', { i: i + 1, n: total })} ${Math.round(pct)}%`);
         },
@@ -626,6 +628,7 @@ export async function renderPreviewPassage(opts: {
   params: Project['params'];
   subtitleStyle: SubtitleStyle;
   edit?: ClipEdit | null;
+  montage?: Passage['montage'];
   signal?: AbortSignal;
   onProgress?: (percent: number) => void;
 }): Promise<{ filePath: string; tracking: boolean }> {
@@ -651,6 +654,7 @@ export async function renderPreviewPassage(opts: {
     assName: `preview-${crypto.randomUUID().slice(0, 6)}`,
     settings,
     edit: opts.edit ?? null,
+    montage: opts.montage ?? null,
     signal: opts.signal,
     previewHeight: 480,
     onProgress: opts.onProgress,
