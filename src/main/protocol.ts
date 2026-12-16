@@ -53,6 +53,14 @@ function mimeFor(file: string): string {
     case '.ass':
     case '.srt':
       return 'text/plain; charset=utf-8';
+    case '.ttf':
+      return 'font/ttf';
+    case '.otf':
+      return 'font/otf';
+    case '.woff':
+      return 'font/woff';
+    case '.woff2':
+      return 'font/woff2';
     default:
       return 'application/octet-stream';
   }

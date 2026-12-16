@@ -1,7 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildCaptionCues, captionCharCapacity, layoutCaptionLines, rgbToAss } from '../../shared/catalog';
+import {
+  buildCaptionCues,
+  captionCharCapacity,
+  fontUsesBoldFlag,
+  layoutCaptionLines,
+  rgbToAss,
+  SUBTITLE_LINE_HEIGHT,
+} from '../../shared/catalog';
 import type { SubtitleStyle, WordTiming } from '../../shared/types';
+import { assFontSizeFactor, fontTextWidthEm } from '../font-metrics';
 
 export interface AssBuildResult {
   ass: string;
@@ -29,22 +37,6 @@ function assTime(seconds: number): string {
   return `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}.${String(Math.min(99, cs)).padStart(2, '0')}`;
 }
 
-const WEIGHT_FAMILY_FONTS = new Set([
-  'Montserrat Medium',
-  'Montserrat SemiBold',
-  'Montserrat ExtraBold',
-  'Montserrat Black',
-  'Bebas Neue',
-  'Anton',
-  'Arial Black',
-  'Impact',
-]);
-
-export function fontUsesBoldFlag(font: string, styleBold: boolean): boolean {
-  if (WEIGHT_FAMILY_FONTS.has(font)) return false;
-  return styleBold;
-}
-
 /** Whisper sometimes emits French elisions as two tokens ("n" + "'est"). */
 function mergeElisions(words: WordTiming[]): WordTiming[] {
   const out: WordTiming[] = [];
@@ -60,6 +52,33 @@ function mergeElisions(words: WordTiming[]): WordTiming[] {
     out.push({ ...raw, word });
   }
   return out;
+}
+
+export function roundedRectPath(w: number, h: number, radiusIn: number): string {
+  const r = Math.max(0, Math.min(radiusIn, w / 2, h / 2));
+  if (r < 0.5) {
+    return `m 0 0 l ${w.toFixed(1)} 0 l ${w.toFixed(1)} ${h.toFixed(1)} l 0 ${h.toFixed(1)}`;
+  }
+  const steps = 6;
+  const pts: [number, number][] = [];
+  const corners: [number, number, number][] = [
+    [w - r, r, -Math.PI / 2],
+    [w - r, h - r, 0],
+    [r, h - r, Math.PI / 2],
+    [r, r, Math.PI],
+  ];
+  for (const [cx, cy, start] of corners) {
+    for (let i = 0; i <= steps; i++) {
+      const angle = start + (Math.PI / 2) * (i / steps);
+      pts.push([cx + r * Math.cos(angle), cy + r * Math.sin(angle)]);
+    }
+  }
+  const [fx, fy] = pts[0];
+  return (
+    pts
+      .map((p, i) => `${i === 0 ? 'm' : 'l'} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`)
+      .join(' ') + ` l ${fx.toFixed(1)} ${fy.toFixed(1)}`
+  );
 }
 
 export function buildAss(opts: {
@@ -91,34 +110,42 @@ export function buildAss(opts: {
 
   const fontName = style.font.replace(/,/g, ' ');
   const bold = fontUsesBoldFlag(style.font, style.bold) ? -1 : 0;
+  // Convert the CSS pixel size used by the live preview into the ASS font size
+  // libass expects (its size is based on the font's ascent + descent).
+  const assFontSize = fontPx * assFontSizeFactor(style.font);
   const baseColor = rgbToAss(style.color, 0);
   const outlineColorAss = rgbToAss(style.outlineColor, 0);
-  const outlinePx = style.background ? Math.max(8, Math.round(fontPx * 0.16)) : Math.max(0, style.outlineWidth * scale);
+  // CSS strokes are centred on the glyph (fill painted on top hides the inner
+  // half), while ASS outlines grow outwards from the glyph edge.
+  const outlinePx = style.background ? 0 : Math.max(0, (style.outlineWidth * scale) / 2);
   const shadowPx = style.background ? 0 : Math.max(0, style.shadow * scale);
   const spacing = style.letterSpacing * scale;
-  let outlineColour = outlineColorAss;
+  const hasShadow = !style.background && shadowPx > 0;
   const shadowTint = style.preset === 'neon' ? style.outlineColor : '#000000';
-  let backColour = rgbToAss(shadowTint, shadowPx > 0 ? (style.preset === 'neon' ? 150 : 110) : 255);
-  let borderStyle = 1;
-  if (style.background) {
-    borderStyle = 3;
-    const transparency = Math.round(((100 - style.backgroundOpacity) / 100) * 255);
-    outlineColour = rgbToAss(style.backgroundColor, transparency);
-    backColour = rgbToAss(style.backgroundColor, transparency);
-  }
+  // Inline ASS alpha byte: 0 opaque, 255 transparent (matches CSS 72 %/75 %).
+  const shadowAlphaByte = style.preset === 'neon' ? 64 : 71;
+  const shadowBlur = shadowPx * 0.7;
+  const shadowDx = shadowPx * 0.6;
+  const shadowDy = shadowPx * 0.8;
+  const backgroundAlpha = Math.round(
+    ((100 - Math.min(100, Math.max(0, style.backgroundOpacity))) / 100) * 255,
+  );
 
   const posX = width / 2;
-  const rawY = (style.positionY / 100) * height;
-  const posY = Math.min(height - fontPx * 0.9, Math.max(fontPx * 0.9, rawY));
+  // Mirror the live preview: anchor clamped between 4 % and 96 % of the frame,
+  // vertically centred on the whole caption block.
+  const topPct = Math.min(96, Math.max(4, style.positionY));
+  const posY = (topPct / 100) * height;
+  const lineHeightPx = fontPx * SUBTITLE_LINE_HEIGHT;
 
   const styleLine = [
     'Style: Default',
     fontName,
-    fontPx.toFixed(1),
+    assFontSize.toFixed(1),
     baseColor,
     '&H000000FF',
-    outlineColour,
-    backColour,
+    outlineColorAss,
+    '&HFF000000',
     String(bold),
     '0',
     '0',
@@ -127,9 +154,9 @@ export function buildAss(opts: {
     '100',
     spacing.toFixed(1),
     '0',
-    String(borderStyle),
+    '1',
     outlinePx.toFixed(1),
-    shadowPx.toFixed(1),
+    '0.0',
     '5',
     String(Math.round(width * 0.05)),
     String(Math.round(width * 0.05)),
@@ -139,6 +166,9 @@ export function buildAss(opts: {
 
   const events: string[] = [];
   const highlightColor = rgbToAss(style.highlightColor, 0);
+  const shadowColor = rgbToAss(shadowTint, 0);
+  const backgroundFill = rgbToAss(style.backgroundColor, 0);
+  const textLayer = style.background || hasShadow ? 1 : 0;
 
   for (let ci = 0; ci < cues.length; ci++) {
     const cue = cues[ci];
@@ -150,29 +180,69 @@ export function buildAss(opts: {
       capacity,
       style.uppercase,
     );
-    const lineEnds = new Set<number>();
-    for (let li = 0; li < lines.length - 1; li++) {
-      const line = lines[li];
-      if (line.length) lineEnds.add(line[line.length - 1]);
-    }
+    const lineCount = lines.length;
 
-    const makeLineText = (activeIndex: number): string => {
+    const makeLineText = (lineWords: number[], activeIndex: number): string => {
       let out = '';
-      cue.words.forEach((w, j) => {
+      lineWords.forEach((j, k) => {
+        const w = cue.words[j];
         const text = escapeAssText(style.uppercase ? w.text.toLocaleUpperCase() : w.text);
         if (j === activeIndex) {
-          const anim = style.animation
-            ? '\\fscx112\\fscy112\\t(0,90,\\fscx100\\fscy100)'
-            : '';
-          out += `{\\c${highlightColor}${anim}}${text}{\\r}`;
+          const anim = style.animation ? '\\fscx110\\fscy110' : '';
+          out += `{\\c${highlightColor}\\3c${highlightColor}${anim}}${text}{\\r}`;
         } else {
           out += text;
         }
-        if (lineEnds.has(j)) out += '\\N';
-        else if (j < cue.words.length - 1) out += ' ';
+        if (k < lineWords.length - 1) out += ' ';
       });
       return out;
     };
+
+    const makeShadowLineText = (lineWords: number[], activeIndex: number): string => {
+      let out = '';
+      lineWords.forEach((j, k) => {
+        const w = cue.words[j];
+        const text = escapeAssText(style.uppercase ? w.text.toLocaleUpperCase() : w.text);
+        if (j === activeIndex && style.animation) {
+          out += `{\\fscx110\\fscy110}${text}{\\fscx100\\fscy100}`;
+        } else {
+          out += text;
+        }
+        if (k < lineWords.length - 1) out += ' ';
+      });
+      return out;
+    };
+
+    // Pill background geometry mirrors the preview's CSS box.
+    let pillLine = '';
+    if (style.background) {
+      const padX = fontPx * 0.34;
+      const padY = fontPx * 0.14;
+      const radius = Math.max(4 * scale, fontPx * 0.22);
+      let maxLineWidth = 0;
+      for (const lineWords of lines) {
+        const lineText = lineWords
+          .map((j) => (style.uppercase ? cue.words[j].text.toLocaleUpperCase() : cue.words[j].text))
+          .join(' ');
+        const widthEm = fontTextWidthEm(style.font, lineText);
+        const chars = Array.from(lineText).length;
+        const lineWidth = widthEm * fontPx + spacing * Math.max(0, chars - 1);
+        if (lineWidth > maxLineWidth) maxLineWidth = lineWidth;
+      }
+      const boxW = maxLineWidth + 2 * padX;
+      const boxH = lineCount * lineHeightPx + 2 * padY;
+      const boxX = (width - boxW) / 2;
+      const boxY = posY - boxH / 2;
+      const bgHex = backgroundFill.slice(-6);
+      const alphaHex = backgroundAlpha.toString(16).padStart(2, '0').toUpperCase();
+      const draw = roundedRectPath(boxW, boxH, radius);
+      pillLine = `{\\an7\\pos(${boxX.toFixed(1)},${boxY.toFixed(1)})\\p1\\bord0\\shad0\\1c&H${bgHex}&\\1a&H${alphaHex}&}${draw}`;
+    }
+
+    const cueTextEvents: string[] = [];
+    const cueShadowEvents: string[] = [];
+    let cueFirstStart = Infinity;
+    let cueLastEnd = -Infinity;
 
     for (let i = 0; i < cue.words.length; i++) {
       const w = cue.words[i];
@@ -183,9 +253,38 @@ export function buildAss(opts: {
       const holdEnd = isLast ? Math.min(hardEnd, cue.end + 0.3) : hardEnd;
       const end = Math.min(clipDuration, holdEnd);
       if (end - start < 0.03) continue;
-      const line = `{\\an5\\pos(${posX.toFixed(1)},${posY.toFixed(1)})}${makeLineText(i)}`;
-      events.push(`Dialogue: 0,${assTime(start)},${assTime(end)},Default,,0,0,0,,${line}`);
+      if (start < cueFirstStart) cueFirstStart = start;
+      if (end > cueLastEnd) cueLastEnd = end;
+      // libass uses the font's own metrics for line spacing, which differs from
+      // the preview's CSS line-height. Draw each line as its own centred event
+      // positioned on the shared line-height grid instead of using \N.
+      for (let li = 0; li < lineCount; li++) {
+        const lineWords = lines[li];
+        if (!lineWords.length) continue;
+        const lineY = posY + (li - (lineCount - 1) / 2) * lineHeightPx;
+        const line = `{\\an5\\pos(${posX.toFixed(1)},${lineY.toFixed(1)})}${makeLineText(lineWords, i)}`;
+        cueTextEvents.push(
+          `Dialogue: ${textLayer},${assTime(start)},${assTime(end)},Default,,0,0,0,,${line}`,
+        );
+        if (hasShadow) {
+          const alphaHex = shadowAlphaByte.toString(16).padStart(2, '0').toUpperCase();
+          const shadowLine =
+            `{\\an5\\pos(${(posX + shadowDx).toFixed(1)},${(lineY + shadowDy).toFixed(1)})` +
+            `\\bord0\\shad0\\blur${shadowBlur.toFixed(2)}\\1c&H${shadowColor.slice(-6)}&\\1a&H${alphaHex}&}` +
+            makeShadowLineText(lineWords, i);
+          cueShadowEvents.push(
+            `Dialogue: 0,${assTime(start)},${assTime(end)},Default,,0,0,0,,${shadowLine}`,
+          );
+        }
+      }
     }
+
+    if (style.background && pillLine && cueFirstStart < cueLastEnd) {
+      events.push(
+        `Dialogue: 0,${assTime(cueFirstStart)},${assTime(cueLastEnd)},Default,,0,0,0,,${pillLine}`,
+      );
+    }
+    events.push(...cueShadowEvents, ...cueTextEvents);
   }
 
   const ass = [
@@ -208,7 +307,7 @@ export function buildAss(opts: {
     '',
   ].join('\n');
 
-  return { ass, captions, cueCount: cues.length, events: events.length, fontPx };
+  return { ass, captions, cueCount: cues.length, events: events.length, fontPx: assFontSize };
 }
 
 export function writeAssFile(filePath: string, content: string): void {

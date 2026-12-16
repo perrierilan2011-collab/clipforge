@@ -7,12 +7,15 @@ import { translate, type TranslationKey } from '../shared/i18n';
 import type {
   Clip,
   ClipDetail,
+  ClipStudio,
   ClipUpdatePatch,
   Project,
+  RenderParams,
   SubtitleStyle,
   Transcript,
   WordTiming,
 } from '../shared/types';
+import { normalizeStudio } from '../shared/studio';
 import {
   deleteClipRow,
   getClipRow,
@@ -30,6 +33,8 @@ import { log } from './logger';
 import { broadcast } from './events';
 import { services } from './services';
 import { renderClip } from './pipeline/render';
+import { renderStudio } from './pipeline/studio';
+import { extractThumbnail, probeMedia } from './media-tools';
 import { resolveSubtitleStyle as resolveStyle } from './settings';
 
 function tr(key: TranslationKey, vars?: Record<string, string | number>): string {
@@ -53,6 +58,10 @@ function wordsForRange(transcript: Transcript, start: number, end: number): Word
   return segs.flatMap((s) => s.words ?? []);
 }
 
+export function studioBaseFile(project: Pick<Project, 'workspaceDir'>, clipId: string): string {
+  return path.join(project.workspaceDir, 'studio', clipId, 'base.mp4');
+}
+
 export function getClipDetail(id: string): ClipDetail | null {
   const row = getClipRow(id);
   if (!row) return null;
@@ -60,6 +69,7 @@ export function getClipDetail(id: string): ClipDetail | null {
   const passage = row.passageId ? getPassage(row.passageId) : null;
   const start = passage?.start ?? row.renderParams?.start ?? 0;
   const end = passage?.end ?? row.renderParams?.end ?? start + row.duration;
+  const baseFile = project ? studioBaseFile(project, row.id) : null;
   return {
     ...row,
     passageStart: start,
@@ -67,6 +77,8 @@ export function getClipDetail(id: string): ClipDetail | null {
     projectTitle: project?.title ?? 'ClipForge',
     captions: Array.isArray(row.captions) ? row.captions : [],
     renderParams: row.renderParams ?? null,
+    studio: row.renderParams?.studio ?? null,
+    studioBasePath: baseFile && fs.existsSync(baseFile) ? baseFile : null,
   };
 }
 
@@ -250,16 +262,59 @@ export async function rerenderClip(id: string, opts: RerenderOptions): Promise<C
       signal: opts.signal,
       onProgress: opts.onProgress,
     });
+    const previousStudio = renderParams?.studio ?? null;
+    let nextRenderParams = result.renderParams;
+    let nextDuration = result.duration;
+    let nextSize = result.sizeBytes;
+    if (previousStudio) {
+      try {
+        const basePath = studioBaseFile(project, clip.id);
+        ensureDir(path.dirname(basePath));
+        fs.copyFileSync(outputPath, basePath);
+        const studioRes = await renderStudio({
+          basePath,
+          outputPath,
+          studio: previousStudio,
+          width: result.width,
+          height: result.height,
+          quality: params.quality,
+          title: clip.title || clip.name,
+          workspaceDir: project.workspaceDir,
+          settings,
+          onProgress: opts.onProgress,
+        });
+        nextDuration = studioRes.duration;
+        nextSize = studioRes.sizeBytes;
+        nextRenderParams = { ...result.renderParams, studio: previousStudio };
+      } catch (err) {
+        log('warn', 'studio', 'Could not re-apply studio edits after re-render; keeping base render', err);
+        nextRenderParams = { ...result.renderParams, studio: null };
+        try {
+          fs.rmSync(path.dirname(studioBaseFile(project, clip.id)), { recursive: true, force: true });
+        } catch {
+          // ignore
+        }
+      }
+    } else {
+      // No studio edits on this clip: drop any stale base copy so the next
+      // studio edit starts from the freshly rendered base.
+      try {
+        const staleDir = path.dirname(studioBaseFile(project, clip.id));
+        if (fs.existsSync(staleDir)) fs.rmSync(staleDir, { recursive: true, force: true });
+      } catch {
+        // ignore
+      }
+    }
     updateClip(clip.id, {
-      duration: result.duration,
+      duration: nextDuration,
       width: result.width,
       height: result.height,
       aspect: params.aspect,
       quality: params.quality,
-      sizeBytes: result.sizeBytes,
+      sizeBytes: nextSize,
       thumbnailPath: result.thumbnailPath,
       captions: result.captions,
-      renderParams: result.renderParams,
+      renderParams: nextRenderParams,
       stylePreset: result.subtitleStyle.preset,
       status: 'ready',
       error: null,
@@ -288,6 +343,208 @@ export async function rerenderClip(id: string, opts: RerenderOptions): Promise<C
       // ignore
     }
     throw err;
+  }
+}
+
+export async function applyStudio(
+  id: string,
+  input: ClipStudio,
+  onProgress?: (percent: number) => void,
+): Promise<ClipDetail> {
+  const clip = getClipRow(id);
+  if (!clip) throw new Error(tr('err.noClip'));
+  const project = getProject(clip.projectId);
+  if (!project) throw new Error(tr('err.noProject'));
+  if (!clip.filePath || !fs.existsSync(clip.filePath)) throw new Error(tr('clips.openError'));
+  await services.ensureOperational();
+  const settings = getSettings();
+  const basePath = studioBaseFile(project, clip.id);
+  const hadStudio = !!clip.renderParams?.studio;
+  if (!fs.existsSync(basePath)) {
+    if (hadStudio) {
+      log('warn', 'studio', 'Studio base copy missing while edits exist, rebuilding from current file');
+    }
+    ensureDir(path.dirname(basePath));
+    fs.copyFileSync(clip.filePath, basePath);
+  }
+  const sourceInfo = await probeMedia(basePath);
+  const sourceDuration = sourceInfo.duration > 0 ? sourceInfo.duration : Math.max(0.2, clip.duration);
+  const studio = normalizeStudio(input, sourceDuration);
+  studio.updatedAt = Date.now();
+
+  const outputPath = clip.filePath;
+  const thumbPath = clip.thumbnailPath || path.join(project.workspaceDir, 'thumbs', `${clip.id}.jpg`);
+  const backup = `${outputPath}.studio-bak.mp4`;
+  try {
+    fs.copyFileSync(outputPath, backup);
+  } catch {
+    // ignore
+  }
+  try {
+    const result = await renderStudio({
+      basePath,
+      outputPath,
+      studio,
+      width: clip.width,
+      height: clip.height,
+      quality: clip.quality,
+      title: clip.title || clip.name,
+      workspaceDir: project.workspaceDir,
+      settings,
+      signal: undefined,
+      onProgress,
+    });
+    let thumbOut = clip.thumbnailPath;
+    try {
+      fs.mkdirSync(path.dirname(thumbPath), { recursive: true });
+      const at = Math.max(0.15, Math.min(result.duration * 0.25, result.duration - 0.35));
+      const ok = await extractThumbnail(outputPath, thumbPath, at, undefined, 480);
+      if (ok) thumbOut = thumbPath;
+    } catch {
+      // ignore thumbnail failures
+    }
+    const nextParams = clip.renderParams
+      ? { ...clip.renderParams, studio }
+      : ({
+          sourcePath: project.sourcePath ?? '',
+          sourceWidth: project.width,
+          sourceHeight: project.height,
+          sourceFps: project.fps,
+          start: 0,
+          end: result.duration,
+          aspect: clip.aspect,
+          quality: clip.quality,
+          style: project.params.style,
+          reframe: project.params.reframe,
+          effects: { ...project.params.effects },
+          subtitleStyle: settings.subtitleStyle,
+          subtitlesEnabled: true,
+          outputWidth: result.width,
+          outputHeight: result.height,
+          hasAudio: sourceInfo.hasAudio,
+          edit: null,
+          studio,
+        } as RenderParams);
+    updateClip(clip.id, {
+      duration: result.duration,
+      width: result.width,
+      height: result.height,
+      sizeBytes: result.sizeBytes,
+      thumbnailPath: thumbOut ?? null,
+      renderParams: nextParams,
+      status: 'ready',
+      error: null,
+    });
+    try {
+      if (fs.existsSync(backup)) fs.rmSync(backup, { force: true });
+    } catch {
+      // ignore
+    }
+    broadcast('data:changed', { kind: 'clips', projectId: project.id, clipId: clip.id });
+    broadcast('data:changed', { kind: 'stats' });
+    const detail = getClipDetail(clip.id);
+    if (!detail) throw new Error(tr('err.noClip'));
+    return detail;
+  } catch (err) {
+    try {
+      if (fs.existsSync(backup)) {
+        fs.copyFileSync(backup, outputPath);
+        fs.rmSync(backup, { force: true });
+      }
+    } catch {
+      // ignore
+    }
+    throw err;
+  }
+}
+
+export async function resetStudio(id: string): Promise<ClipDetail> {
+  const clip = getClipRow(id);
+  if (!clip) throw new Error(tr('err.noClip'));
+  const project = getProject(clip.projectId);
+  if (!project) throw new Error(tr('err.noProject'));
+  const basePath = studioBaseFile(project, clip.id);
+  if (!fs.existsSync(basePath)) {
+    // Nothing was ever edited, just clear any stale metadata.
+    if (clip.renderParams?.studio) {
+      updateClip(clip.id, { renderParams: { ...clip.renderParams, studio: null } });
+    }
+    const detail = getClipDetail(clip.id);
+    if (!detail) throw new Error(tr('err.noClip'));
+    return detail;
+  }
+  fs.copyFileSync(basePath, clip.filePath);
+  let duration = clip.duration;
+  let width = clip.width;
+  let height = clip.height;
+  try {
+    const info = await probeMedia(basePath);
+    if (info.duration > 0) duration = info.duration;
+    if (info.width > 0) width = info.width;
+    if (info.height > 0) height = info.height;
+  } catch {
+    // keep previous values
+  }
+  const thumbPath = clip.thumbnailPath || path.join(project.workspaceDir, 'thumbs', `${clip.id}.jpg`);
+  let thumbOut = clip.thumbnailPath;
+  try {
+    fs.mkdirSync(path.dirname(thumbPath), { recursive: true });
+    const at = Math.max(0.15, Math.min(duration * 0.25, duration - 0.35));
+    const ok = await extractThumbnail(clip.filePath, thumbPath, at, undefined, 480);
+    if (ok) thumbOut = thumbPath;
+  } catch {
+    // ignore
+  }
+  updateClip(clip.id, {
+    duration,
+    width,
+    height,
+    sizeBytes: fs.existsSync(clip.filePath) ? fs.statSync(clip.filePath).size : clip.sizeBytes,
+    thumbnailPath: thumbOut ?? null,
+    renderParams: clip.renderParams ? { ...clip.renderParams, studio: null } : null,
+    status: 'ready',
+    error: null,
+  });
+  try {
+    fs.rmSync(path.dirname(basePath), { recursive: true, force: true });
+  } catch {
+    // ignore
+  }
+  broadcast('data:changed', { kind: 'clips', projectId: project.id, clipId: clip.id });
+  broadcast('data:changed', { kind: 'stats' });
+  const detail = getClipDetail(clip.id);
+  if (!detail) throw new Error(tr('err.noClip'));
+  return detail;
+}
+
+export async function pickStudioAudio(clipId: string): Promise<{ path: string; name: string } | null> {
+  const clip = getClipRow(clipId);
+  if (!clip) throw new Error(tr('err.noClip'));
+  const project = getProject(clip.projectId);
+  if (!project) throw new Error(tr('err.noProject'));
+  const result = await dialog.showOpenDialog({
+    title: tr('studio.pickAudioTitle'),
+    properties: ['openFile'],
+    filters: [
+      { name: 'Audio', extensions: ['mp3', 'wav', 'm4a', 'aac', 'ogg', 'flac', 'wma'] },
+      { name: 'Tous les fichiers', extensions: ['*'] },
+    ],
+  });
+  if (result.canceled || !result.filePaths[0]) return null;
+  const source = result.filePaths[0];
+  const name = path.basename(source);
+  // Copy the track inside the project workspace so the cfmedia protocol can
+  // serve it to the studio preview and FFmpeg can read it reliably.
+  const dir = path.join(project.workspaceDir, 'studio', clip.id, 'audio');
+  ensureDir(dir);
+  const ext = path.extname(source).toLowerCase() || '.mp3';
+  const target = path.join(dir, `music-${Date.now()}${ext}`);
+  try {
+    fs.copyFileSync(source, target);
+    return { path: target, name };
+  } catch (err) {
+    log('warn', 'studio', 'Could not copy picked audio track, using source path', err);
+    return { path: source, name };
   }
 }
 

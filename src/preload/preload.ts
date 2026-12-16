@@ -34,6 +34,7 @@ const api: ClipForgeApi = {
     install: (keys) => invoke('deps:install', keys) as Promise<void>,
     cancel: () => invoke('deps:cancel') as Promise<void>,
     openModel: (kind, id) => invoke('deps:open-model', kind, id) as Promise<void>,
+    removeModel: (key) => invoke('deps:remove-model', key) as Promise<any>,
   },
   source: {
     validateYoutube: (url) => invoke('source:validate-youtube', url) as Promise<any>,
@@ -58,9 +59,20 @@ const api: ClipForgeApi = {
     delete: (id) => invoke('clips:delete', id) as Promise<void>,
     regenerate: (id) => invoke('clips:regenerate', id) as Promise<any>,
     updateSubtitles: (id, style) => invoke('clips:update-subtitles', id, style) as Promise<any>,
+    applyStudio: (id, studio) => invoke('clips:apply-studio', id, studio) as Promise<any>,
+    resetStudio: (id) => invoke('clips:reset-studio', id) as Promise<any>,
+    pickStudioAudio: (id) => invoke('clips:pick-audio', id) as Promise<{ path: string; name: string } | null>,
     export: (id) => invoke('clips:export', id) as Promise<any>,
     openFolder: (id) => invoke('clips:open-folder', id) as Promise<void>,
     playExternal: (id) => invoke('clips:play-external', id) as Promise<void>,
+  },
+  fonts: {
+    snapshot: () => invoke('fonts:snapshot') as Promise<any>,
+    install: (selection) => invoke('fonts:install', selection) as Promise<void>,
+    installClipboard: () => invoke('fonts:install-clipboard') as Promise<void>,
+    cancel: () => invoke('fonts:cancel') as Promise<void>,
+    remove: (id) => invoke('fonts:remove', id) as Promise<any>,
+    openFolder: () => invoke('fonts:open-folder') as Promise<void>,
   },
   queue: {
     list: () => invoke('queue:list') as Promise<any>,

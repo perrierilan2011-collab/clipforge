@@ -1,14 +1,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { app, dialog, ipcMain, shell } from 'electron';
+import { app, clipboard, dialog, ipcMain, shell } from 'electron';
 import { translate, type TranslationKey } from '../shared/i18n';
 import type {
+  ClipStudio,
   ClipUpdatePatch,
+  FontInstallSelection,
   NewProjectInput,
   PreviewPayload,
   Settings,
   SubtitleStyle,
 } from '../shared/types';
+import { parseClipboardSelection } from '../shared/fonts-link';
 import { DEFAULT_SUBTITLE_STYLE, WHISPER_MODELS } from '../shared/catalog';
 import { getPaths, ensureDir } from './paths';
 import { getSettings, updateSettings, normalizeSubtitleStyle } from './settings';
@@ -27,15 +30,19 @@ import {
   updateProjectSubtitleStyle,
 } from './project-service';
 import {
+  applyStudio,
   deleteClip,
   exportClip,
   getClipDetail,
   getClips,
   openClipFolder,
+  pickStudioAudio,
   playClipExternal,
   rerenderClip,
+  resetStudio,
   updateClipMetadata,
 } from './clip-service';
+import { fontLibrary } from './fonts';
 import { cleanupTemporaryFiles, getAppInfo, getStats, openLogsFolder } from './system';
 import { checkForUpdates } from './updater';
 import { listProjects } from './db';
@@ -157,6 +164,39 @@ export function registerIpcHandlers(): void {
     ensureDir(p.ollamaModels);
     await shell.openPath(p.ollamaModels);
   });
+  handle('deps:remove-model', (key: string) => {
+    const snapshot = deps.removeModel(String(key ?? ''));
+    broadcast('deps:update', snapshot);
+    broadcast('data:changed', { kind: 'stats' });
+    return snapshot;
+  });
+
+  /* ------------------------------- Fonts ----------------------------- */
+  handle('fonts:snapshot', () => {
+    fontLibrary.init();
+    return fontLibrary.snapshot();
+  });
+  handle('fonts:install', (selection: FontInstallSelection) => {
+    fontLibrary.init();
+    fontLibrary.installSelection(selection ?? {});
+  });
+  handle('fonts:install-clipboard', async () => {
+    fontLibrary.init();
+    const selection = parseClipboardSelection(await clipboard.readText());
+    if (!selection) throw new Error(tr('fonts.clipboardEmpty'));
+    fontLibrary.installSelection(selection);
+  });
+  handle('fonts:cancel', () => {
+    fontLibrary.cancel();
+  });
+  handle('fonts:remove', (id: string) => {
+    fontLibrary.init();
+    return fontLibrary.removeFont(String(id ?? ''));
+  });
+  handle('fonts:open-folder', async () => {
+    const dir = ensureDir(getPaths().fonts);
+    await shell.openPath(dir);
+  });
 
   /* ------------------------------ Source ----------------------------- */
   handle('source:validate-youtube', async (url: string) => {
@@ -214,6 +254,9 @@ export function registerIpcHandlers(): void {
     rerenderClip(String(id), { reason: 'regenerate' }));
   handle('clips:update-subtitles', (id: string, style: SubtitleStyle) =>
     rerenderClip(String(id), { reason: 'subtitles', subtitleStyle: normalizeSubtitleStyle(style, getSettings().subtitleStyle) }));
+  handle('clips:apply-studio', (id: string, studio: ClipStudio) => applyStudio(String(id), studio));
+  handle('clips:reset-studio', (id: string) => resetStudio(String(id)));
+  handle('clips:pick-audio', (id: string) => pickStudioAudio(String(id)));
   handle('clips:export', (id: string) => exportClip(String(id)));
   handle('clips:open-folder', (id: string) => openClipFolder(String(id)));
   handle('clips:play-external', (id: string) => playClipExternal(String(id)));

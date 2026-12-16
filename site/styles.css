@@ -725,22 +725,59 @@ svg {
   line-height: 1.6;
 }
 
-.brand-section {
-  padding-top: 0;
+.fonts-promo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 48px;
+  align-items: center;
 }
 
-.brand-banner {
-  margin: 0;
-  border-radius: 20px;
-  overflow: hidden;
+.fonts-promo h2 {
+  margin-top: 12px;
+  font-size: clamp(28px, 3.5vw, 40px);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+}
+
+.fonts-promo .section-copy {
+  max-width: 580px;
+}
+
+.fonts-promo-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+.fonts-promo-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.fonts-promo-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px;
+  border-radius: 14px;
   border: 1px solid var(--border);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  background: linear-gradient(160deg, rgba(77, 124, 255, 0.1), rgba(255, 255, 255, 0.015) 62%);
 }
 
-.brand-banner img {
-  display: block;
-  width: 100%;
-  height: auto;
+.fonts-promo-stat strong {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.fonts-promo-stat span {
+  color: var(--dim);
+  font-size: 11px;
+  line-height: 1.55;
 }
 
 .install-card {
@@ -935,6 +972,10 @@ svg {
   .install-card {
     position: static;
     max-width: 480px;
+  }
+  .fonts-promo {
+    grid-template-columns: 1fr;
+    gap: 30px;
   }
 }
 

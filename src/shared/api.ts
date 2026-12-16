@@ -3,8 +3,11 @@ import type {
   AppInfo,
   Clip,
   ClipDetail,
+  ClipStudio,
   ClipUpdatePatch,
   DepsSnapshot,
+  FontInstallSelection,
+  FontLibrarySnapshot,
   Locale,
   NewProjectInput,
   Passage,
@@ -57,6 +60,7 @@ export interface ClipForgeApi {
     install(keys: string[]): Promise<void>;
     cancel(): Promise<void>;
     openModel(kind: 'whisper' | 'ollama', id: string): Promise<void>;
+    removeModel(key: string): Promise<DepsSnapshot>;
   };
   source: {
     validateYoutube(url: string): Promise<SourceValidation>;
@@ -84,9 +88,20 @@ export interface ClipForgeApi {
     delete(id: string): Promise<void>;
     regenerate(id: string): Promise<ClipDetail>;
     updateSubtitles(id: string, style: SubtitleStyle): Promise<ClipDetail>;
+    applyStudio(id: string, studio: ClipStudio): Promise<ClipDetail>;
+    resetStudio(id: string): Promise<ClipDetail>;
+    pickStudioAudio(id: string): Promise<{ path: string; name: string } | null>;
     export(id: string): Promise<string | null>;
     openFolder(id: string): Promise<void>;
     playExternal(id: string): Promise<void>;
+  };
+  fonts: {
+    snapshot(): Promise<FontLibrarySnapshot>;
+    install(selection: FontInstallSelection): Promise<void>;
+    installClipboard(): Promise<void>;
+    cancel(): Promise<void>;
+    remove(id: string): Promise<FontLibrarySnapshot>;
+    openFolder(): Promise<void>;
   };
   queue: {
     list(): Promise<QueueTask[]>;
@@ -123,6 +138,7 @@ export const EVENT_CHANNELS = [
   'queue:update',
   'data:changed',
   'social:update',
+  'fonts:update',
   'install:done',
   'toast',
   'navigate',

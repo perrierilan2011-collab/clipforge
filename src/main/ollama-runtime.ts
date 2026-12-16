@@ -162,6 +162,51 @@ export function isOllamaModelInstalled(name: string): boolean {
   }
 }
 
+/** Removes an Ollama model manifest and all blob layers it references. */
+export function deleteOllamaModel(name: string): void {
+  const p = getPaths();
+  const manifestPath = ollamaManifestPath(p.ollamaModels, name);
+  if (!fs.existsSync(manifestPath)) return;
+  const blobsDir = path.join(p.ollamaModels, 'blobs');
+  try {
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as {
+      config?: { digest?: string };
+      layers?: { digest?: string }[];
+    };
+    const digests = new Set<string>();
+    if (manifest.config?.digest) digests.add(manifest.config.digest);
+    for (const layer of manifest.layers ?? []) {
+      if (layer?.digest) digests.add(layer.digest);
+    }
+    for (const digest of digests) {
+      const match = /^sha256:([a-f0-9]+)$/i.exec(digest);
+      if (!match) continue;
+      const blob = path.join(blobsDir, `sha256-${match[1].toLowerCase()}`);
+      if (fs.existsSync(blob)) fs.rmSync(blob, { force: true });
+    }
+  } catch (err) {
+    log('warn', 'ollama', 'Could not parse manifest while deleting model', err);
+  }
+  try {
+    fs.rmSync(manifestPath, { force: true });
+  } catch (err) {
+    log('warn', 'ollama', 'Could not delete model manifest', err);
+  }
+  let dir = path.dirname(manifestPath);
+  for (let depth = 0; depth < 5; depth++) {
+    try {
+      if (fs.existsSync(dir) && fs.readdirSync(dir).length === 0) {
+        fs.rmdirSync(dir);
+        dir = path.dirname(dir);
+      } else {
+        break;
+      }
+    } catch {
+      break;
+    }
+  }
+}
+
 export interface PullProgress {
   status: string;
   completed?: number;

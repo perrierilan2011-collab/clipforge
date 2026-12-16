@@ -9,10 +9,12 @@ import {
   type ReactNode,
 } from 'react';
 import { makeT, type TFunction } from '../../shared/i18n';
+import { loadInstalledFonts } from '../lib/fonts';
 import type {
   AppInfo,
   Clip,
   DepsSnapshot,
+  FontLibrarySnapshot,
   Project,
   QueueTask,
   ServicesState,
@@ -32,7 +34,7 @@ export interface ToastItem {
 
 export interface ClipModalState {
   clipId: string;
-  tab: 'details' | 'subtitles';
+  tab: 'details' | 'subtitles' | 'studio';
   nonce: number;
 }
 
@@ -45,6 +47,7 @@ export interface AppContextValue {
   projects: Project[];
   clips: Clip[];
   social: SocialOverview | null;
+  fonts: FontLibrarySnapshot;
   stats: Stats | null;
   info: AppInfo | null;
   t: TFunction;
@@ -56,7 +59,7 @@ export interface AppContextValue {
   passagesVersion: number;
   navigate: (page: Page, projectId?: string) => void;
   openProject: (projectId: string) => void;
-  openClip: (clipId: string, tab?: 'details' | 'subtitles') => void;
+  openClip: (clipId: string, tab?: 'details' | 'subtitles' | 'studio') => void;
   closeClip: () => void;
   setSetupOpen: (open: boolean) => void;
   pushToast: (kind: ToastItem['kind'], title: string, message?: string) => void;
@@ -68,6 +71,7 @@ export interface AppContextValue {
   refreshProjects: () => Promise<void>;
   refreshClips: () => Promise<void>;
   refreshSocial: () => Promise<void>;
+  refreshFonts: () => Promise<void>;
   refreshStats: () => Promise<void>;
   saveSettings: (patch: Partial<Settings>, options?: { silent?: boolean; toastTitle?: string; toastMessage?: string }) => Promise<Settings | null>;
   startServices: () => Promise<void>;
@@ -85,6 +89,20 @@ const defaultServices: ServicesState = {
   ytdlp: { state: 'idle', detail: '' },
   hwEncoder: null,
   updatedAt: 0,
+};
+
+const defaultFonts: FontLibrarySnapshot = {
+  installed: [],
+  state: {
+    installing: false,
+    total: 0,
+    completed: 0,
+    failed: 0,
+    currentFamily: null,
+    downloadedBytes: 0,
+    totalBytes: 0,
+  },
+  catalogCount: 0,
 };
 
 const defaultDeps: DepsSnapshot = {
@@ -172,6 +190,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [projects, setProjects] = useState<Project[]>([]);
   const [clips, setClips] = useState<Clip[]>([]);
   const [social, setSocial] = useState<SocialOverview | null>(null);
+  const [fonts, setFonts] = useState<FontLibrarySnapshot>(defaultFonts);
   const [stats, setStats] = useState<Stats | null>(null);
   const [info, setInfo] = useState<AppInfo | null>(null);
   const [page, setPage] = useState<Page>('home');
@@ -267,6 +286,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const refreshFonts = useCallback(async () => {
+    try {
+      const snapshot = await window.clipforge.fonts.snapshot();
+      setFonts(snapshot);
+      void loadInstalledFonts(snapshot.installed);
+    } catch {
+      // ignore
+    }
+  }, []);
+
   const refreshStats = useCallback(async () => {
     try {
       setStats(await window.clipforge.app.stats());
@@ -283,13 +312,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const s = await window.clipforge.settings.get();
         if (cancelled) return;
         setSettings(s);
-        const [servicesState, depsSnap, queueList, projectList, clipList, socialOverview, statsVal, infoVal] = await Promise.all([
+        const [servicesState, depsSnap, queueList, projectList, clipList, socialOverview, fontsSnap, statsVal, infoVal] = await Promise.all([
           window.clipforge.services.getState().catch(() => defaultServices),
           window.clipforge.deps.snapshot().catch(() => defaultDeps),
           window.clipforge.queue.list().catch(() => []),
           window.clipforge.projects.list().catch(() => []),
           window.clipforge.clips.list().catch(() => []),
           window.clipforge.social.overview().catch(() => null),
+          window.clipforge.fonts.snapshot().catch(() => defaultFonts),
           window.clipforge.app.stats().catch(() => null),
           window.clipforge.app.info().catch(() => null),
         ]);
@@ -300,6 +330,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setProjects(projectList);
         setClips(clipList);
         setSocial(socialOverview);
+        setFonts(fontsSnap);
+        void loadInstalledFonts(fontsSnap.installed);
         setStats(statsVal);
         setInfo(infoVal);
       } catch {
@@ -342,6 +374,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     );
     unsubs.push(
       api.on('social:update', (overview) => setSocial(overview)),
+    );
+    unsubs.push(
+      api.on('fonts:update', (snapshot) => {
+        setFonts(snapshot);
+        void loadInstalledFonts(snapshot.installed);
+      }),
     );
     unsubs.push(
       api.on('data:changed', (evt) => {
@@ -403,7 +441,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setPage('project');
   }, []);
 
-  const openClip = useCallback((clipId: string, tab: 'details' | 'subtitles' = 'details') => {
+  const openClip = useCallback((clipId: string, tab: 'details' | 'subtitles' | 'studio' = 'details') => {
     setClipModal((prev) => ({ clipId, tab, nonce: (prev?.nonce ?? 0) + 1 }));
   }, []);
 
@@ -463,6 +501,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       projects,
       clips,
       social,
+      fonts,
       stats,
       info,
       t,
@@ -486,6 +525,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       refreshProjects,
       refreshClips,
       refreshSocial,
+      refreshFonts,
       refreshStats,
       saveSettings,
       startServices,
@@ -501,6 +541,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       projects,
       clips,
       social,
+      fonts,
       stats,
       info,
       t,
@@ -524,6 +565,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       refreshProjects,
       refreshClips,
       refreshSocial,
+      refreshFonts,
       refreshStats,
       saveSettings,
       startServices,

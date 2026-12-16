@@ -1,23 +1,149 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeft,
   ArrowRight,
+  Award,
   Check,
   CheckCircle2,
+  Cpu,
   DownloadCloud,
-  HardDriveDownload,
+  Film,
+  Gauge,
   Languages,
   Loader2,
+  Rocket,
   ShieldCheck,
   Sparkles,
   Wand2,
   X,
+  Zap,
 } from 'lucide-react';
 import { formatBytes } from '../../shared/catalog';
+import type { Quality, WhisperModelId } from '../../shared/types';
 import { useApp } from '../state/AppContext';
 import { errorText } from '../lib/helpers';
-import { Modal, ProgressBar, Spinner, Toggle } from './ui';
+import { Modal, ProgressBar, Spinner } from './ui';
 
-const COMPONENT_ORDER = ['ffmpeg', 'ytdlp', 'python', 'whisper', 'ollama'] as const;
+type WizardStep = 'welcome' | 'profile' | 'quality' | 'review' | 'installing' | 'done';
+type ProfileId = 'balanced' | 'fast' | 'max' | 'local';
+
+interface SetupProfile {
+  id: ProfileId;
+  icon: typeof Sparkles;
+  whisperModel: WhisperModelId;
+  ollamaModel: string;
+  ollamaEnabled: boolean;
+  recommended?: boolean;
+  nameKey: string;
+  descKey: string;
+  tagKey: string;
+}
+
+const PROFILES: SetupProfile[] = [
+  {
+    id: 'balanced',
+    icon: Sparkles,
+    whisperModel: 'small',
+    ollamaModel: 'qwen2.5:3b',
+    ollamaEnabled: true,
+    recommended: true,
+    nameKey: 'setup.profile.balanced',
+    descKey: 'setup.profile.balancedDesc',
+    tagKey: 'setup.profile.balancedTag',
+  },
+  {
+    id: 'fast',
+    icon: Zap,
+    whisperModel: 'base',
+    ollamaModel: 'qwen2.5:1.5b',
+    ollamaEnabled: true,
+    nameKey: 'setup.profile.fast',
+    descKey: 'setup.profile.fastDesc',
+    tagKey: 'setup.profile.fastTag',
+  },
+  {
+    id: 'max',
+    icon: Award,
+    whisperModel: 'large-v3',
+    ollamaModel: 'mistral:7b',
+    ollamaEnabled: true,
+    nameKey: 'setup.profile.max',
+    descKey: 'setup.profile.maxDesc',
+    tagKey: 'setup.profile.maxTag',
+  },
+  {
+    id: 'local',
+    icon: Cpu,
+    whisperModel: 'small',
+    ollamaModel: 'qwen2.5:3b',
+    ollamaEnabled: false,
+    nameKey: 'setup.profile.local',
+    descKey: 'setup.profile.localDesc',
+    tagKey: 'setup.profile.localTag',
+  },
+];
+
+const QUALITY_OPTIONS: { id: Quality; icon: typeof Gauge; nameKey: string; descKey: string; sizeKey: string }[] = [
+  {
+    id: '720p',
+    icon: Gauge,
+    nameKey: 'setup.quality.720p',
+    descKey: 'setup.quality.720pDesc',
+    sizeKey: 'setup.quality.720pSize',
+  },
+  {
+    id: '1080p',
+    icon: Film,
+    nameKey: 'setup.quality.1080p',
+    descKey: 'setup.quality.1080pDesc',
+    sizeKey: 'setup.quality.1080pSize',
+  },
+  {
+    id: 'original',
+    icon: Rocket,
+    nameKey: 'setup.quality.original',
+    descKey: 'setup.quality.originalDesc',
+    sizeKey: 'setup.quality.originalSize',
+  },
+];
+
+const WHISPER_FALLBACK: Record<string, number> = {
+  tiny: 75_500_000,
+  base: 145_000_000,
+  small: 484_000_000,
+  medium: 1_530_000_000,
+  'large-v3': 3_090_000_000,
+};
+const OLLAMA_FALLBACK: Record<string, number> = {
+  'qwen2.5:0.5b': 397_000_000,
+  'qwen2.5:1.5b': 986_000_000,
+  'qwen2.5:3b': 1_900_000_000,
+  'llama3.2:1b': 1_300_000_000,
+  'llama3.2:3b': 2_000_000_000,
+  'gemma2:2b': 1_600_000_000,
+  'mistral:7b': 4_100_000_000,
+};
+
+const BASE_COMPONENTS = ['ffmpeg', 'ytdlp', 'python', 'whisper'] as const;
+const CORE_DOWNLOAD_BYTES = 320_000_000;
+const OLLAMA_BINARY_BYTES = 1_770_000_000;
+
+function detectProfile(settings: { whisperModel: WhisperModelId; ollamaModel: string; ollamaEnabled: boolean }): ProfileId {
+  if (!settings.ollamaEnabled) return 'local';
+  const match = PROFILES.find(
+    (profile) =>
+      profile.ollamaEnabled &&
+      profile.whisperModel === settings.whisperModel &&
+      profile.ollamaModel === settings.ollamaModel,
+  );
+  return match?.id ?? 'balanced';
+}
+
+function keysForProfile(profile: SetupProfile): string[] {
+  const keys: string[] = [...BASE_COMPONENTS, `whisperModel:${profile.whisperModel}`];
+  if (profile.ollamaEnabled) keys.push('ollama', `ollamaModel:${profile.ollamaModel}`);
+  return keys;
+}
 
 export function SetupWizard() {
   const {
@@ -32,21 +158,16 @@ export function SetupWizard() {
     refreshDeps,
     info,
   } = useApp();
-  const [step, setStep] = useState<'welcome' | 'installing' | 'done'>('welcome');
-  const [includeOllama, setIncludeOllama] = useState(settings.ollamaEnabled);
+  const [step, setStep] = useState<WizardStep>('welcome');
+  const [profileId, setProfileId] = useState<ProfileId>(() => detectProfile(settings));
+  const [quality, setQuality] = useState<Quality>(settings.exportQuality);
+  const [pendingKeys, setPendingKeys] = useState<string[]>([]);
   const [starting, setStarting] = useState(false);
   const wasInstalling = useRef(false);
   const completedRef = useRef(false);
 
-  const blockingKeys = useMemo(
-    () => ['ffmpeg', 'ytdlp', 'python', 'whisper', `whisperModel:${settings.whisperModel}`],
-    [settings.whisperModel],
-  );
-  const optionalKeys = useMemo(
-    () => (includeOllama ? ['ollama', `ollamaModel:${settings.ollamaModel}`] : []),
-    [settings.ollamaModel, includeOllama],
-  );
-  const requiredKeys = useMemo(() => [...blockingKeys, ...optionalKeys], [blockingKeys, optionalKeys]);
+  const profile = PROFILES.find((p) => p.id === profileId) ?? PROFILES[0];
+  const requiredKeys = useMemo(() => keysForProfile(profile), [profile]);
 
   const componentReady = (id: string): boolean => {
     if (id.startsWith('whisperModel:')) {
@@ -60,25 +181,31 @@ export function SetupWizard() {
     return deps.components.find((c) => c.id === id)?.status === 'ready';
   };
 
-  const missingBlocking = blockingKeys.filter((key) => !componentReady(key));
-  const missingOptional = optionalKeys.filter((key) => !componentReady(key));
-  const missingKeys = [...missingBlocking, ...missingOptional];
-  const allReady = missingBlocking.length === 0;
+  const missingKeys = useMemo(
+    () => requiredKeys.filter((key) => !componentReady(key)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [requiredKeys, deps],
+  );
+  const allReady = missingKeys.length === 0;
 
-  const totalSize = useMemo(() => {
-    const whisper = deps.whisperModels.find((m) => m.id === settings.whisperModel)?.sizeBytes ?? 484_000_000;
-    const ollamaModel = deps.ollamaModels.find((m) => m.id === settings.ollamaModel)?.sizeBytes ?? 1_900_000_000;
-    let size = whisper + 320_000_000;
-    if (includeOllama) size += ollamaModel + 1_770_000_000;
-    // Subtract already installed models to display remaining download size.
-    if (deps.whisperModels.find((m) => m.id === settings.whisperModel)?.installed) size -= whisper;
-    if (!includeOllama) {
-      // no Ollama
-    } else if (deps.ollamaModels.find((m) => m.id === settings.ollamaModel)?.installed) {
-      size -= ollamaModel;
+  const profileSize = (target: SetupProfile): number => {
+    let size = 0;
+    if (BASE_COMPONENTS.some((id) => !componentReady(id))) size += CORE_DOWNLOAD_BYTES;
+    if (!componentReady(`whisperModel:${target.whisperModel}`)) {
+      const entry = deps.whisperModels.find((m) => m.id === target.whisperModel);
+      size += entry?.sizeBytes ?? WHISPER_FALLBACK[target.whisperModel] ?? 484_000_000;
+    }
+    if (target.ollamaEnabled) {
+      if (!componentReady('ollama')) size += OLLAMA_BINARY_BYTES;
+      if (!componentReady(`ollamaModel:${target.ollamaModel}`)) {
+        const entry = deps.ollamaModels.find((m) => m.id === target.ollamaModel);
+        size += entry?.sizeBytes ?? OLLAMA_FALLBACK[target.ollamaModel] ?? 1_900_000_000;
+      }
     }
     return Math.max(0, size);
-  }, [deps, settings.whisperModel, settings.ollamaModel, includeOllama]);
+  };
+
+  const selectedSize = profileSize(profile);
 
   // React to install completion
   useEffect(() => {
@@ -86,6 +213,7 @@ export function SetupWizard() {
       if (deps.installing) {
         wasInstalling.current = true;
       } else if (wasInstalling.current) {
+        wasInstalling.current = false;
         setStep('done');
       }
     }
@@ -96,9 +224,13 @@ export function SetupWizard() {
     if (deps.installing) {
       setStep('installing');
       wasInstalling.current = true;
-    } else if (step === 'welcome' && allReady) {
-      // keep welcome: user still sees "everything ready"
+      return;
     }
+    completedRef.current = false;
+    wasInstalling.current = false;
+    setStep('welcome');
+    setProfileId(detectProfile(settings));
+    setQuality(settings.exportQuality);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setupOpen]);
 
@@ -107,28 +239,61 @@ export function SetupWizard() {
     if (step !== 'done' || completedRef.current) return;
     if (!allReady) return;
     completedRef.current = true;
-    void saveSettings({ setupCompleted: true, ollamaEnabled: includeOllama }, { silent: true });
-  }, [step, allReady, includeOllama, saveSettings]);
+    void saveSettings(
+      {
+        setupCompleted: true,
+        ollamaEnabled: profile.ollamaEnabled,
+        whisperModel: profile.whisperModel,
+        ollamaModel: profile.ollamaModel,
+        exportQuality: quality,
+      },
+      { silent: true },
+    );
+  }, [step, allReady, profile, quality, saveSettings]);
 
   if (!setupOpen) return null;
 
-  const install = async () => {
-    if (allReady && missingOptional.length === 0) {
+  const applyChoices = async () => {
+    await saveSettings(
+      {
+        ollamaEnabled: profile.ollamaEnabled,
+        whisperModel: profile.whisperModel,
+        ollamaModel: profile.ollamaModel,
+        exportQuality: quality,
+      },
+      { silent: true },
+    );
+  };
+
+  const startInstall = async () => {
+    await applyChoices();
+    if (allReady) {
       await finish(false);
       return;
     }
     try {
+      const keys = missingKeys.length ? missingKeys : requiredKeys;
+      setPendingKeys(keys);
       setStep('installing');
-      await window.clipforge.deps.install(missingKeys.length ? missingKeys : requiredKeys);
+      await window.clipforge.deps.install(keys);
     } catch (err) {
       pushToast('error', t('common.error'), errorText(err));
-      setStep('welcome');
+      setStep('review');
     }
   };
 
   const finish = async (launchServices: boolean) => {
     if (launchServices) setStarting(true);
-    await saveSettings({ setupCompleted: true, ollamaEnabled: includeOllama }, { silent: true });
+    await saveSettings(
+      {
+        setupCompleted: true,
+        ollamaEnabled: profile.ollamaEnabled,
+        whisperModel: profile.whisperModel,
+        ollamaModel: profile.ollamaModel,
+        exportQuality: quality,
+      },
+      { silent: true },
+    );
     if (launchServices) await startServices();
     setStarting(false);
     setSetupOpen(false);
@@ -141,55 +306,142 @@ export function SetupWizard() {
       // ignore
     }
     await refreshDeps();
-    setStep('welcome');
+    setStep('review');
   };
 
   const queueRunning = deps.installQueue.some((task) => task.status === 'running' || task.status === 'pending');
   const failedTasks = deps.installQueue.filter((task) => task.status === 'error');
   const allQueueDone = deps.installQueue.length > 0 && !queueRunning;
+  const displayedQueue = deps.installQueue.length
+    ? deps.installQueue
+    : pendingKeys.map((key) => ({
+        key,
+        label: key,
+        status: 'pending' as const,
+        progress: 0,
+        progressLabel: null,
+        error: null,
+      }));
+
+  const selectedProfileLabel = t(profile.nameKey as any);
+
+  const stepTitles: Record<WizardStep, string> = {
+    welcome: t('setup.welcome'),
+    profile: t('setup.profileTitle'),
+    quality: t('setup.qualityTitle'),
+    review: t('setup.reviewTitle'),
+    installing: t('setup.installing'),
+    done: allReady ? t('setup.done') : t('setup.partial'),
+  };
+  const stepSubtitles: Record<WizardStep, string> = {
+    welcome: t('setup.badge'),
+    profile: t('setup.profileSubtitle'),
+    quality: t('setup.qualitySubtitle'),
+    review: t('setup.reviewSubtitle'),
+    installing: t('setup.installingDesc'),
+    done: allReady ? t('setup.doneDesc') : t('setup.partialDesc'),
+  };
+
+  const showSteps = step === 'welcome' || step === 'profile' || step === 'quality' || step === 'review';
+  const currentStepIndex = step === 'welcome' ? 0 : step === 'profile' ? 1 : step === 'quality' ? 2 : 3;
+
+  const footer =
+    step === 'welcome' ? (
+      <div className="setup-foot">
+        <button type="button" className="btn btn-ghost" onClick={() => setSetupOpen(false)}>
+          {t('setup.later')}
+        </button>
+        <button type="button" className="btn btn-primary" onClick={() => setStep('profile')}>
+          {t('setup.configure')}
+          <ArrowRight size={16} />
+        </button>
+      </div>
+    ) : step === 'profile' ? (
+      <div className="setup-foot">
+        <button type="button" className="btn btn-ghost" onClick={() => setStep('welcome')}>
+          <ArrowLeft size={16} />
+          {t('common.back')}
+        </button>
+        <button type="button" className="btn btn-primary" onClick={() => setStep('quality')}>
+          {t('common.next')}
+          <ArrowRight size={16} />
+        </button>
+      </div>
+    ) : step === 'quality' ? (
+      <div className="setup-foot">
+        <button type="button" className="btn btn-ghost" onClick={() => setStep('profile')}>
+          <ArrowLeft size={16} />
+          {t('common.back')}
+        </button>
+        <button type="button" className="btn btn-primary" onClick={() => setStep('review')}>
+          {t('common.next')}
+          <ArrowRight size={16} />
+        </button>
+      </div>
+    ) : step === 'review' ? (
+      <div className="setup-foot">
+        <button type="button" className="btn btn-ghost" onClick={() => setStep('quality')}>
+          <ArrowLeft size={16} />
+          {t('common.back')}
+        </button>
+        <button type="button" className="btn btn-primary" onClick={() => void startInstall()}>
+          {allReady ? <CheckCircle2 size={17} /> : <DownloadCloud size={17} />}
+          {allReady ? t('setup.finish') : t('setup.start')}
+          <ArrowRight size={16} />
+        </button>
+      </div>
+    ) : step === 'installing' ? (
+      <div className="setup-foot">
+        <button type="button" className="btn btn-ghost" onClick={() => void cancelInstall()} disabled={!deps.installing}>
+          {t('deps.cancel')}
+        </button>
+        <div className="setup-install-hint">{t('deps.backgroundHint')}</div>
+      </div>
+    ) : (
+      <div className="setup-foot">
+        <button type="button" className="btn btn-ghost" onClick={() => void finish(false)}>
+          {t('setup.close')}
+        </button>
+        <button type="button" className="btn btn-primary" onClick={() => void finish(true)} disabled={starting || !allReady}>
+          {starting ? <Spinner size={16} /> : <Sparkles size={16} />}
+          {t('setup.startServices')}
+        </button>
+      </div>
+    );
 
   return (
     <Modal
       open
       size="lg"
       icon={<Wand2 size={20} />}
-      title={step === 'welcome' ? t('setup.welcome') : step === 'installing' ? t('setup.installing') : allReady ? t('setup.done') : t('setup.partial')}
-      subtitle={step === 'welcome' ? t('setup.badge') : step === 'installing' ? t('setup.installingDesc') : allReady ? t('setup.doneDesc') : t('setup.partialDesc')}
+      title={stepTitles[step]}
+      subtitle={stepSubtitles[step]}
       onClose={() => setSetupOpen(false)}
       closeOnBackdrop={step !== 'installing'}
       bodyClassName="setup-body"
-      footer={
-        step === 'welcome' ? (
-          <div className="setup-foot">
-            <button type="button" className="btn btn-ghost" onClick={() => setSetupOpen(false)}>
-              {t('setup.later')}
-            </button>
-            <button type="button" className="btn btn-primary" onClick={() => (allReady ? void finish(false) : void install())}>
-              {allReady ? <CheckCircle2 size={17} /> : <DownloadCloud size={17} />}
-              {allReady ? t('setup.finish') : t('setup.start')}
-              <ArrowRight size={16} />
-            </button>
-          </div>
-        ) : step === 'installing' ? (
-          <div className="setup-foot">
-            <button type="button" className="btn btn-ghost" onClick={() => void cancelInstall()} disabled={!deps.installing}>
-              {t('deps.cancel')}
-            </button>
-            <div className="setup-install-hint">{t('deps.backgroundHint')}</div>
-          </div>
-        ) : (
-          <div className="setup-foot">
-            <button type="button" className="btn btn-ghost" onClick={() => void finish(false)}>
-              {t('setup.close')}
-            </button>
-            <button type="button" className="btn btn-primary" onClick={() => void finish(true)} disabled={starting || !allReady}>
-              {starting ? <Spinner size={16} /> : <Sparkles size={16} />}
-              {t('setup.startServices')}
-            </button>
-          </div>
-        )
-      }
+      footer={footer}
     >
+      {showSteps && (
+        <div className="setup-steps">
+          {[
+            t('setup.step.welcome'),
+            t('setup.step.profile'),
+            t('setup.step.quality'),
+            t('setup.step.review'),
+          ].map((label, index) => (
+            <div
+              key={label}
+              className={`setup-step ${index === currentStepIndex ? 'is-active' : ''} ${
+                index < currentStepIndex ? 'is-done' : ''
+              }`}
+            >
+              <span className="setup-step-num">{index < currentStepIndex ? <Check size={11} strokeWidth={3} /> : index + 1}</span>
+              <span>{label}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
       {step === 'welcome' && (
         <div className="setup-welcome">
           <div className="setup-hero">
@@ -223,7 +475,7 @@ export function SetupWizard() {
                 <ShieldCheck size={15} /> {t('setup.featuresLocal')}
               </span>
               <span>
-                <HardDriveDownload size={15} /> {t('setup.featuresAuto')}
+                <Cpu size={15} /> {t('setup.featuresAuto')}
               </span>
               <span>
                 <Languages size={15} /> {t('setup.featuresBackground')}
@@ -231,50 +483,169 @@ export function SetupWizard() {
             </div>
           </div>
 
+          <div className="setup-welcome-grid">
+            <div className="setup-info-card">
+              <Sparkles size={18} />
+              <div>
+                <strong>{t('setup.welcomeCard1Title')}</strong>
+                <span>{t('setup.welcomeCard1Desc')}</span>
+              </div>
+            </div>
+            <div className="setup-info-card">
+              <Gauge size={18} />
+              <div>
+                <strong>{t('setup.welcomeCard2Title')}</strong>
+                <span>{t('setup.welcomeCard2Desc')}</span>
+              </div>
+            </div>
+            <div className="setup-info-card">
+              <DownloadCloud size={18} />
+              <div>
+                <strong>{t('setup.welcomeCard3Title')}</strong>
+                <span>{t('setup.welcomeCard3Desc')}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {step === 'profile' && (
+        <div className="setup-step-body">
+          <div className="setup-choice-grid is-profiles">
+            {PROFILES.map((item) => {
+              const Icon = item.icon;
+              const active = profileId === item.id;
+              const size = profileSize(item);
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`setup-choice-card ${active ? 'is-active' : ''}`}
+                  onClick={() => setProfileId(item.id)}
+                >
+                  <span className="setup-choice-check">{active && <Check size={12} strokeWidth={3} />}</span>
+                  <span className="setup-choice-icon">
+                    <Icon size={18} />
+                  </span>
+                  <span className="setup-choice-name">
+                    {t(item.nameKey as any)}
+                    {item.recommended && <em>{t('setup.recommendedChoice')}</em>}
+                  </span>
+                  <span className="setup-choice-desc">{t(item.descKey as any)}</span>
+                  <span className="setup-choice-models">
+                    {item.ollamaEnabled
+                      ? `Whisper ${item.whisperModel} · ${item.ollamaModel}`
+                      : `Whisper ${item.whisperModel} · ${t('setup.noAnalysisAi')}`}
+                  </span>
+                  <span className="setup-choice-size">
+                    <DownloadCloud size={12} />
+                    {size > 0
+                      ? t('setup.downloadSize', { size: formatBytes(size, settings.language) })
+                      : t('setup.alreadyReady')}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="setup-size-hint">{t('setup.profileHint')}</p>
+        </div>
+      )}
+
+      {step === 'quality' && (
+        <div className="setup-step-body">
+          <div className="setup-choice-grid is-quality">
+            {QUALITY_OPTIONS.map((item) => {
+              const Icon = item.icon;
+              const active = quality === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`setup-choice-card ${active ? 'is-active' : ''}`}
+                  onClick={() => setQuality(item.id)}
+                >
+                  <span className="setup-choice-check">{active && <Check size={12} strokeWidth={3} />}</span>
+                  <span className="setup-choice-icon">
+                    <Icon size={18} />
+                  </span>
+                  <span className="setup-choice-name">
+                    {t(item.nameKey as any)}
+                    {item.id === 'original' && <em>{t('setup.maxQualityTag')}</em>}
+                  </span>
+                  <span className="setup-choice-desc">{t(item.descKey as any)}</span>
+                  <span className="setup-choice-size is-storage">{t(item.sizeKey as any)}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="setup-quality-note">
+            <ShieldCheck size={15} />
+            <span>{t('setup.qualityHint')}</span>
+          </div>
+        </div>
+      )}
+
+      {step === 'review' && (
+        <div className="setup-step-body">
+          <div className="setup-review-grid">
+            <div className="setup-review-card">
+              <span className="setup-review-label">{t('setup.reviewProfile')}</span>
+              <strong>{selectedProfileLabel}</strong>
+              <span>
+                {profile.ollamaEnabled
+                  ? `Whisper ${profile.whisperModel} · ${profile.ollamaModel}`
+                  : `Whisper ${profile.whisperModel} · ${t('setup.noAnalysisAi')}`}
+              </span>
+            </div>
+            <div className="setup-review-card">
+              <span className="setup-review-label">{t('setup.reviewQuality')}</span>
+              <strong>{t(QUALITY_OPTIONS.find((q) => q.id === quality)?.nameKey as any)}</strong>
+              <span>{t(QUALITY_OPTIONS.find((q) => q.id === quality)?.sizeKey as any)}</span>
+            </div>
+            <div className="setup-review-card">
+              <span className="setup-review-label">{t('setup.reviewDownload')}</span>
+              <strong>{selectedSize > 0 ? formatBytes(selectedSize, settings.language) : t('setup.alreadyReady')}</strong>
+              <span>{t('setup.reviewDownloadHint')}</span>
+            </div>
+          </div>
+
           <div className="setup-components">
             <div className="setup-components-head">
               <h4>{t('setup.components')}</h4>
-              <span>{t('setup.totalSize', { size: formatBytes(totalSize, settings.language) })}</span>
+              <span>{t('setup.readyCount', { ready: requiredKeys.length - missingKeys.length, total: requiredKeys.length })}</span>
             </div>
             <div className="setup-component-list">
-              {COMPONENT_ORDER.filter((id) => id !== 'ollama').map((id) => {
-                const dep = deps.components.find((c) => c.id === id);
-                const ready = dep?.status === 'ready';
+              {requiredKeys.map((key) => {
+                const ready = componentReady(key);
+                let title = key;
+                let desc = '';
+                if (key.startsWith('whisperModel:')) {
+                  const id = key.slice('whisperModel:'.length);
+                  title = `${t('dep.whisperModel')} · ${id}`;
+                  desc = t('dep.whisperModel.desc');
+                } else if (key.startsWith('ollamaModel:')) {
+                  const id = key.slice('ollamaModel:'.length);
+                  title = `${t('dep.ollamaModel')} · ${id}`;
+                  desc = t('setup.ollamaModelDesc');
+                } else {
+                  title = t(`dep.${key}` as any);
+                  desc = t(`dep.${key}.desc` as any);
+                }
                 return (
-                  <div key={id} className={`setup-component ${ready ? 'is-ready' : ''}`}>
-                    <span className={`dep-state ${ready ? 'is-ready' : ''}`}>{ready ? <Check size={13} /> : <DownloadCloud size={13} />}</span>
+                  <div key={key} className={`setup-component ${ready ? 'is-ready' : ''}`}>
+                    <span className={`dep-state ${ready ? 'is-ready' : ''}`}>
+                      {ready ? <Check size={13} /> : <DownloadCloud size={13} />}
+                    </span>
                     <div className="setup-component-text">
-                      <div>{t(`dep.${id}` as any)}</div>
-                      <span>{t(`dep.${id}.desc` as any)}</span>
+                      <div>{title}</div>
+                      <span>{desc}</span>
                     </div>
-                    <span className={`setup-tag ${ready ? 'ready' : 'req'}`}>{ready ? t('dep.installed') : t('setup.required')}</span>
+                    <span className={`setup-tag ${ready ? 'ready' : 'req'}`}>
+                      {ready ? t('dep.installed') : t('setup.required')}
+                    </span>
                   </div>
                 );
               })}
-              <div className={`setup-component ${deps.whisperModels.find((m) => m.id === settings.whisperModel)?.installed ? 'is-ready' : ''}`}>
-                <span className="dep-state">
-                  <DownloadCloud size={13} />
-                </span>
-                <div className="setup-component-text">
-                  <div>
-                    {t('dep.whisperModel')} · {settings.whisperModel}
-                  </div>
-                  <span>{t('dep.whisperModel.desc')}</span>
-                </div>
-                <span className="setup-tag req">{t('setup.required')}</span>
-              </div>
-              <div className={`setup-component setup-optional ${includeOllama ? 'is-ready' : ''}`}>
-                <span className="dep-state">
-                  {includeOllama ? <Sparkles size={13} /> : <X size={13} />}
-                </span>
-                <div className="setup-component-text">
-                  <div>
-                    {t('dep.ollama')} + {settings.ollamaModel}
-                  </div>
-                  <span>{t('setup.ollamaToggleDesc')}</span>
-                </div>
-                <Toggle checked={includeOllama} onChange={setIncludeOllama} />
-              </div>
             </div>
             <p className="setup-size-hint">{t('deps.sizeHint')}</p>
           </div>
@@ -293,14 +664,7 @@ export function SetupWizard() {
             </div>
           </div>
           <div className="install-list">
-            {(deps.installQueue.length ? deps.installQueue : requiredKeys.map((key) => ({
-              key,
-              label: key,
-              status: 'pending' as const,
-              progress: 0,
-              progressLabel: null,
-              error: null,
-            }))).map((task) => (
+            {displayedQueue.map((task) => (
               <div key={task.key} className={`install-row is-${task.status}`}>
                 <span className="install-state">
                   {task.status === 'done' ? (
@@ -326,7 +690,16 @@ export function SetupWizard() {
                     tone={task.status === 'error' ? 'red' : task.status === 'done' ? 'green' : 'violet'}
                   />
                   <div className="install-detail">
-                    {task.error ? <span className="text-danger">{task.error}</span> : task.progressLabel ?? (task.status === 'pending' ? t('deps.pending') : task.status === 'done' ? t('deps.done') : '')}
+                    {task.error ? (
+                      <span className="text-danger">{task.error}</span>
+                    ) : (
+                      task.progressLabel ??
+                      (task.status === 'pending'
+                        ? t('deps.pending')
+                        : task.status === 'done'
+                          ? t('deps.done')
+                          : '')
+                    )}
                   </div>
                 </div>
               </div>
@@ -358,7 +731,7 @@ export function SetupWizard() {
             </div>
           )}
           <div className="setup-version">
-            {(info?.version ?? '1.0.0')} · {settings.whisperModel.toUpperCase()} · {settings.ollamaModel}
+            {info?.version ?? '1.0.0'} · {selectedProfileLabel} · {quality}
           </div>
         </div>
       )}

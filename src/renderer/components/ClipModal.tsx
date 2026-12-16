@@ -10,6 +10,7 @@ import {
   Play,
   RefreshCw,
   Save,
+  Scissors,
   Share2,
   Trash2,
   X,
@@ -22,6 +23,7 @@ import { useApp } from '../state/AppContext';
 import { errorText, formatDate } from '../lib/helpers';
 import { ConfirmDialog, Modal, Segmented, Spinner, StatusBadge } from './ui';
 import { SubtitleEditor, SubtitlePreview } from './SubtitlePreview';
+import { StudioEditor } from './StudioEditor';
 
 export function ClipModal() {
   const {
@@ -41,7 +43,7 @@ export function ClipModal() {
   const [detail, setDetail] = useState<ClipDetail | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<'details' | 'subtitles' | 'publish'>('details');
+  const [tab, setTab] = useState<'details' | 'subtitles' | 'studio' | 'publish'>('details');
   const [publishSelection, setPublishSelection] = useState<string[]>([]);
   const [publishing, setPublishing] = useState(false);
   const [draftStyle, setDraftStyle] = useState<SubtitleStyle>(settings.subtitleStyle);
@@ -247,6 +249,43 @@ export function ClipModal() {
     }
   };
 
+  const tabs = (
+    <div className="segmented clip-tabs">
+      <button
+        type="button"
+        className={`segmented-item ${tab === 'details' ? 'is-active' : ''}`}
+        onClick={() => setTab('details')}
+      >
+        <Layers size={15} />
+        {t('clips.detailsTab')}
+      </button>
+      <button
+        type="button"
+        className={`segmented-item ${tab === 'subtitles' ? 'is-active' : ''}`}
+        onClick={() => setTab('subtitles')}
+      >
+        <Captions size={15} />
+        {t('clips.subtitlesTab')}
+      </button>
+      <button
+        type="button"
+        className={`segmented-item ${tab === 'studio' ? 'is-active' : ''}`}
+        onClick={() => setTab('studio')}
+      >
+        <Scissors size={15} />
+        {t('clips.studioTab')}
+      </button>
+      <button
+        type="button"
+        className={`segmented-item ${tab === 'publish' ? 'is-active' : ''}`}
+        onClick={() => setTab('publish')}
+      >
+        <Share2 size={15} />
+        {t('clips.publishTab')}
+      </button>
+    </div>
+  );
+
   const videoSrc = detail ? mediaUrl(detail.filePath, videoVersion) : '';
   const poster = detail?.thumbnailPath ? mediaUrl(detail.thumbnailPath, videoVersion) : undefined;
 
@@ -305,7 +344,28 @@ export function ClipModal() {
             {error}
           </div>
         )}
-        {detail && !loading && !error && (
+        {detail && !loading && !error && tab === 'studio' && (
+          <div className="clip-studio-page">
+            <div className="clip-studio-head">
+              <div className="clip-info-chips">
+                <span className="chip chip-neutral">{formatDate(detail.createdAt, settings.language)}</span>
+                <span className="chip chip-neutral">{detail.aspect}</span>
+                <span className="chip chip-neutral">{formatBytes(detail.sizeBytes, settings.language)}</span>
+                <span className="chip chip-violet">{detail.quality}</span>
+                {detail.studioBasePath && <span className="chip chip-pink">{t('studio.editedChip')}</span>}
+              </div>
+              {tabs}
+            </div>
+            <StudioEditor
+              detail={detail}
+              onUpdated={(updated) => {
+                setDetail(updated);
+                setVideoVersion(Date.now());
+              }}
+            />
+          </div>
+        )}
+        {detail && !loading && !error && tab !== 'studio' && (
           <div className="clip-modal-layout">
             <div className="clip-modal-player">
               <div className="clip-video-wrap">
@@ -323,32 +383,7 @@ export function ClipModal() {
                 )}
                 {detail.status !== 'ready' && <StatusBadge status={detail.status} />}
               </div>
-              <div className="segmented clip-tabs">
-                <button
-                  type="button"
-                  className={`segmented-item ${tab === 'details' ? 'is-active' : ''}`}
-                  onClick={() => setTab('details')}
-                >
-                  <Layers size={15} />
-                  {t('clips.detailsTab')}
-                </button>
-                <button
-                  type="button"
-                  className={`segmented-item ${tab === 'subtitles' ? 'is-active' : ''}`}
-                  onClick={() => setTab('subtitles')}
-                >
-                  <Captions size={15} />
-                  {t('clips.subtitlesTab')}
-                </button>
-                <button
-                  type="button"
-                  className={`segmented-item ${tab === 'publish' ? 'is-active' : ''}`}
-                  onClick={() => setTab('publish')}
-                >
-                  <Share2 size={15} />
-                  {t('clips.publishTab')}
-                </button>
-              </div>
+              {tabs}
             </div>
 
             <div className="clip-modal-panel">

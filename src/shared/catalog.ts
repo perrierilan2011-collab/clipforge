@@ -124,6 +124,29 @@ export const SUBTITLE_FONTS: { id: string; label: string; bundled: boolean; weig
   { id: 'Montserrat Black', label: 'Montserrat Black', bundled: true, weightFamily: true },
   { id: 'Bebas Neue', label: 'Bebas Neue', bundled: true, weightFamily: true },
   { id: 'Anton', label: 'Anton', bundled: true, weightFamily: true },
+  { id: 'Oswald', label: 'Oswald', bundled: true },
+  { id: 'Archivo Black', label: 'Archivo Black', bundled: true },
+  { id: 'Luckiest Guy', label: 'Luckiest Guy', bundled: true },
+  { id: 'Bangers', label: 'Bangers', bundled: true },
+  { id: 'Permanent Marker', label: 'Permanent Marker', bundled: true },
+  { id: 'Lobster', label: 'Lobster', bundled: true },
+  { id: 'Pacifico', label: 'Pacifico', bundled: true },
+  { id: 'Playfair Display', label: 'Playfair Display', bundled: true },
+  { id: 'Caveat', label: 'Caveat', bundled: true },
+  { id: 'Fredoka', label: 'Fredoka', bundled: true },
+  { id: 'Quicksand', label: 'Quicksand', bundled: true },
+  { id: 'Poppins', label: 'Poppins', bundled: true },
+  { id: 'DM Sans', label: 'DM Sans', bundled: true },
+  { id: 'Outfit', label: 'Outfit', bundled: true },
+  { id: 'Sora', label: 'Sora', bundled: true },
+  { id: 'Space Grotesk', label: 'Space Grotesk', bundled: true },
+  { id: 'Barlow Condensed', label: 'Barlow Condensed', bundled: true },
+  { id: 'Rajdhani', label: 'Rajdhani', bundled: true },
+  { id: 'Teko', label: 'Teko', bundled: true },
+  { id: 'Righteous', label: 'Righteous', bundled: true },
+  { id: 'Russo One', label: 'Russo One', bundled: true },
+  { id: 'Orbitron', label: 'Orbitron', bundled: true },
+  { id: 'Press Start 2P', label: 'Press Start 2P', bundled: true },
   { id: 'Segoe UI', label: 'Segoe UI', bundled: false },
   { id: 'Arial', label: 'Arial', bundled: false },
   { id: 'Arial Black', label: 'Arial Black', bundled: false },
@@ -136,6 +159,26 @@ export const SUBTITLE_FONTS: { id: string; label: string; bundled: boolean; weig
   { id: 'Consolas', label: 'Consolas', bundled: false },
   { id: 'Courier New', label: 'Courier New', bundled: false },
 ];
+
+const WEIGHT_FAMILY_FONTS = new Set([
+  'Montserrat Medium',
+  'Montserrat SemiBold',
+  'Montserrat ExtraBold',
+  'Montserrat Black',
+  'Bebas Neue',
+  'Anton',
+  'Arial Black',
+  'Impact',
+]);
+
+/** Whether ASS/CSS should emulate bold instead of relying on a dedicated weight family. */
+export function fontUsesBoldFlag(font: string, styleBold: boolean): boolean {
+  if (WEIGHT_FAMILY_FONTS.has(font)) return false;
+  return styleBold;
+}
+
+/** Line height (multiple of font size) shared by the live preview and ASS renderer. */
+export const SUBTITLE_LINE_HEIGHT = 1.18;
 
 export const DEFAULT_SUBTITLE_STYLE: SubtitleStyle = {
   preset: 'minimaliste',

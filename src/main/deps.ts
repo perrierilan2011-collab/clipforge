@@ -23,7 +23,7 @@ import { log } from './logger';
 import { downloadFile, fetchJson, isAbortError } from './download';
 import { runProcess } from './media-tools';
 import { getSettings } from './settings';
-import { ensureOllamaServer, isOllamaModelInstalled, ollamaBaseUrl, pullOllamaModel } from './ollama-runtime';
+import { deleteOllamaModel, ensureOllamaServer, isOllamaModelInstalled, ollamaBaseUrl, pullOllamaModel } from './ollama-runtime';
 
 export const FFMPEG_URL = 'https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip';
 export const YTDLP_URL = 'https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe';
@@ -830,6 +830,26 @@ export class DependencyManager {
   }
 
   /* ---------------- Ollama models ---------------- */
+
+  /** Remove an installed model (Whisper or Ollama) from disk. */
+  removeModel(key: string): DepsSnapshot {
+    const parsed = parseDepKey(key);
+    if (!parsed || parsed.type === 'component') throw new Error('Unknown model');
+    const settings = getSettings();
+    if (parsed.type === 'whisperModel') {
+      if (settings.whisperModel === parsed.id) throw new Error(this.t('err.modelInUse'));
+      const dir = path.join(getPaths().whisperModels, parsed.id);
+      if (fs.existsSync(dir)) fs.rmSync(dir, { recursive: true, force: true });
+      log('info', 'deps', `Removed Whisper model ${parsed.id}`);
+    } else {
+      if (settings.ollamaModel === parsed.id) throw new Error(this.t('err.modelInUse'));
+      deleteOllamaModel(parsed.id);
+      log('info', 'deps', `Removed Ollama model ${parsed.id}`);
+    }
+    const snap = this.snapshot();
+    this.emit(true);
+    return snap;
+  }
 
   private async installOllamaModel(name: string, task: InstallTask, signal: AbortSignal): Promise<void> {
     const p = getPaths();

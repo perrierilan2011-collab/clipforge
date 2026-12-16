@@ -3,23 +3,24 @@ const translations = {
     'a11y.skip': 'Aller au contenu',
     'nav.features': 'Fonctionnalités',
     'nav.workflow': 'Utilisation',
+    'nav.fonts': 'Polices',
     'nav.install': 'Installation',
     'nav.guides': 'Guides',
     'nav.faq': 'FAQ',
-    'nav.github': 'GitHub',
+    'nav.download': 'Télécharger',
     'meta.title': 'ClipForge — Studio de clipping local pour Windows',
     'meta.description':
-      'ClipForge transforme vos longues vidéos en clips verticaux sous-titrés, 100 % en local sur Windows. Téléchargement gratuit.',
+      'ClipForge transforme vos longues vidéos en clips verticaux sous-titrés, avec montage intégré et 2 000+ polices, 100 % en local sur Windows. Téléchargement gratuit.',
     'hero.eyebrow': '100 % local · Windows 10/11',
     'hero.title': 'Vos longues vidéos.<br>Des clips prêts à publier.',
     'hero.lead':
-      'ClipForge repère les meilleurs moments, les découpe, les recadre et incruste des sous-titres animés. Associez un dossier de publication et chaque clip terminé part automatiquement sur vos réseaux. Le rendu reste 100 % local.',
+      'ClipForge repère les meilleurs moments, les découpe, les recadre et incruste des sous-titres animés. Retouchez chaque clip dans un studio de montage complet, installez plus de 2 000 polices et publiez automatiquement sur vos réseaux. Le rendu reste 100 % local.',
     'hero.download': 'Télécharger pour Windows',
     'hero.how': 'Voir comment ça marche',
-    'hero.meta': 'Version 1.3.1 · Installateur ≈ 120 Mo · Gratuit',
-    'hero.point1': 'Analyse IA locale avec Ollama',
-    'hero.point2': '18 styles de sous-titres + presets illimités',
-    'hero.point3': 'Publication automatique sur tous vos réseaux',
+    'hero.meta': 'Version 1.4.0 · Installateur ≈ 120 Mo · Gratuit',
+    'hero.point1': 'Studio de montage type CapCut intégré',
+    'hero.point2': '2 000+ polices Google Fonts installables en un clic',
+    'hero.point3': 'Analyse IA locale et publication automatique',
     'features.eyebrow': 'Fonctionnalités',
     'features.title': 'Tout ce qu’il faut pour publier plus vite',
     'features.lead':
@@ -27,15 +28,21 @@ const translations = {
     'feature.local.title': '100 % local et privé',
     'feature.local.desc':
       'Transcription, analyse et rendu tournent sur votre PC. Aucune vidéo n’est envoyée sur un serveur.',
-    'feature.hooks.title': 'Des hooks vraiment pertinents',
-    'feature.hooks.desc':
-      'L’IA locale cherche l’idée forte, le chiffre réel ou la tension du passage. Pas de promesses inventées.',
+    'feature.studio.title': 'Studio de montage complet',
+    'feature.studio.desc':
+      'Découpez, réordonnez, changez la vitesse, ajoutez textes, musique, filtres et réglages façon CapCut. Le rendu s’applique directement au clip, sans jamais modifier l’original.',
+    'feature.fonts.title': '2 000+ polices installables',
+    'feature.fonts.desc':
+      'Parcourez le catalogue Google Fonts depuis le site, sélectionnez vos polices et installez-les en un clic dans ClipForge. Elles restent disponibles hors ligne pour vos sous-titres et vos titres.',
     'feature.subs.title': '18 styles de sous-titres',
     'feature.subs.desc':
       'Minimaliste, TikTok, Gaming, Podcast, Netflix, Impact, Mono tech, Luxe, Brutal… Choisissez la police avec aperçu direct et créez vos propres presets, en nombre illimité.',
     'feature.edit.title': 'Montage IA et zooms rythmés',
     'feature.edit.desc':
       'L’IA place des zooms de relance sur les débuts de phrase et les mots forts, en douceur ou en dynamique. Découpez au dixième, choisissez le cadrage et déplacez l’image sans quitter ClipForge.',
+    'feature.installer.title': 'Installateur sur mesure',
+    'feature.installer.desc':
+      'Choisissez votre profil d’usage et la qualité maximale (720p, 1080p ou original) avec la taille que cela prend. L’assistant télécharge exactement ce dont vous avez besoin.',
     'feature.queue.title': 'File d’attente et arrière-plan',
     'feature.queue.desc':
       'Lancez plusieurs projets, mettez en pause, reprenez. ClipForge continue même fenêtre fermée et vous notifie.',
@@ -48,6 +55,9 @@ const translations = {
     'feature.organize.title': 'Projets nommés et organisés',
     'feature.organize.desc':
       'Choisissez le nom du projet dès la création, associez-lui un dossier de publication et retrouvez chaque clip au bon endroit, sans repasser par les réglages.',
+    'feature.ai.title': 'Gestion IA simplifiée',
+    'feature.ai.desc':
+      'Supprimez n’importe quel modèle Whisper ou Ollama inutilisé en un clic, ou nettoyez d’un coup tous les modèles qui ne servent pas à vos réglages pour libérer de l’espace disque.',
     'feature.eta.title': 'Temps restant fiable',
     'feature.eta.desc':
       'Estimation avant rendu selon la source, le nombre de clips et votre matériel, puis temps restant ajusté en direct.',
@@ -60,31 +70,41 @@ const translations = {
     'workflow.step2.title': 'Réglez la génération',
     'workflow.step2.desc':
       'Nombre de clips, durée, format 9:16 / 16:9 / 1:1, qualité, style de sous-titres et suivi du visage.',
-    'workflow.step3.title': 'Vérifiez les passages',
+    'workflow.step3.title': 'Vérifiez et montez vos clips',
     'workflow.step3.desc':
-      'Activez le rendu après validation, ajustez les hooks, les titres et le cadrage, puis prévisualisez chaque extrait.',
+      'Ajustez les hooks, les titres et le cadrage, puis ouvrez l’onglet Montage : coupez, réordonnez, ajoutez du texte, une musique ou des filtres et prévisualisez le résultat.',
     'workflow.step4.title': 'Exportez et publiez',
     'workflow.step4.desc':
       'Les MP4 finaux et les miniatures sont prêts. Associez le projet à un dossier : ClipForge publie chaque clip sur les comptes connectés, avec un délai configurable entre deux envois.',
+    'fontsPromo.eyebrow': 'Polices',
+    'fontsPromo.title': '2 014 polices Google Fonts, installées en un clic',
+    'fontsPromo.lead':
+      'Parcourez le catalogue complet avec aperçu réel, filtrez par catégorie, sélectionnez les polices qui vous plaisent puis cliquez sur Installer : ClipForge s’ouvre et télécharge tout en arrière-plan. Les polices sont stockées localement et restent utilisables hors ligne.',
+    'fontsPromo.cta': 'Explorer le catalogue de polices',
+    'fontsPromo.groups': 'Installer un groupe entier',
+    'fontsPromo.stat1': 'familles disponibles',
+    'fontsPromo.stat2': 'catégories : Sans Serif, Serif, Display, Manuscrite, Monospace',
+    'fontsPromo.stat3': 'pour le catalogue complet, à la carte sinon',
+    'fontsPromo.stat4': 'hors ligne dans ClipForge, sous-titres et studio',
     'install.eyebrow': 'Installation',
     'install.title': 'Installer ClipForge sur Windows',
     'install.lead':
-      'L’installateur inclut l’interface et les outils nécessaires. Les composants lourds sont téléchargés au premier lancement.',
+      'L’installateur inclut l’interface et demande votre profil d’usage ainsi que la qualité maximale souhaitée, avec la taille que cela prend. Les composants lourds sont ensuite téléchargés automatiquement.',
     'install.step1.title': 'Téléchargez l’installateur',
-    'install.step1.desc': 'Fichier ClipForge-Setup-1.3.1.exe, environ 120 Mo.',
-    'install.step2.title': 'Laissez-vous guider',
+    'install.step1.desc': 'Fichier ClipForge-Setup-1.4.0.exe, environ 120 Mo.',
+    'install.step2.title': 'Choisissez votre usage et votre qualité',
     'install.step2.desc':
-      'L’installateur personnalisé s’adapte à la langue de Windows, propose le dossier d’installation et crée les raccourcis.',
+      'Dans l’installateur personnalisé, sélectionnez votre profil (équilibré, rapide, qualité maximale ou sans analyse IA) et la qualité maximale des clips : 720p, 1080p ou original, avec la taille que cela prend.',
     'install.step3.title': 'Laissez l’assistant installer les composants',
     'install.step3.desc':
-      'FFmpeg, yt-dlp, Python et faster-whisper sont récupérés depuis leurs sources officielles. Ollama reste optionnel.',
+      'Au premier lancement, l’assistant reprend vos choix et télécharge exactement les composants et modèles nécessaires : FFmpeg, yt-dlp, Python, faster-whisper et, selon votre profil, Ollama. Tout reste modifiable dans les paramètres.',
     'install.step4.title': 'Importez votre première vidéo',
     'install.step4.desc':
       'ClipForge est prêt. Vous pouvez fermer la fenêtre pendant un rendu : il continue en arrière-plan.',
-    'install.card.title': 'ClipForge 1.3.1',
+    'install.card.title': 'ClipForge 1.4.0',
     'install.card.desc': 'Windows 10 ou 11 · 64 bits · environ 120 Mo · gratuit',
     'install.card.download': 'Télécharger le .exe',
-    'install.card.releases': 'Toutes les versions',
+    'install.card.fonts': 'Catalogue de polices',
     'install.card.smartscreen':
       'L’application n’est pas signée avec un certificat commercial. Windows peut afficher SmartScreen : cliquez sur « Informations complémentaires » puis « Exécuter quand même ».',
     'install.card.req1': 'Windows 10/11 64 bits',
@@ -94,33 +114,45 @@ const translations = {
     'faq.title': 'Questions fréquentes',
     'faq.q1': 'Est-ce que ClipForge est gratuit ?',
     'faq.a1':
-      'Oui. L’application et ses fonctionnalités sont gratuites. Elle utilise des outils open source et une IA locale ; aucun abonnement n’est requis.',
+      'Oui. L’application et ses fonctionnalités sont gratuites. Elle fonctionne avec des outils locaux et une IA locale ; aucun abonnement n’est requis.',
     'faq.q2': 'Mes vidéos sont-elles envoyées sur Internet ?',
     'faq.a2':
-      'Le montage, la transcription et le rendu restent sur votre ordinateur. Une connexion sert à télécharger les composants ou une vidéo YouTube publique. Si vous activez la publication automatique, seuls les clips finis sont envoyés aux réseaux que vous avez connectés.',
+      'Le montage, la transcription et le rendu restent sur votre ordinateur. Une connexion sert à télécharger les composants, les polices ou une vidéo YouTube publique. Si vous activez la publication automatique, seuls les clips finis sont envoyés aux réseaux que vous avez connectés.',
     'faq.q3': 'Pourquoi Windows affiche-t-il un avertissement ?',
     'faq.a3':
-      'L’installateur n’est pas signé par un certificat commercial. SmartScreen peut donc demander une confirmation. Téléchargez uniquement le fichier depuis cette page ou depuis la page GitHub Releases du projet.',
+      'L’installateur n’est pas signé par un certificat commercial. SmartScreen peut donc demander une confirmation. Téléchargez uniquement le fichier depuis cette page officielle.',
     'faq.q4': 'Ollama est-il obligatoire ?',
     'faq.a4':
-      'Non. Sans Ollama, ClipForge utilise une analyse locale par heuristiques. Avec Ollama, la sélection des passages et la génération des hooks sont plus fines.',
-    'faq.q5': 'Où sont enregistrés les clips ?',
+      'Non. Sans Ollama, ClipForge utilise une analyse locale par heuristiques. Avec Ollama, la sélection des passages et la génération des hooks sont plus fines. Vous pouvez supprimer un modèle inutilisé à tout moment depuis Réglages → IA.',
+    'faq.q5': 'Comment fonctionne le studio de montage ?',
     'faq.a5':
-      'Par défaut dans %APPDATA%\\ClipForge\\clips. Le dossier est modifiable dans Paramètres → Stockage & export. Les projets restent dans %APPDATA%\\ClipForge.',
-    'faq.q6': 'Existe-t-il une version macOS ou Linux ?',
+      'Dans chaque clip, l’onglet Montage permet de couper, réordonner, changer la vitesse, ajouter des textes, une musique de fond, des filtres et des réglages d’image. Le rendu est appliqué directement dans ClipForge, sans jamais modifier votre vidéo d’origine ni les autres clips.',
+    'faq.q6': 'Comment installer des polices dans ClipForge ?',
     'faq.a6':
-      'La version actuelle est conçue pour Windows. La pile technique est portable, mais aucun installateur macOS ou Linux n’est proposé pour le moment.',
-    'faq.q7': 'Puis-je utiliser une vidéo YouTube ?',
+      'Ouvrez la page Polices du site, sélectionnez une ou plusieurs polices (ou un groupe entier comme le Top 100), puis cliquez sur Installer : ClipForge s’ouvre et télécharge les polices en arrière-plan. Vous pouvez aussi copier le lien et l’utiliser depuis Réglages → Polices → Importer depuis le presse-papiers.',
+    'faq.q7': 'Puis-je supprimer les modèles IA que je n’utilise pas ?',
     'faq.a7':
-      'Uniquement si vous êtes l’auteur de la vidéo ou si vous disposez des droits nécessaires. ClipForge n’accède qu’aux contenus publics et ne contourne aucune protection.',
-    'faq.q8': 'Comment fonctionne la publication automatique ?',
+      'Oui. Dans Réglages → IA, chaque modèle Whisper ou Ollama installé et non actif dispose d’une icône corbeille, et un bouton nettoie d’un coup tous les modèles inutilisés pour libérer de l’espace disque. Le modèle actif est protégé.',
+    'faq.q8': 'Que choisir dans l’installateur : profil et qualité maximale ?',
     'faq.a8':
+      'Le profil Équilibré (Whisper Small + Qwen 2.5 3B) convient à la plupart des PC récents. Choisissez Rapide pour une machine modeste, Qualité maximale (Whisper Large v3 + Mistral 7B) pour les grosses configurations, ou Sans analyse IA pour ne télécharger que Whisper Small. La qualité 1080p est recommandée ; 720p produit des fichiers plus légers et Original conserve la résolution de la source.',
+    'faq.q9': 'Où sont enregistrés les clips ?',
+    'faq.a9':
+      'Par défaut dans %APPDATA%\\ClipForge\\clips. Le dossier est modifiable dans Paramètres → Stockage & export. Les projets restent dans %APPDATA%\\ClipForge.',
+    'faq.q10': 'Existe-t-il une version macOS ou Linux ?',
+    'faq.a10':
+      'La version actuelle est conçue pour Windows. Aucun installateur macOS ou Linux n’est proposé pour le moment.',
+    'faq.q11': 'Puis-je utiliser une vidéo YouTube ?',
+    'faq.a11':
+      'Uniquement si vous êtes l’auteur de la vidéo ou si vous disposez des droits nécessaires. ClipForge n’accède qu’aux contenus publics et ne contourne aucune protection.',
+    'faq.q12': 'Comment fonctionne la publication automatique ?',
+    'faq.a12':
       'Connectez vos comptes depuis l’onglet Réseaux sociaux, créez un dossier avec les comptes voulus, puis associez ce dossier à un projet. Chaque clip terminé est planifié vers les réseaux du dossier en respectant le délai configuré. Les identifiants sont chiffrés localement avec le coffre-fort Windows et ne sont jamais renvoyés à l’interface.',
     'band.title': 'Prêt à transformer votre prochaine vidéo ?',
     'band.desc': 'Installez ClipForge, importez une source et laissez le studio local faire le reste.',
     'band.download': 'Télécharger ClipForge',
     'footer.note': 'Studio de clipping local pour Windows. Vos vidéos restent chez vous.',
-    'footer.releases': 'Versions',
+    'footer.fonts': 'Polices',
     'footer.guides': 'Guides de connexion',
     'footer.install': 'Installation',
   },
@@ -128,23 +160,24 @@ const translations = {
     'a11y.skip': 'Skip to content',
     'nav.features': 'Features',
     'nav.workflow': 'How it works',
+    'nav.fonts': 'Fonts',
     'nav.install': 'Install',
     'nav.guides': 'Guides',
     'nav.faq': 'FAQ',
-    'nav.github': 'GitHub',
+    'nav.download': 'Download',
     'meta.title': 'ClipForge — Local clipping studio for Windows',
     'meta.description':
-      'ClipForge turns long videos into subtitled vertical clips, fully locally on Windows. Free download.',
+      'ClipForge turns long videos into subtitled vertical clips, with a built-in editor and 2,000+ fonts, fully locally on Windows. Free download.',
     'hero.eyebrow': '100% local · Windows 10/11',
     'hero.title': 'Long videos in.<br>Ready-to-post clips out.',
     'hero.lead':
-      'ClipForge finds the best moments, cuts them, reframes them and burns in animated subtitles. Link a publishing folder and every finished clip goes straight to your networks. Rendering stays 100% local.',
+      'ClipForge finds the best moments, cuts them, reframes them and burns in animated subtitles. Refine every clip in a full editing studio, install 2,000+ fonts and publish automatically to your networks. Rendering stays 100% local.',
     'hero.download': 'Download for Windows',
     'hero.how': 'See how it works',
-    'hero.meta': 'Version 1.3.1 · Installer ≈ 120 MB · Free',
-    'hero.point1': 'Local AI analysis with Ollama',
-    'hero.point2': '18 subtitle styles + unlimited presets',
-    'hero.point3': 'Automatic publishing to all your networks',
+    'hero.meta': 'Version 1.4.0 · Installer ≈ 120 MB · Free',
+    'hero.point1': 'Built-in CapCut-style editing studio',
+    'hero.point2': '2,000+ Google Fonts installable in one click',
+    'hero.point3': 'Local AI analysis and automatic publishing',
     'features.eyebrow': 'Features',
     'features.title': 'Everything you need to publish faster',
     'features.lead':
@@ -152,15 +185,21 @@ const translations = {
     'feature.local.title': '100% local and private',
     'feature.local.desc':
       'Transcription, analysis and rendering run on your PC. No video is sent to a server.',
-    'feature.hooks.title': 'Hooks that actually fit',
-    'feature.hooks.desc':
-      'Local AI looks for the strong idea, the real number or the tension in the passage. No invented promises.',
+    'feature.studio.title': 'Full editing studio',
+    'feature.studio.desc':
+      'Trim, reorder, change speed, add text, music, filters and adjustments like in CapCut. The render is applied straight to the clip without ever touching the original.',
+    'feature.fonts.title': '2,000+ installable fonts',
+    'feature.fonts.desc':
+      'Browse the Google Fonts catalog from the website, pick your fonts and install them in one click into ClipForge. They stay available offline for subtitles and titles.',
     'feature.subs.title': '18 subtitle styles',
     'feature.subs.desc':
       'Minimal, TikTok, Gaming, Podcast, Netflix, Impact, Mono tech, Luxury, Brutal… Pick a font with a live preview and create your own presets, with no limit.',
     'feature.edit.title': 'AI editing and rhythmic zooms',
     'feature.edit.desc':
       'AI adds punch-in zooms on sentence starts and strong words, softly or dynamically. Trim to the tenth, choose the framing and move the image without leaving ClipForge.',
+    'feature.installer.title': 'Tailored installer',
+    'feature.installer.desc':
+      'Pick your usage profile and maximum quality (720p, 1080p or original) with the space it takes. The assistant downloads exactly what you need.',
     'feature.queue.title': 'Queue and background mode',
     'feature.queue.desc':
       'Run several projects, pause and resume. ClipForge keeps going with the window closed and notifies you.',
@@ -173,6 +212,9 @@ const translations = {
     'feature.organize.title': 'Named, organised projects',
     'feature.organize.desc':
       'Name the project when you create it, link a publishing folder, and find every clip where it belongs without going through the settings again.',
+    'feature.ai.title': 'Simplified AI management',
+    'feature.ai.desc':
+      'Remove any unused Whisper or Ollama model in one click, or clean up every model that your settings do not use to free up disk space.',
     'feature.eta.title': 'Reliable time estimates',
     'feature.eta.desc':
       'A pre-render estimate based on the source, clip count and your hardware, then a live remaining time.',
@@ -185,31 +227,41 @@ const translations = {
     'workflow.step2.title': 'Set up the generation',
     'workflow.step2.desc':
       'Clip count, duration, 9:16 / 16:9 / 1:1 format, quality, subtitle style and face tracking.',
-    'workflow.step3.title': 'Review the passages',
+    'workflow.step3.title': 'Review and edit your clips',
     'workflow.step3.desc':
-      'Render after approval, adjust hooks, titles and framing, then preview each excerpt.',
+      'Adjust hooks, titles and framing, then open the Studio tab: trim, reorder, add text, music or filters and preview the result.',
     'workflow.step4.title': 'Export and publish',
     'workflow.step4.desc':
       'Final MP4s and thumbnails are ready. Link the project to a folder and ClipForge publishes every clip to the connected accounts, with a configurable delay between uploads.',
+    'fontsPromo.eyebrow': 'Fonts',
+    'fontsPromo.title': '2,014 Google Fonts, installed in one click',
+    'fontsPromo.lead':
+      'Browse the full catalog with real previews, filter by category, select the fonts you like and click Install: ClipForge opens and downloads everything in the background. Fonts are stored locally and stay usable offline.',
+    'fontsPromo.cta': 'Explore the font catalog',
+    'fontsPromo.groups': 'Install a whole group',
+    'fontsPromo.stat1': 'families available',
+    'fontsPromo.stat2': 'categories: Sans Serif, Serif, Display, Handwriting, Monospace',
+    'fontsPromo.stat3': 'for the full catalog, or only what you pick',
+    'fontsPromo.stat4': 'offline in ClipForge, subtitles and studio',
     'install.eyebrow': 'Installation',
     'install.title': 'Install ClipForge on Windows',
     'install.lead':
-      'The installer includes the interface and required tools. Larger components are downloaded on first launch.',
+      'The installer includes the interface and asks for your usage profile and maximum quality with the space it takes. Larger components are then downloaded automatically.',
     'install.step1.title': 'Download the installer',
-    'install.step1.desc': 'ClipForge-Setup-1.3.1.exe, around 120 MB.',
-    'install.step2.title': 'Follow the custom installer',
+    'install.step1.desc': 'ClipForge-Setup-1.4.0.exe, around 120 MB.',
+    'install.step2.title': 'Pick your usage and quality',
     'install.step2.desc':
-      'The branded installer matches the Windows language, lets you pick the install folder and creates the shortcuts.',
+      'In the custom installer, choose your profile (balanced, fast, maximum quality or no AI analysis) and the clip maximum quality: 720p, 1080p or original, with the space it takes.',
     'install.step3.title': 'Let the assistant install components',
     'install.step3.desc':
-      'FFmpeg, yt-dlp, Python and faster-whisper come from their official sources. Ollama remains optional.',
+      'On first launch, the assistant applies your choices and downloads exactly the required components and models: FFmpeg, yt-dlp, Python, faster-whisper and, depending on your profile, Ollama. Everything stays editable in Settings.',
     'install.step4.title': 'Import your first video',
     'install.step4.desc':
       'ClipForge is ready. You can close the window during a render: it keeps running in the background.',
-    'install.card.title': 'ClipForge 1.3.1',
+    'install.card.title': 'ClipForge 1.4.0',
     'install.card.desc': 'Windows 10 or 11 · 64-bit · around 120 MB · free',
     'install.card.download': 'Download the .exe',
-    'install.card.releases': 'All versions',
+    'install.card.fonts': 'Font catalog',
     'install.card.smartscreen':
       'The app is not signed with a commercial certificate. Windows may show SmartScreen: click “More info” then “Run anyway”.',
     'install.card.req1': 'Windows 10/11 64-bit',
@@ -219,33 +271,45 @@ const translations = {
     'faq.title': 'Frequently asked questions',
     'faq.q1': 'Is ClipForge free?',
     'faq.a1':
-      'Yes. The app and its features are free. It relies on open-source tools and local AI; no subscription is required.',
+      'Yes. The app and its features are free. It runs on local tools and local AI; no subscription is required.',
     'faq.q2': 'Are my videos uploaded to the Internet?',
     'faq.a2':
-      'Editing, transcription and rendering stay on your computer. A connection is used to download components or a public YouTube video. If you enable automatic publishing, only finished clips are sent to the networks you connected.',
+      'Editing, transcription and rendering stay on your computer. A connection is used to download components, fonts or a public YouTube video. If you enable automatic publishing, only finished clips are sent to the networks you connected.',
     'faq.q3': 'Why does Windows show a warning?',
     'faq.a3':
-      'The installer is not signed with a commercial certificate, so SmartScreen may ask for confirmation. Only download the file from this page or the project’s GitHub Releases page.',
+      'The installer is not signed with a commercial certificate, so SmartScreen may ask for confirmation. Only download the file from this official page.',
     'faq.q4': 'Is Ollama required?',
     'faq.a4':
-      'No. Without Ollama, ClipForge uses local heuristic analysis. With Ollama, passage selection and hook generation are more precise.',
-    'faq.q5': 'Where are clips saved?',
+      'No. Without Ollama, ClipForge uses local heuristic analysis. With Ollama, passage selection and hook generation are more precise. You can remove an unused model anytime from Settings → AI.',
+    'faq.q5': 'How does the editing studio work?',
     'faq.a5':
-      'By default in %APPDATA%\\ClipForge\\clips. You can change the folder in Settings → Storage & export. Projects stay in %APPDATA%\\ClipForge.',
-    'faq.q6': 'Is there a macOS or Linux version?',
+      'In every clip, the Studio tab lets you trim, reorder, change speed, add text, background music, filters and image adjustments. The render is applied directly in ClipForge without ever altering your source video or other clips.',
+    'faq.q6': 'How do I install fonts into ClipForge?',
     'faq.a6':
-      'The current version targets Windows. The technical stack is portable, but no macOS or Linux installer is available yet.',
-    'faq.q7': 'Can I use a YouTube video?',
+      'Open the Fonts page on the website, select one or more fonts (or a whole group such as the Top 100) and click Install: ClipForge opens and downloads the fonts in the background. You can also copy the link and use it from Settings → Fonts → Import from clipboard.',
+    'faq.q7': 'Can I remove AI models I do not use?',
     'faq.a7':
-      'Only if you created the video or hold the necessary rights. ClipForge only accesses public content and never bypasses protections.',
-    'faq.q8': 'How does automatic publishing work?',
+      'Yes. In Settings → AI, every installed Whisper or Ollama model that is not active has a trash icon, and a button cleans up all unused models at once to free disk space. The active model is protected.',
+    'faq.q8': 'What should I pick in the installer: profile and maximum quality?',
     'faq.a8':
+      'The Balanced profile (Whisper Small + Qwen 2.5 3B) suits most recent PCs. Pick Fast for a modest machine, Maximum quality (Whisper Large v3 + Mistral 7B) for powerful setups, or No AI analysis to download only Whisper Small. 1080p is recommended; 720p produces lighter files and Original keeps the source resolution.',
+    'faq.q9': 'Where are clips saved?',
+    'faq.a9':
+      'By default in %APPDATA%\\ClipForge\\clips. You can change the folder in Settings → Storage & export. Projects stay in %APPDATA%\\ClipForge.',
+    'faq.q10': 'Is there a macOS or Linux version?',
+    'faq.a10':
+      'The current version targets Windows. No macOS or Linux installer is available yet.',
+    'faq.q11': 'Can I use a YouTube video?',
+    'faq.a11':
+      'Only if you created the video or hold the necessary rights. ClipForge only accesses public content and never bypasses protections.',
+    'faq.q12': 'How does automatic publishing work?',
+    'faq.a12':
       'Connect your accounts from the Social media tab, create a folder with the accounts you want, then link that folder to a project. Every finished clip is scheduled to the folder networks using the configured delay. Credentials are encrypted locally with the Windows vault and never sent back to the interface.',
     'band.title': 'Ready to transform your next video?',
     'band.desc': 'Install ClipForge, import a source and let the local studio do the rest.',
     'band.download': 'Download ClipForge',
     'footer.note': 'Local clipping studio for Windows. Your videos stay with you.',
-    'footer.releases': 'Releases',
+    'footer.fonts': 'Fonts',
     'footer.guides': 'Connection guides',
     'footer.install': 'Install',
   },

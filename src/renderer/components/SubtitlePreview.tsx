@@ -3,9 +3,11 @@ import { Check, Pause, Play, RotateCcw, Trash2 } from 'lucide-react';
 import {
   buildCaptionCues,
   captionCharCapacity,
+  fontUsesBoldFlag,
   hexToRgba,
   layoutCaptionLines,
   SUBTITLE_FONTS,
+  SUBTITLE_LINE_HEIGHT,
   type SubtitlePresetView,
 } from '../../shared/catalog';
 import type { AspectRatio, SubtitleStyle, WordTiming } from '../../shared/types';
@@ -81,7 +83,7 @@ export function SubtitleOverlay({
   const capacity = captionCharCapacity(width, fontPx);
   const outlinePx = style.background ? 0 : Math.max(0, style.outlineWidth * scale);
   const shadowPx = style.background ? 0 : Math.max(0, style.shadow * scale);
-  const fontWeight = style.bold && ['Montserrat', 'Segoe UI', 'Arial', 'Georgia', 'Verdana', 'Trebuchet MS', 'Comic Sans MS'].includes(style.font) ? 700 : 400;
+  const fontWeight = fontUsesBoldFlag(style.font, style.bold) ? 700 : 400;
   const family = `'${style.font}', 'Montserrat', 'Segoe UI', sans-serif`;
 
   let content: ReactNode = null;
@@ -105,7 +107,7 @@ export function SubtitleOverlay({
       fontFamily: family,
       fontWeight,
       fontSize: `${fontPx}px`,
-      lineHeight: 1.18,
+      lineHeight: SUBTITLE_LINE_HEIGHT,
       letterSpacing: `${style.letterSpacing * scale}px`,
       color: style.color,
       textTransform: style.uppercase ? 'uppercase' : 'none',
@@ -333,27 +335,66 @@ function ColorField({
   );
 }
 
+const FONTS_CATALOG_URL = 'https://perrierilan2011-collab.github.io/clipforge/fonts.html';
+
 function FontPicker({ value, onChange }: { value: string; onChange: (font: string) => void }) {
-  const { t } = useApp();
-  const bundled = SUBTITLE_FONTS.filter((font) => font.bundled);
-  const system = SUBTITLE_FONTS.filter((font) => !font.bundled);
+  const { t, fonts } = useApp();
+  const [query, setQuery] = useState('');
+  const q = query.trim().toLowerCase();
+  const matches = (label: string) => !q || label.toLowerCase().includes(q);
+  const bundled = SUBTITLE_FONTS.filter((font) => font.bundled && matches(font.label));
+  const bundledIds = new Set(SUBTITLE_FONTS.map((font) => font.id));
+  const installed = fonts.installed.filter((font) => !bundledIds.has(font.family) && matches(font.family));
+  const system = SUBTITLE_FONTS.filter((font) => !font.bundled && matches(font.label));
+  const totalResults = bundled.length + installed.length;
   return (
     <div className="font-picker">
-      <div className="font-grid">
-        {bundled.map((font) => (
-          <button
-            key={font.id}
-            type="button"
-            className={`font-card ${value === font.id ? 'is-active' : ''}`}
-            onClick={() => onChange(font.id)}
-            style={{ fontFamily: `'${font.id}', 'Montserrat', sans-serif` }}
-          >
-            <span className="font-card-check">{value === font.id && <Check size={11} strokeWidth={3} />}</span>
-            <span className="font-card-sample">Aa</span>
-            <span className="font-card-name">{font.label}</span>
-          </button>
-        ))}
-      </div>
+      <input
+        className="input font-search"
+        type="search"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder={t('subs.searchFont')}
+        aria-label={t('subs.searchFont')}
+      />
+      {totalResults === 0 ? (
+        <div className="font-empty">{t('subs.noFontFound')}</div>
+      ) : (
+        <div className="font-grid font-grid-scroll">
+          {bundled.map((font) => (
+            <button
+              key={font.id}
+              type="button"
+              className={`font-card ${value === font.id ? 'is-active' : ''}`}
+              onClick={() => onChange(font.id)}
+              style={{ fontFamily: `'${font.id}', 'Montserrat', sans-serif` }}
+            >
+              <span className="font-card-check">{value === font.id && <Check size={11} strokeWidth={3} />}</span>
+              <span className="font-card-sample">Aa</span>
+              <span className="font-card-name">{font.label}</span>
+            </button>
+          ))}
+          {installed.map((font) => (
+            <button
+              key={font.id}
+              type="button"
+              className={`font-card ${value === font.family ? 'is-active' : ''}`}
+              onClick={() => onChange(font.family)}
+              style={{ fontFamily: `'${font.family}', 'Montserrat', sans-serif` }}
+              title={`${font.family} · ${font.category}`}
+            >
+              <span className="font-card-check">{value === font.family && <Check size={11} strokeWidth={3} />}</span>
+              <span className="font-card-sample">Aa</span>
+              <span className="font-card-name">{font.family}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {installed.length > 0 && (
+        <div className="font-installed-note">
+          {t('subs.installedFontsCount', { count: fonts.installed.length })}
+        </div>
+      )}
       <details className="font-more">
         <summary>{t('subs.moreFonts')}</summary>
         <div className="font-chips">
@@ -371,6 +412,13 @@ function FontPicker({ value, onChange }: { value: string; onChange: (font: strin
           ))}
         </div>
       </details>
+      <button
+        type="button"
+        className="btn btn-outline btn-sm btn-block font-catalog-btn"
+        onClick={() => void window.clipforge.app.openExternal(FONTS_CATALOG_URL)}
+      >
+        {t('subs.installMoreFonts')}
+      </button>
     </div>
   );
 }

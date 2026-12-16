@@ -8,7 +8,6 @@ import {
   isCustomPresetId,
   QUALITIES,
   resolveSubtitleStyleFor,
-  SUBTITLE_FONTS,
   SUBTITLE_PRESETS,
   WHISPER_LANGUAGES,
   WHISPER_MODELS,
@@ -81,16 +80,17 @@ function normalizeColor(value: unknown, fallback: string): string {
 export function normalizeSubtitleStyle(input: Partial<SubtitleStyle> | undefined, base: SubtitleStyle): SubtitleStyle {
   const merged = { ...base, ...(input ?? {}) };
   const presetIds = new Set(SUBTITLE_PRESETS.map((p) => p.id));
-  const fontIds = new Set(SUBTITLE_FONTS.map((f) => f.id));
   const preset = typeof merged.preset === 'string' && (presetIds.has(merged.preset) || isCustomPresetId(merged.preset))
     ? merged.preset
     : base.preset;
   const position = merged.position === 'top' || merged.position === 'center' || merged.position === 'bottom'
     ? merged.position
     : base.position;
+  const validFont =
+    typeof merged.font === 'string' && /^[A-Za-z0-9 _.'-]{1,64}$/.test(merged.font) ? merged.font : base.font;
   return {
     preset,
-    font: typeof merged.font === 'string' && fontIds.has(merged.font) ? merged.font : base.font,
+    font: validFont,
     fontSize: Math.round(clampNumber(merged.fontSize, 20, 140, base.fontSize)),
     bold: !!merged.bold,
     uppercase: !!merged.uppercase,
@@ -383,4 +383,42 @@ export function normalizeGenerationParams(input: Partial<GenerationParams> | und
 
 export function getWhisperModelDir(model: WhisperModelId): string {
   return path.join(getPaths().whisperModels, model);
+}
+
+
+/** Reads quality/usage choices written by the Windows installer (one-shot). */
+export function applyInstallerPreferences(): void {
+  const file = path.join(getPaths().userData, 'installer-prefs.json');
+  if (!fs.existsSync(file)) return;
+  try {
+    const raw = JSON.parse(fs.readFileSync(file, 'utf8')) as { profile?: string; quality?: string };
+    const profiles: Record<string, { whisperModel: WhisperModelId; ollamaModel: string; ollamaEnabled: boolean }> = {
+      balanced: { whisperModel: 'small', ollamaModel: 'qwen2.5:3b', ollamaEnabled: true },
+      fast: { whisperModel: 'base', ollamaModel: 'qwen2.5:1.5b', ollamaEnabled: true },
+      max: { whisperModel: 'large-v3', ollamaModel: 'mistral:7b', ollamaEnabled: true },
+      local: { whisperModel: 'small', ollamaModel: 'qwen2.5:3b', ollamaEnabled: false },
+    };
+    const patch: Partial<Settings> = {};
+    const profile = typeof raw.profile === 'string' ? profiles[raw.profile.toLowerCase()] : undefined;
+    if (profile) {
+      patch.whisperModel = profile.whisperModel;
+      patch.ollamaModel = profile.ollamaModel;
+      patch.ollamaEnabled = profile.ollamaEnabled;
+    }
+    if (raw.quality === '720p' || raw.quality === '1080p' || raw.quality === 'original') {
+      patch.exportQuality = raw.quality;
+    }
+    if (Object.keys(patch).length) {
+      updateSettings(patch);
+      console.info('[ClipForge] Applied installer preferences', patch);
+    }
+  } catch (err) {
+    console.warn('[ClipForge] Could not read installer preferences', err);
+  } finally {
+    try {
+      fs.rmSync(file, { force: true });
+    } catch {
+      // ignore
+    }
+  }
 }

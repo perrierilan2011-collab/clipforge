@@ -57,7 +57,7 @@ function New-InstallerHeader {
   $white = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(245, 245, 250))
   $violet = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(164, 180, 255))
   $g.DrawString('ClipForge', $titleFont, $white, 56, 12)
-  $g.DrawString('Studio de clips IA', $subFont, $violet, 57, 31)
+  $g.DrawString('Montage & studio local', $subFont, $violet, 57, 31)
   $white.Dispose(); $violet.Dispose(); $titleFont.Dispose(); $subFont.Dispose()
 
   $g.Dispose()
@@ -94,7 +94,7 @@ function New-InstallerSidebar([string]$fileName, [string]$caption) {
   $g.DrawLine($line, 22, 191, 142, 191)
   $line.Dispose()
 
-  $features = @('100 % local', 'Sous-titres animés', 'Recadrage IA', 'Publication automatique')
+  $features = @('100 % local', 'Montage type CapCut', '2 000+ polices', 'Qualité sur mesure')
   $y = 205
   foreach ($feature in $features) {
     $dot = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(77, 124, 255))

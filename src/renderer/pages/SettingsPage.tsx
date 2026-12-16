@@ -3,6 +3,7 @@ import {
   Boxes,
   BrainCircuit,
   Check,
+  ClipboardPaste,
   DownloadCloud,
   ExternalLink,
   FolderOpen,
@@ -11,10 +12,12 @@ import {
   Languages,
   MonitorCog,
   RefreshCw,
+  Search,
   Settings2,
   Sparkles,
   Trash2,
   TriangleAlert,
+  Type,
   Wand2,
   Zap,
 } from 'lucide-react';
@@ -43,13 +46,14 @@ import {
   Toggle,
 } from '../components/ui';
 
-type SettingsTab = 'general' | 'storage' | 'ai' | 'performance' | 'components' | 'updates';
+type SettingsTab = 'general' | 'storage' | 'ai' | 'performance' | 'fonts' | 'components' | 'updates';
 
 const TABS: { id: SettingsTab; labelKey: string; icon: typeof Settings2 }[] = [
   { id: 'general', labelKey: 'settings.tab.general', icon: Settings2 },
   { id: 'storage', labelKey: 'settings.tab.storage', icon: HardDrive },
   { id: 'ai', labelKey: 'settings.tab.ai', icon: BrainCircuit },
   { id: 'performance', labelKey: 'settings.tab.performance', icon: Zap },
+  { id: 'fonts', labelKey: 'settings.tab.fonts', icon: Type },
   { id: 'components', labelKey: 'settings.tab.components', icon: Boxes },
   { id: 'updates', labelKey: 'settings.tab.updates', icon: RefreshCw },
 ];
@@ -67,6 +71,8 @@ export function SettingsPage() {
     pushToast,
     refreshStats,
     refreshDeps,
+    fonts,
+    refreshFonts,
     setSetupOpen,
     startServices,
     stopServices,
@@ -80,6 +86,10 @@ export function SettingsPage() {
   const [cleanupOpen, setCleanupOpen] = useState(false);
   const [cleaning, setCleaning] = useState(false);
   const [hwBusy, setHwBusy] = useState(false);
+  const [removingModel, setRemovingModel] = useState<string | null>(null);
+  const [cleaningModels, setCleaningModels] = useState(false);
+  const [fontQuery, setFontQuery] = useState('');
+  const [allFontsConfirm, setAllFontsConfirm] = useState(false);
 
   useEffect(() => {
     setPort(String(settings.ollamaPort));
@@ -89,10 +99,92 @@ export function SettingsPage() {
 
   useEffect(() => {
     if (tab === 'components') void refreshDeps();
-  }, [tab, refreshDeps]);
+    if (tab === 'fonts') void refreshFonts();
+  }, [tab, refreshDeps, refreshFonts]);
 
   const activeWhisper = deps.whisperModels.find((m) => m.id === settings.whisperModel);
   const activeOllama = deps.ollamaModels.find((m) => m.id === settings.ollamaModel);
+  const unusedModels = useMemo(() => {
+    const keys: { key: string; label: string }[] = [];
+    for (const model of deps.whisperModels) {
+      if (model.installed && model.id !== settings.whisperModel) {
+        keys.push({ key: `whisperModel:${model.id}`, label: `Whisper · ${model.label}` });
+      }
+    }
+    for (const model of deps.ollamaModels) {
+      if (model.installed && model.id !== settings.ollamaModel) {
+        keys.push({ key: `ollamaModel:${model.id}`, label: model.label });
+      }
+    }
+    return keys;
+  }, [deps.whisperModels, deps.ollamaModels, settings.whisperModel, settings.ollamaModel]);
+  const filteredFonts = useMemo(() => {
+    const q = fontQuery.trim().toLowerCase();
+    if (!q) return fonts.installed;
+    return fonts.installed.filter(
+      (font) => font.family.toLowerCase().includes(q) || font.category.toLowerCase().includes(q),
+    );
+  }, [fonts.installed, fontQuery]);
+  const FONT_CATALOG_URL = 'https://perrierilan2011-collab.github.io/clipforge/fonts.html';
+  const FONT_GROUPS_UI: { group: string; labelKey: string; descKey: string }[] = [
+    { group: 'popular', labelKey: 'fonts.group.popular', descKey: 'fonts.group.popularDesc' },
+    { group: 'category:Sans Serif', labelKey: 'fonts.group.sans', descKey: 'fonts.group.sansDesc' },
+    { group: 'category:Display', labelKey: 'fonts.group.display', descKey: 'fonts.group.displayDesc' },
+    { group: 'category:Serif', labelKey: 'fonts.group.serif', descKey: 'fonts.group.serifDesc' },
+    { group: 'category:Handwriting', labelKey: 'fonts.group.handwriting', descKey: 'fonts.group.handwritingDesc' },
+    { group: 'category:Monospace', labelKey: 'fonts.group.mono', descKey: 'fonts.group.monoDesc' },
+  ];
+  const removeModel = async (key: string, label: string) => {
+    setRemovingModel(key);
+    try {
+      await window.clipforge.deps.removeModel(key);
+      await refreshDeps();
+      pushToast('success', t('settings.modelRemoved'), label);
+    } catch (err) {
+      pushToast('error', t('common.error'), errorText(err));
+    } finally {
+      setRemovingModel(null);
+    }
+  };
+  const cleanUnusedModels = async () => {
+    if (!unusedModels.length) return;
+    setCleaningModels(true);
+    try {
+      for (const item of unusedModels) {
+        await window.clipforge.deps.removeModel(item.key);
+      }
+      await refreshDeps();
+      pushToast('success', t('settings.modelsCleaned', { count: unusedModels.length }));
+    } catch (err) {
+      pushToast('error', t('common.error'), errorText(err));
+    } finally {
+      setCleaningModels(false);
+    }
+  };
+  const installFonts = async (selection: { group?: string; ids?: string[] }) => {
+    try {
+      await window.clipforge.fonts.install(selection);
+    } catch (err) {
+      pushToast('error', t('common.error'), errorText(err));
+    }
+  };
+  const importClipboardFonts = async () => {
+    try {
+      await window.clipforge.fonts.installClipboard();
+      pushToast('info', t('toast.fontsQueued'), t('toast.fontsQueuedBody'));
+    } catch (err) {
+      pushToast('error', t('fonts.clipboardEmpty'), errorText(err));
+    }
+  };
+  const removeFont = async (id: string, family: string) => {
+    try {
+      await window.clipforge.fonts.remove(id);
+      await refreshFonts();
+      pushToast('success', t('fonts.removed'), family);
+    } catch (err) {
+      pushToast('error', t('common.error'), errorText(err));
+    }
+  };
   const requiredComponents = deps.components.filter((c) => c.required);
   const readyComponents = deps.components.filter((c) => c.status === 'ready').length;
 
@@ -408,6 +500,25 @@ export function SettingsPage() {
           {tab === 'ai' && (
             <>
               <section className="settings-section">
+                <div className="setting-row">
+                  <div>
+                    <h3>{t('settings.aiCleanup')}</h3>
+                    <p>{t('settings.aiCleanupDesc')}</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    onClick={() => void cleanUnusedModels()}
+                    disabled={unusedModels.length === 0 || cleaningModels}
+                  >
+                    {cleaningModels ? <Spinner size={14} /> : <Trash2 size={14} />}
+                    {t('settings.aiCleanupAction', { count: unusedModels.length })}
+                  </button>
+                </div>
+                <p className="hint">{t('settings.aiRemoveHint')}</p>
+              </section>
+
+              <section className="settings-section">
                 <h3>{t('settings.aiWhisper')}</h3>
                 <p>{t('settings.aiWhisperDesc')}</p>
                 <div className="model-grid">
@@ -460,6 +571,18 @@ export function SettingsPage() {
                           >
                             <FolderOpen size={15} />
                           </button>
+                          {model.installed && !active && (
+                            <button
+                              type="button"
+                              className="icon-btn model-folder-btn"
+                              title={t('settings.removeModel')}
+                              aria-label={t('settings.removeModel')}
+                              disabled={removingModel === `whisperModel:${model.id}`}
+                              onClick={() => void removeModel(`whisperModel:${model.id}`, model.label)}
+                            >
+                              {removingModel === `whisperModel:${model.id}` ? <Spinner size={14} /> : <Trash2 size={15} />}
+                            </button>
+                          )}
                         </div>
                       </div>
                     );
@@ -606,6 +729,18 @@ export function SettingsPage() {
                               >
                                 <FolderOpen size={15} />
                               </button>
+                              {model.installed && !active && (
+                                <button
+                                  type="button"
+                                  className="icon-btn model-folder-btn"
+                                  title={t('settings.removeModel')}
+                                  aria-label={t('settings.removeModel')}
+                                  disabled={removingModel === `ollamaModel:${model.id}`}
+                                  onClick={() => void removeModel(`ollamaModel:${model.id}`, model.label)}
+                                >
+                                  {removingModel === `ollamaModel:${model.id}` ? <Spinner size={14} /> : <Trash2 size={15} />}
+                                </button>
+                              )}
                             </div>
                           </div>
                         );
@@ -948,6 +1083,151 @@ export function SettingsPage() {
             </>
           )}
 
+          {tab === 'fonts' && (
+            <>
+              <section className="settings-section">
+                <div className="font-lib-overview">
+                  <div className="font-lib-icon">
+                    <Type size={22} />
+                  </div>
+                  <div className="font-lib-overview-text">
+                    <h4>{t('fonts.title')}</h4>
+                    <p>{t('fonts.desc')}</p>
+                  </div>
+                  <div className="font-lib-stats">
+                    <div className="font-lib-stat">
+                      <span>{t('fonts.installedLabel')}</span>
+                      <strong>{fonts.installed.length}</strong>
+                    </div>
+                    <div className="font-lib-stat">
+                      <span>{t('fonts.catalogLabel')}</span>
+                      <strong>{fonts.catalogCount}</strong>
+                    </div>
+                  </div>
+                </div>
+                <div className="font-lib-actions">
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => void importClipboardFonts()} disabled={fonts.state.installing}>
+                    <ClipboardPaste size={15} />
+                    {t('fonts.importClipboard')}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    onClick={() => void window.clipforge.app.openExternal(FONT_CATALOG_URL)}
+                  >
+                    <ExternalLink size={15} />
+                    {t('fonts.openCatalog')}
+                  </button>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => void window.clipforge.fonts.openFolder()}>
+                    <FolderOpen size={15} />
+                    {t('fonts.openFolder')}
+                  </button>
+                </div>
+                <p className="hint">{t('fonts.clipboardHint')}</p>
+
+                {fonts.state.installing && (
+                  <div className="font-lib-progress">
+                    <div className="font-lib-progress-head">
+                      <strong>{t('fonts.installingTitle')}</strong>
+                      <span className="mono">
+                        {fonts.state.completed + fonts.state.failed} / {fonts.state.total}
+                      </span>
+                    </div>
+                    <ProgressBar
+                      value={fonts.state.total > 0 ? ((fonts.state.completed + fonts.state.failed) / fonts.state.total) * 100 : 0}
+                      height={6}
+                    />
+                    <div className="font-lib-progress-meta">
+                      <span>
+                        {fonts.state.currentFamily
+                          ? t('fonts.installingCurrent', { family: fonts.state.currentFamily })
+                          : t('fonts.installingPreparing')}
+                      </span>
+                      <span>
+                        {formatBytes(fonts.state.downloadedBytes, settings.language)} / {formatBytes(fonts.state.totalBytes, settings.language)}
+                      </span>
+                    </div>
+                    <div className="font-lib-actions">
+                      <button type="button" className="btn btn-ghost btn-sm" onClick={() => void window.clipforge.fonts.cancel()}>
+                        {t('deps.cancel')}
+                      </button>
+                    </div>
+                  </div>
+                )}
+                <div className="font-lib-quick">
+                  {FONT_GROUPS_UI.map((item) => (
+                    <button
+                      key={item.group}
+                      type="button"
+                      className="font-lib-quick-btn"
+                      disabled={fonts.state.installing}
+                      onClick={() => void installFonts({ group: item.group })}
+                    >
+                      <strong>{t(item.labelKey as any)}</strong>
+                      <span>{t(item.descKey as any)}</span>
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className="font-lib-quick-btn"
+                    disabled={fonts.state.installing}
+                    onClick={() => setAllFontsConfirm(true)}
+                  >
+                    <strong>{t('fonts.group.all')}</strong>
+                    <span>{t('fonts.group.allDesc')}</span>
+                  </button>
+                </div>
+              </section>
+
+              <section className="settings-section">
+                <h3>{t('fonts.installedTitle')}</h3>
+                <div className="font-lib-search-row">
+                  <input
+                    className="input"
+                    type="search"
+                    value={fontQuery}
+                    onChange={(e) => setFontQuery(e.target.value)}
+                    placeholder={t('fonts.searchInstalled')}
+                    aria-label={t('fonts.searchInstalled')}
+                  />
+                  <span className="hint">
+                    <Search size={12} /> {filteredFonts.length}
+                  </span>
+                </div>
+                {fonts.installed.length === 0 ? (
+                  <div className="font-lib-empty">{t('fonts.emptyInstalled')}</div>
+                ) : filteredFonts.length === 0 ? (
+                  <div className="font-lib-empty">{t('fonts.noMatch')}</div>
+                ) : (
+                  <div className="font-lib-list">
+                    {filteredFonts.map((font) => (
+                      <div key={font.id} className="font-lib-row">
+                        <span className="font-lib-sample" style={{ fontFamily: `'${font.family}', sans-serif` }}>
+                          Aa
+                        </span>
+                        <span className="font-lib-info">
+                          <strong style={{ fontFamily: `'${font.family}', sans-serif` }}>{font.family}</strong>
+                          <small>
+                            {font.category} · {formatBytes(font.sizeBytes, settings.language)}
+                          </small>
+                        </span>
+                        <button
+                          type="button"
+                          className="icon-btn model-folder-btn"
+                          title={t('fonts.remove')}
+                          aria-label={t('fonts.remove')}
+                          onClick={() => void removeFont(font.id, font.family)}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+            </>
+          )}
+
           {tab === 'updates' && (
             <>
               <section className="settings-section">
@@ -1046,6 +1326,18 @@ export function SettingsPage() {
         </div>
       </div>
 
+      <ConfirmDialog
+        open={allFontsConfirm}
+        title={t('fonts.installAllConfirm')}
+        message={t('fonts.installAllConfirmDesc')}
+        busy={false}
+        confirmLabel={t('fonts.group.all')}
+        onCancel={() => setAllFontsConfirm(false)}
+        onConfirm={() => {
+          setAllFontsConfirm(false);
+          void installFonts({ group: 'all' });
+        }}
+      />
       <ConfirmDialog
         open={cleanupOpen}
         title={t('settings.cleanupConfirm')}

@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Parcourez 2 014 polices Google Fonts avec un aperçu réel, sélectionnez celles qui vous plaisent et installez-les en un clic dans ClipForge."
+    />
+    <meta property="og:title" content="ClipForge — Catalogue de polices" />
+    <meta
+      property="og:description"
+      content="2 014 polices Google Fonts à prévisualiser et installer en un clic dans ClipForge, utilisables hors ligne."
+    />
+    <meta name="theme-color" content="#09090d" />
+    <title>ClipForge — Catalogue de polices</title>
+    <link rel="icon" href="assets/icon-256.png" type="image/png" />
+    <link rel="apple-touch-icon" href="assets/icon-256.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="fonts.css" />
+    <script defer src="fonts.js"></script>
+  </head>
+  <body class="fonts-page">
+    <a class="skip-link" href="#main" data-i18n="a11y.skip">Aller au contenu</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="index.html" aria-label="ClipForge">
+          <img src="assets/icon-128.png" alt="" width="36" height="36" />
+          <span>ClipForge</span>
+        </a>
+
+        <nav class="nav" aria-label="Navigation">
+          <a href="index.html#features" data-i18n="nav.features">Fonctionnalités</a>
+          <a href="index.html#workflow" data-i18n="nav.workflow">Utilisation</a>
+          <a href="fonts.html" class="is-current" data-i18n="nav.fonts">Polices</a>
+          <a href="index.html#install" data-i18n="nav.install">Installation</a>
+          <a href="guides.html" data-i18n="nav.guides">Guides</a>
+          <a href="index.html#faq" data-i18n="nav.faq">FAQ</a>
+        </nav>
+
+        <div class="header-actions">
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" data-lang="fr" class="is-active">FR</button>
+            <button type="button" data-lang="en">EN</button>
+          </div>
+          <a
+            class="btn btn-primary btn-sm"
+            href="https://github.com/perrierilan2011-collab/clipforge/releases/latest/download/ClipForge-Setup-1.4.0.exe"
+            data-i18n="nav.download"
+          >
+            Télécharger
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="fonts-hero">
+        <div class="wrap">
+          <span class="eyebrow">
+            <span class="dot"></span>
+            <span data-i18n="hero.eyebrow">Bibliothèque de polices · 2 014 familles</span>
+          </span>
+          <h1 data-i18n="hero.title">
+            2 014 polices Google Fonts<br /><span class="fonts-grad">pour vos sous-titres et vos titres.</span>
+          </h1>
+          <p class="lead" data-i18n="hero.lead">
+            Prévisualisez chaque police avec son vrai rendu, sélectionnez celles qui vous plaisent puis
+            installez-les en un clic dans ClipForge. Elles sont stockées sur votre PC et restent disponibles
+            hors ligne pour vos sous-titres et vos textes.
+          </p>
+          <ul class="hero-points">
+            <li data-i18n="hero.chip1">Aperçu réel de chaque police</li>
+            <li data-i18n="hero.chip2">Installation en un clic dans ClipForge</li>
+            <li data-i18n="hero.chip3">Utilisables hors ligne dans les sous-titres et le studio</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section fonts-catalog-section" id="catalog">
+        <div class="wrap">
+          <div class="fonts-toolbar">
+            <div class="fonts-toolbar-top">
+              <label class="fonts-search">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.6-3.6" />
+                </svg>
+                <input
+                  id="fonts-search"
+                  type="search"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="Rechercher une police…"
+                  data-i18n-placeholder="search.placeholder"
+                  aria-label="Rechercher une police"
+                  data-i18n-aria="search.label"
+                />
+              </label>
+
+              <label class="fonts-sort">
+                <span data-i18n="sort.label">Trier par</span>
+                <select id="fonts-sort">
+                  <option value="popular" data-i18n="sort.popular">Popularité</option>
+                  <option value="az" data-i18n="sort.az">A → Z</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="fonts-chips" id="fonts-chips" role="group" aria-label="Catégories">
+              <button type="button" class="font-chip is-active" data-category="all">
+                <span data-i18n="cat.all">Toutes</span>
+                <span class="font-chip-count" data-count-for="all"></span>
+              </button>
+              <button type="button" class="font-chip" data-category="Sans Serif">
+                <span data-i18n="cat.sans">Sans Serif</span>
+                <span class="font-chip-count" data-count-for="Sans Serif"></span>
+              </button>
+              <button type="button" class="font-chip" data-category="Serif">
+                <span data-i18n="cat.serif">Serif</span>
+                <span class="font-chip-count" data-count-for="Serif"></span>
+              </button>
+              <button type="button" class="font-chip" data-category="Display">
+                <span data-i18n="cat.display">Display</span>
+                <span class="font-chip-count" data-count-for="Display"></span>
+              </button>
+              <button type="button" class="font-chip" data-category="Handwriting">
+                <span data-i18n="cat.handwriting">Manuscrite</span>
+                <span class="font-chip-count" data-count-for="Handwriting"></span>
+              </button>
+              <button type="button" class="font-chip" data-category="Monospace">
+                <span data-i18n="cat.monospace">Monospace</span>
+                <span class="font-chip-count" data-count-for="Monospace"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="fonts-resultbar">
+            <span id="fonts-count" class="fonts-count">Chargement du catalogue…</span>
+            <span class="fonts-result-hint" data-i18n="result.hint">
+              Cliquez sur une police pour la sélectionner, puis installez votre sélection en bas de page.
+            </span>
+          </div>
+
+          <div class="fonts-grid" id="fonts-grid"></div>
+
+          <div class="fonts-empty" id="fonts-empty" hidden>
+            <strong data-i18n="empty.title">Aucune police trouvée</strong>
+            <span data-i18n="empty.desc">Essayez un autre nom ou choisissez une autre catégorie.</span>
+          </div>
+
+          <div class="fonts-more-wrap">
+            <button type="button" class="btn btn-ghost" id="fonts-more" hidden></button>
+            <div id="fonts-sentinel" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="groups">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow" data-i18n="groups.eyebrow">Installation rapide</span>
+            <h2 data-i18n="groups.title">Installer un groupe entier</h2>
+            <p data-i18n="groups.lead">
+              Pas envie de choisir une par une ? Installez un groupe prêt à l’emploi en un clic. ClipForge
+              télécharge tout en arrière-plan et vous suivez la progression dans Réglages → Polices.
+            </p>
+          </div>
+
+          <div class="fonts-groups-grid" id="fonts-groups-grid"></div>
+        </div>
+      </section>
+
+      <section class="section fonts-how" id="how">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="eyebrow" data-i18n="how.eyebrow">Mode d’emploi</span>
+            <h2 data-i18n="how.title">Comment ça marche ?</h2>
+          </div>
+
+          <ol class="steps fonts-how-steps">
+            <li class="step">
+              <span class="step-num">1</span>
+              <h3 data-i18n="how.step1.title">Sélectionnez vos polices</h3>
+              <p data-i18n="how.step1.desc">
+                Parcourez le catalogue, filtrez par catégorie et cliquez sur les polices à installer.
+              </p>
+            </li>
+            <li class="step">
+              <span class="step-num">2</span>
+              <h3 data-i18n="how.step2.title">Cliquez sur Installer</h3>
+              <p data-i18n="how.step2.desc">
+                Votre navigateur demande d’ouvrir ClipForge. Acceptez : l’application s’ouvre et lance le
+                téléchargement des polices.
+              </p>
+            </li>
+            <li class="step">
+              <span class="step-num">3</span>
+              <h3 data-i18n="how.step3.title">Retrouvez-les hors ligne</h3>
+              <p data-i18n="how.step3.desc">
+                Les polices arrivent dans Réglages → Polices et deviennent disponibles dans les sous-titres
+                et le studio de montage.
+              </p>
+            </li>
+          </ol>
+
+          <div class="fonts-fallback">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 8v5M12 16h.01" />
+            </svg>
+            <span data-i18n="how.fallback">
+              Rien ne s’ouvre ? Cliquez sur « Copier le lien » puis dans ClipForge, allez dans
+              Réglages → Polices → Importer depuis le presse-papiers.
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section class="download-band">
+        <div class="wrap download-inner">
+          <div>
+            <h2 data-i18n="band.title">Prêt à donner du style à vos clips ?</h2>
+            <p data-i18n="band.desc">
+              Installez ClipForge, choisissez vos polices et créez des sous-titres qui vous ressemblent.
+            </p>
+          </div>
+          <a
+            class="btn btn-primary btn-lg"
+            href="https://github.com/perrierilan2011-collab/clipforge/releases/latest/download/ClipForge-Setup-1.4.0.exe"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" /></svg>
+            <span data-i18n="band.download">Télécharger ClipForge</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <div class="footer-brand">
+          <img src="assets/icon-64.png" alt="" width="28" height="28" />
+          <span>ClipForge</span>
+          <span class="footer-version">v1.4.0</span>
+        </div>
+        <p data-i18n="footer.note">Studio de clipping local pour Windows. Vos vidéos restent chez vous.</p>
+        <div class="footer-links">
+          <a href="fonts.html" data-i18n="footer.fonts">Polices</a>
+          <a href="guides.html" data-i18n="footer.guides">Guides de connexion</a>
+          <a href="index.html#install" data-i18n="footer.install">Installation</a>
+        </div>
+      </div>
+    </footer>
+
+    <div class="fonts-dock" id="fonts-dock" aria-live="polite" aria-hidden="true" inert>
+      <div class="fonts-dock-info">
+        <strong id="fonts-dock-count"></strong>
+        <span id="fonts-dock-size"></span>
+      </div>
+      <div class="fonts-dock-actions">
+        <button type="button" class="btn btn-primary" id="fonts-install-main">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" />
+          </svg>
+          <span data-i18n="dock.install">Installer dans ClipForge</span>
+        </button>
+        <button type="button" class="btn btn-ghost" id="fonts-copy-link">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="9" y="9" width="11" height="11" rx="2" />
+            <path d="M5 15V5a2 2 0 0 1 2-2h10" />
+          </svg>
+          <span data-i18n="dock.copy">Copier le lien</span>
+        </button>
+        <button type="button" class="btn btn-ghost fonts-dock-clear" id="fonts-dock-clear" data-i18n="dock.clear">
+          Tout effacer
+        </button>
+      </div>
+    </div>
+
+    <div class="fonts-toast" id="fonts-toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

@@ -337,6 +337,119 @@ export interface ClipEdit {
   offsetY: number;
 }
 
+/* ---------- Studio timeline editing (CapCut-style) ---------- */
+
+export type StudioFilterPreset =
+  | 'none'
+  | 'vivid'
+  | 'cinematic'
+  | 'warm'
+  | 'cool'
+  | 'mono'
+  | 'vintage'
+  | 'dreamy';
+
+export interface StudioSegment {
+  id: string;
+  /** Source range inside the base clip timeline, in seconds. */
+  start: number;
+  end: number;
+  /** Playback speed multiplier (0.25 – 4). */
+  speed: number;
+  /** Per-segment audio volume multiplier (0 – 2). */
+  volume: number;
+}
+
+export interface StudioOverlay {
+  id: string;
+  text: string;
+  /** Times on the edited output timeline, in seconds. */
+  start: number;
+  end: number;
+  /** Center position as a percentage of the frame. */
+  x: number;
+  y: number;
+  font: string;
+  /** Font size relative to a 1080p frame height. */
+  fontSize: number;
+  color: string;
+  outlineColor: string;
+  outlineWidth: number;
+  bold: boolean;
+  italic: boolean;
+  uppercase: boolean;
+  background: boolean;
+  backgroundColor: string;
+  backgroundOpacity: number;
+}
+
+export interface StudioAudio {
+  originalVolume: number;
+  muted: boolean;
+  musicPath: string | null;
+  musicName: string | null;
+  musicVolume: number;
+  musicStart: number;
+  musicLoop: boolean;
+}
+
+export interface StudioAdjustments {
+  preset: StudioFilterPreset;
+  /** -0.5 .. 0.5 */
+  brightness: number;
+  /** 0.5 .. 2 */
+  contrast: number;
+  /** 0 .. 2.5 */
+  saturation: number;
+  flipH: boolean;
+  flipV: boolean;
+  vignette: boolean;
+  fade: boolean;
+}
+
+export interface ClipStudio {
+  version: 1;
+  /** Duration of the untouched base clip the segments refer to. */
+  sourceDuration: number;
+  segments: StudioSegment[];
+  overlays: StudioOverlay[];
+  audio: StudioAudio;
+  adjustments: StudioAdjustments;
+  updatedAt: number;
+}
+
+/* ---------- Font library ---------- */
+
+export interface InstalledFontInfo {
+  id: string;
+  family: string;
+  category: string;
+  filePath: string;
+  sizeBytes: number;
+  installedAt: number;
+}
+
+export interface FontInstallState {
+  installing: boolean;
+  total: number;
+  completed: number;
+  failed: number;
+  currentFamily: string | null;
+  downloadedBytes: number;
+  totalBytes: number;
+}
+
+export interface FontLibrarySnapshot {
+  installed: InstalledFontInfo[];
+  state: FontInstallState;
+  catalogCount: number;
+}
+
+export interface FontInstallSelection {
+  group?: string;
+  ids?: string[];
+}
+
 export interface Passage {
   id: string;
   projectId: string;
@@ -407,6 +520,8 @@ export interface RenderParams {
   outputHeight: number;
   hasAudio: boolean;
   edit: ClipEdit | null;
+  /** CapCut-style timeline edit applied on top of the rendered clip. */
+  studio?: ClipStudio | null;
 }
 
 export interface ClipDetail extends Clip {
@@ -415,6 +530,10 @@ export interface ClipDetail extends Clip {
   passageStart: number;
   passageEnd: number;
   projectTitle: string;
+  /** Saved studio timeline edit, if any. */
+  studio: ClipStudio | null;
+  /** Untouched clip copy used as the source for the studio preview. */
+  studioBasePath: string | null;
 }
 
 export type JobStatus = 'queued' | 'running' | 'paused' | 'awaiting_review' | 'completed' | 'failed' | 'cancelled';
@@ -538,6 +657,11 @@ export interface AppInfo {
   platform: string;
 }
 
+export interface InstallerPreferences {
+  profile?: string;
+  quality?: string;
+}
+
 export interface UpdateResult {
   status: 'disabled' | 'up-to-date' | 'available' | 'error';
   currentVersion: string;
@@ -606,6 +730,7 @@ export type AppEventMap = {
   'queue:update': QueueTask[];
   'data:changed': { kind: 'projects' | 'clips' | 'stats' | 'passages' | 'social'; projectId?: string; clipId?: string };
   'social:update': SocialOverview;
+  'fonts:update': FontLibrarySnapshot;
   'install:done': { ok: boolean };
   'toast': { kind: 'info' | 'success' | 'error' | 'warning'; title: string; message?: string };
   'navigate': { page: string; projectId?: string };
