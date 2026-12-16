@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   Captions,
+  Check,
   Download,
   FolderOpen,
   Loader2,
@@ -13,12 +14,21 @@ import { formatDuration } from '../../shared/catalog';
 import { mediaUrl } from '../../shared/media';
 import { useApp } from '../state/AppContext';
 import { formatDate } from '../lib/helpers';
-import { ConfirmDialog } from './ui';
+import { HoldButton } from './ui';
 
 export function ClipCard({ clip, compact }: { clip: Clip; compact?: boolean }) {
   const { t, settings, openClip, pushToast, refreshClips, refreshStats } = useApp();
   const [busy, setBusy] = useState<null | 'regenerate' | 'delete' | 'export'>(null);
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [exportPct, setExportPct] = useState(0);
+  const [exportDone, setExportDone] = useState(false);
+  const exportDoneTimer = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (exportDoneTimer.current !== null) window.clearTimeout(exportDoneTimer.current);
+    },
+    [],
+  );
 
   const src = clip.thumbnailPath ? mediaUrl(clip.thumbnailPath, clip.createdAt) : '';
 
@@ -31,11 +41,37 @@ export function ClipCard({ clip, compact }: { clip: Clip; compact?: boolean }) {
   };
 
   const exportClip = async () => {
+    if (busy === 'export') return;
+    if (exportDoneTimer.current !== null) {
+      window.clearTimeout(exportDoneTimer.current);
+      exportDoneTimer.current = null;
+    }
+    setExportDone(false);
+    setExportPct(0);
     setBusy('export');
+    const started = performance.now();
+    const interval = window.setInterval(() => {
+      const elapsed = performance.now() - started;
+      setExportPct(Math.min(92, Math.round(92 * (1 - Math.exp(-elapsed / 850)))));
+    }, 70);
     try {
       const target = await window.clipforge.clips.export(clip.id);
-      if (target) pushToast('success', t('clips.export'), t('clips.exported', { path: target }));
+      window.clearInterval(interval);
+      if (target) {
+        setExportPct(100);
+        setExportDone(true);
+        exportDoneTimer.current = window.setTimeout(() => {
+          setExportDone(false);
+          setExportPct(0);
+          exportDoneTimer.current = null;
+        }, 1600);
+        pushToast('success', t('clips.export'), t('clips.exported', { path: target }));
+      } else {
+        setExportPct(0);
+      }
     } catch (err) {
+      window.clearInterval(interval);
+      setExportPct(0);
       pushToast('error', t('clips.exportFailed'), err instanceof Error ? err.message : String(err));
     } finally {
       setBusy(null);
@@ -60,7 +96,6 @@ export function ClipCard({ clip, compact }: { clip: Clip; compact?: boolean }) {
     setBusy('delete');
     try {
       await window.clipforge.clips.delete(clip.id);
-      setConfirmDelete(false);
       await refreshClips();
       await refreshStats();
       pushToast('success', t('clips.deleted'));
@@ -131,27 +166,34 @@ export function ClipCard({ clip, compact }: { clip: Clip; compact?: boolean }) {
             </button>
             <button
               type="button"
-              className="clip-hover-btn"
-              title={t('clips.export')}
+              className={`clip-hover-btn ${busy === 'export' ? 'is-exporting' : ''} ${exportDone ? 'is-exported' : ''}`}
+              title={busy === 'export' ? t('clips.exporting', { percent: exportPct }) : t('clips.export')}
+              style={{ '--export-pct': exportPct } as CSSProperties}
               onClick={(e) => {
                 e.stopPropagation();
                 void exportClip();
               }}
-              disabled={!!busy}
+              disabled={!!busy && busy !== 'export'}
             >
-              {busy === 'export' ? <Loader2 size={15} className="spin" /> : <Download size={15} />}
+              {busy === 'export' ? (
+                <Loader2 size={15} className="spin" />
+              ) : exportDone ? (
+                <Check size={15} />
+              ) : (
+                <Download size={15} />
+              )}
+              {busy === 'export' && <span className="clip-hover-progress" aria-hidden="true" />}
             </button>
-            <button
-              type="button"
+            <HoldButton
               className="clip-hover-btn danger"
-              title={t('clips.delete')}
-              onClick={(e) => {
-                e.stopPropagation();
-                setConfirmDelete(true);
-              }}
+              holdMs={750}
+              disabled={!!busy}
+              title={t('clips.holdToDelete')}
+              ariaLabel={t('clips.holdToDelete')}
+              onComplete={() => void remove()}
             >
               <Trash2 size={15} />
-            </button>
+            </HoldButton>
           </div>
         </div>
         <div className="clip-body">
@@ -179,16 +221,6 @@ export function ClipCard({ clip, compact }: { clip: Clip; compact?: boolean }) {
         </div>
       </div>
 
-      <ConfirmDialog
-        open={confirmDelete}
-        title={t('clips.deleteConfirm')}
-        message={t('clips.deleteConfirmDesc')}
-        danger
-        busy={busy === 'delete'}
-        confirmLabel={t('clips.delete')}
-        onCancel={() => setConfirmDelete(false)}
-        onConfirm={() => void remove()}
-      />
     </>
   );
 }

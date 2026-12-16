@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import {
   ArrowDown,
   ArrowUp,
+  Captions,
   Check,
   Copy,
   Crop,
@@ -23,7 +24,7 @@ import {
   VolumeX,
   Wand2,
 } from 'lucide-react';
-import { fontUsesBoldFlag, formatDuration, hexToRgba } from '../../shared/catalog';
+import { buildCaptionCues, fontUsesBoldFlag, formatDuration, hexToRgba } from '../../shared/catalog';
 import { mediaUrl } from '../../shared/media';
 import {
   defaultStudio,
@@ -43,12 +44,90 @@ import type {
   ClipStudio,
   StudioOverlay,
   StudioSegment,
+  WordTiming,
 } from '../../shared/types';
 import { useApp } from '../state/AppContext';
 import { errorText } from '../lib/helpers';
 import { ConfirmDialog, Spinner, Toggle } from './ui';
 
-type StudioPanel = 'edit' | 'text' | 'audio' | 'filters';
+type StudioPanel = 'edit' | 'text' | 'captions' | 'audio' | 'filters';
+
+interface CueDraft {
+  id: string;
+  start: string;
+  end: string;
+  text: string;
+  originalText: string;
+  original: WordTiming[];
+}
+
+function buildCueDrafts(captions: WordTiming[], maxWords: number): CueDraft[] {
+  if (!captions.length) return [];
+  return buildCaptionCues(captions, Math.max(1, maxWords)).map((cue, index) => {
+    const original = cue.words.map((word) => ({
+      word: word.text,
+      start: word.start,
+      end: word.end,
+    }));
+    return {
+      id: `cue-${index}-${cue.start.toFixed(2)}`,
+      start: cue.start.toFixed(2),
+      end: cue.end.toFixed(2),
+      text: original.map((word) => word.word).join(' '),
+      originalText: original.map((word) => word.word).join(' '),
+      original,
+    };
+  });
+}
+
+function rebuildCaptions(drafts: CueDraft[], clipDuration: number): WordTiming[] {
+  const duration = Math.max(0.1, clipDuration);
+  const out: WordTiming[] = [];
+  const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+  for (const cue of drafts) {
+    const words = cue.text.trim().split(/\s+/).filter(Boolean);
+    if (!words.length || !cue.original.length) continue;
+    const origStart = cue.original[0].start;
+    const origEnd = Math.max(origStart + 0.05, cue.original[cue.original.length - 1].end);
+    let start = Number(cue.start);
+    let end = Number(cue.end);
+    if (!Number.isFinite(start)) start = origStart;
+    if (!Number.isFinite(end)) end = origEnd;
+    start = clamp(start, 0, Math.max(0, duration - 0.05));
+    end = clamp(end, start + 0.05, duration);
+    const sameText = words.join(' ') === cue.original.map((word) => word.word).join(' ');
+    const sameRange = Math.abs(start - origStart) < 0.005 && Math.abs(end - origEnd) < 0.005;
+    if (sameText && sameRange) {
+      out.push(...cue.original.map((word) => ({ ...word })));
+      continue;
+    }
+    const span = Math.max(0.05, end - start);
+    if (words.length === cue.original.length) {
+      const origSpan = Math.max(0.05, origEnd - origStart);
+      words.forEach((word, index) => {
+        const orig = cue.original[index];
+        const relStart = (orig.start - origStart) / origSpan;
+        const relEnd = (orig.end - origStart) / origSpan;
+        const wordStart = clamp(start + relStart * span, start, end - 0.01);
+        const wordEnd = clamp(start + relEnd * span, wordStart + 0.02, end);
+        out.push({ word, start: wordStart, end: wordEnd });
+      });
+    } else {
+      const weights = words.map((word) => Math.max(2, Array.from(word).length));
+      const total = weights.reduce((sum, value) => sum + value, 0);
+      let cursor = start;
+      words.forEach((word, index) => {
+        const slot = (weights[index] / total) * span;
+        const wordStart = cursor;
+        const wordEnd =
+          index === words.length - 1 ? end : Math.min(end, Math.max(wordStart + 0.02, wordStart + slot));
+        cursor = index === words.length - 1 ? end : wordEnd;
+        out.push({ word, start: wordStart, end: Math.max(wordStart + 0.02, wordEnd) });
+      });
+    }
+  }
+  return out.sort((a, b) => a.start - b.start || a.end - b.end);
+}
 
 function cssFilter(studio: ClipStudio): string {
   const adj = studio.adjustments;
@@ -135,6 +214,12 @@ export function StudioEditor({
       ? normalizeStudio(detail.studio, detail.studio.sourceDuration || detail.passageEnd - detail.passageStart || detail.duration)
       : defaultStudio(detail.duration),
   );
+  const [savedStudioSnapshot, setSavedStudioSnapshot] = useState<string>(() => JSON.stringify(studio));
+  const [cueDrafts, setCueDrafts] = useState<CueDraft[]>(() =>
+    buildCueDrafts(detail.captions, detail.renderParams?.subtitleStyle?.maxWords ?? settings.subtitleStyle.maxWords),
+  );
+  const [captionsDirty, setCaptionsDirty] = useState(false);
+  const [savingCaptions, setSavingCaptions] = useState(false);
   const [panel, setPanel] = useState<StudioPanel>('edit');
   const [selectedSegment, setSelectedSegment] = useState<string | null>(null);
   const [selectedOverlay, setSelectedOverlay] = useState<string | null>(null);
@@ -161,12 +246,27 @@ export function StudioEditor({
       ? normalizeStudio(detail.studio, detail.studio.sourceDuration || detail.duration)
       : defaultStudio(detail.duration);
     setStudio(base);
+    setSavedStudioSnapshot(JSON.stringify(base));
     setTime(0);
     setPlaying(false);
     setSelectedSegment(base.segments[0]?.id ?? null);
     setSelectedOverlay(base.overlays[0]?.id ?? null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [detail.id, detail.studio?.updatedAt, detail.studioBasePath]);
+
+  const captionSignature = useMemo(
+    () => detail.captions.map((caption) => `${caption.start.toFixed(2)}:${caption.end.toFixed(2)}:${caption.word}`).join('|'),
+    [detail.captions],
+  );
+  const captionMaxWords = detail.renderParams?.subtitleStyle?.maxWords ?? settings.subtitleStyle.maxWords;
+
+  useEffect(() => {
+    setCueDrafts(buildCueDrafts(detail.captions, captionMaxWords));
+    setCaptionsDirty(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [detail.id, captionSignature, captionMaxWords]);
+
+  const studioDirty = useMemo(() => JSON.stringify(studio) !== savedStudioSnapshot, [studio, savedStudioSnapshot]);
 
   useEffect(() => {
     const el = stageRef.current;
@@ -484,7 +584,9 @@ export function StudioEditor({
     try {
       const updated = await window.clipforge.clips.resetStudio(detail.id);
       onUpdated(updated);
-      setStudio(defaultStudio(updated.duration));
+      const fresh = defaultStudio(updated.duration);
+      setStudio(fresh);
+      setSavedStudioSnapshot(JSON.stringify(fresh));
       setTime(0);
       await refreshClips();
       await refreshStats();
@@ -494,6 +596,42 @@ export function StudioEditor({
     } finally {
       setResetting(false);
       setConfirmReset(false);
+    }
+  };
+
+  const updateCueDraft = (id: string, patch: Partial<Pick<CueDraft, 'start' | 'end' | 'text'>>) => {
+    setCueDrafts((prev) => prev.map((cue) => (cue.id === id ? { ...cue, ...patch } : cue)));
+    setCaptionsDirty(true);
+  };
+
+  const resetCueDrafts = () => {
+    setCueDrafts(buildCueDrafts(detail.captions, captionMaxWords));
+    setCaptionsDirty(false);
+  };
+
+  const saveCaptions = async () => {
+    if (!cueDrafts.length) {
+      pushToast('warning', t('studio.noCaptions'));
+      return;
+    }
+    stopPlayback();
+    setSavingCaptions(true);
+    try {
+      const nextCaptions = rebuildCaptions(cueDrafts, detail.duration);
+      const updated = await window.clipforge.clips.updateCaptions(
+        detail.id,
+        nextCaptions,
+        studioDirty ? { ...studio, updatedAt: Date.now() } : undefined,
+      );
+      onUpdated(updated);
+      await refreshClips();
+      await refreshStats();
+      setCaptionsDirty(false);
+      pushToast('success', t('studio.captionsSaved'));
+    } catch (err) {
+      pushToast('error', t('studio.captionsApplyFailed'), errorText(err));
+    } finally {
+      setSavingCaptions(false);
     }
   };
 
@@ -739,6 +877,10 @@ export function StudioEditor({
               <Type size={14} />
               {t('studio.panel.text')}
             </button>
+            <button type="button" className={panel === 'captions' ? 'is-active' : ''} onClick={() => setPanel('captions')}>
+              <Captions size={14} />
+              {t('studio.panel.captions')}
+            </button>
             <button type="button" className={panel === 'audio' ? 'is-active' : ''} onClick={() => setPanel('audio')}>
               <Volume2 size={14} />
               {t('studio.panel.audio')}
@@ -749,7 +891,7 @@ export function StudioEditor({
             </button>
           </div>
 
-          <div className="studio-side-body">
+          <div className="studio-side-body" key={panel}>
             {panel === 'edit' && (
               <>
                 <div className="studio-block">
@@ -1222,6 +1364,95 @@ export function StudioEditor({
                     </div>
                   </div>
                 )}
+              </>
+            )}
+
+            {panel === 'captions' && (
+              <>
+                <div className="studio-block">
+                  <div className="studio-block-head">
+                    <span>{t('studio.captionsTitle')}</span>
+                    <span className="hint">{cueDrafts.length}</span>
+                  </div>
+                  {cueDrafts.length === 0 ? (
+                    <div className="studio-empty">{t('studio.noCaptions')}</div>
+                  ) : (
+                    <div className="studio-cue-list">
+                      {cueDrafts.map((cue, index) => {
+                        const edited = cue.text.trim() !== cue.originalText;
+                        return (
+                          <div key={cue.id} className={`studio-cue ${edited ? 'is-edited' : ''}`}>
+                            <div className="studio-cue-head">
+                              <span className="studio-cue-index">{index + 1}</span>
+                              <input
+                                className="input studio-cue-time"
+                                type="number"
+                                step={0.1}
+                                min={0}
+                                max={detail.duration}
+                                value={cue.start}
+                                aria-label={t('studio.cueStart')}
+                                onChange={(e) => updateCueDraft(cue.id, { start: e.target.value })}
+                              />
+                              <span className="studio-cue-arrow">→</span>
+                              <input
+                                className="input studio-cue-time"
+                                type="number"
+                                step={0.1}
+                                min={0}
+                                max={detail.duration}
+                                value={cue.end}
+                                aria-label={t('studio.cueEnd')}
+                                onChange={(e) => updateCueDraft(cue.id, { end: e.target.value })}
+                              />
+                              <button
+                                type="button"
+                                className="icon-btn studio-cue-play"
+                                title={t('studio.cuePreview')}
+                                onClick={() => {
+                                  const target = Number(cue.start);
+                                  if (Number.isFinite(target)) seekOutput(target + 0.01);
+                                }}
+                              >
+                                <Play size={12} />
+                              </button>
+                            </div>
+                            <textarea
+                              className="input textarea studio-cue-text"
+                              rows={2}
+                              value={cue.text}
+                              aria-label={`${t('studio.cueText')} ${index + 1}`}
+                              onChange={(e) => updateCueDraft(cue.id, { text: e.target.value })}
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+                {cueDrafts.length > 0 && (
+                  <div className="studio-inline-actions">
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      onClick={resetCueDrafts}
+                      disabled={!captionsDirty || savingCaptions}
+                    >
+                      <RotateCcw size={14} />
+                      {t('studio.captionsReset')}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => void saveCaptions()}
+                      disabled={!captionsDirty || savingCaptions}
+                    >
+                      {savingCaptions ? <Spinner size={14} /> : <Save size={14} />}
+                      {savingCaptions ? t('studio.captionsSaving') : t('studio.captionsApply')}
+                    </button>
+                  </div>
+                )}
+                <p className="hint studio-note">{t('studio.captionsHint')}</p>
               </>
             )}
 

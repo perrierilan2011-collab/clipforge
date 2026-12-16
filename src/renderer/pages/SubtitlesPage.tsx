@@ -12,7 +12,7 @@ import { ConfirmDialog, PageHeader, Segmented, Spinner } from '../components/ui'
 import { PresetGrid, SubtitleEditor, SubtitlePreview } from '../components/SubtitlePreview';
 
 export function SubtitlesPage() {
-  const { t, settings, saveSettings } = useApp();
+  const { t, settings, saveSettings, pushToast } = useApp();
   const [draft, setDraft] = useState<SubtitleStyle>({ ...settings.subtitleStyle });
   const [aspect, setAspect] = useState<AspectRatio>('9:16');
   const [saving, setSaving] = useState(false);
@@ -21,6 +21,9 @@ export function SubtitlesPage() {
   const [showPresetForm, setShowPresetForm] = useState(false);
   const [savingPreset, setSavingPreset] = useState(false);
   const [presetToDelete, setPresetToDelete] = useState<SubtitlePresetView | null>(null);
+  const [aiPrompt, setAiPrompt] = useState('');
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiResult, setAiResult] = useState<{ name: string; engine: 'ollama' | 'local'; note?: string } | null>(null);
 
   // Re-sync when the stored style changes (e.g. after reset from another page).
   useEffect(() => {
@@ -74,6 +77,31 @@ export function SubtitlesPage() {
     }
   };
 
+  const generateAiStyle = async () => {
+    if (aiBusy) return;
+    setAiBusy(true);
+    try {
+      const prompt = aiPrompt.trim();
+      const result = await window.clipforge.subtitles.generateStyle({
+        title: prompt || 'ClipForge',
+        text: prompt,
+        aspect,
+        locale: settings.language,
+      });
+      setDraft({ ...result.style });
+      setAiResult({ name: result.name, engine: result.engine, note: result.note });
+      if (result.engine === 'ollama') {
+        pushToast('success', t('subs.aiReady'), result.name);
+      } else {
+        pushToast('warning', t('subs.aiFallback'), result.note || result.name);
+      }
+    } catch (err) {
+      pushToast('error', t('subs.aiFailed'), err instanceof Error ? err.message : String(err));
+    } finally {
+      setAiBusy(false);
+    }
+  };
+
   const deletePreset = async (preset: SubtitlePresetView) => {
     setPresetToDelete(null);
     const remaining = (settings.customPresets ?? []).filter((item) => item.id !== preset.id);
@@ -110,6 +138,44 @@ export function SubtitlesPage() {
 
       <div className="subs-layout">
         <div className="subs-main">
+          <section className={`subs-ai-panel subs-ai-page ${aiBusy ? 'is-busy' : ''}`}>
+            <div className="subs-ai-copy">
+              <span className="subs-ai-badge">
+                <Sparkles size={13} />
+                {t('subs.aiBadge')}
+              </span>
+              <strong>{t('subs.aiTitle')}</strong>
+              <p>{t('subs.aiDesc')}</p>
+              {aiResult && (
+                <small className={`subs-ai-result is-${aiResult.engine}`}>
+                  {aiResult.engine === 'ollama' ? t('subs.aiEngineOllama') : t('subs.aiEngineLocal')} · {aiResult.name}
+                  {aiResult.note ? ` — ${aiResult.note}` : ''}
+                </small>
+              )}
+            </div>
+            <div className="subs-ai-prompt-row">
+              <input
+                className="input"
+                value={aiPrompt}
+                placeholder={t('subs.aiPromptPlaceholder')}
+                maxLength={400}
+                onChange={(e) => setAiPrompt(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') void generateAiStyle();
+                }}
+              />
+              <button
+                type="button"
+                className="btn btn-primary btn-sm subs-ai-btn"
+                onClick={() => void generateAiStyle()}
+                disabled={aiBusy || saving}
+              >
+                {aiBusy ? <Spinner size={14} /> : <Sparkles size={14} />}
+                {aiBusy ? t('subs.aiGenerating') : t('subs.aiGenerate')}
+              </button>
+            </div>
+          </section>
+
           <section className="section-block">
             <div className="section-head">
               <h2>

@@ -17,6 +17,9 @@ export interface SubtitleStyleModalProps {
   initialStyle: SubtitleStyle;
   aspect?: AspectRatio;
   backgroundImage?: string | null;
+  /** Video title / transcript context sent to the local AI stylist. */
+  title?: string;
+  aiContext?: string;
   onClose: () => void;
   /** Called when the user applies the draft. May throw to keep the modal open. */
   onApply: (style: SubtitleStyle) => Promise<void> | void;
@@ -27,6 +30,8 @@ export function SubtitleStyleModal({
   initialStyle,
   aspect = '9:16',
   backgroundImage = null,
+  title,
+  aiContext,
   onClose,
   onApply,
 }: SubtitleStyleModalProps) {
@@ -34,6 +39,8 @@ export function SubtitleStyleModal({
   const [draft, setDraft] = useState<SubtitleStyle>({ ...initialStyle });
   const [previewAspect, setPreviewAspect] = useState<AspectRatio>(aspect);
   const [busy, setBusy] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiResult, setAiResult] = useState<{ name: string; engine: 'ollama' | 'local'; note?: string } | null>(null);
   const [presetName, setPresetName] = useState('');
   const [showPresetForm, setShowPresetForm] = useState(false);
   const [savingPreset, setSavingPreset] = useState(false);
@@ -47,6 +54,8 @@ export function SubtitleStyleModal({
       setPresetName('');
       setShowPresetForm(false);
       setPresetToDelete(null);
+      setAiResult(null);
+      setAiBusy(false);
     }
     wasOpen.current = open;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -56,6 +65,31 @@ export function SubtitleStyleModal({
 
   const choosePreset = (preset: SubtitlePresetView) => {
     setDraft({ ...preset.style, preset: preset.id });
+    setAiResult(null);
+  };
+
+  const generateAiStyle = async () => {
+    if (aiBusy) return;
+    setAiBusy(true);
+    try {
+      const result = await window.clipforge.subtitles.generateStyle({
+        title,
+        text: aiContext,
+        aspect: previewAspect,
+        locale: settings.language,
+      });
+      setDraft({ ...result.style });
+      setAiResult({ name: result.name, engine: result.engine, note: result.note });
+      if (result.engine === 'ollama') {
+        pushToast('success', t('subs.aiReady'), result.name);
+      } else {
+        pushToast('warning', t('subs.aiFallback'), result.note || result.name);
+      }
+    } catch (err) {
+      pushToast('error', t('subs.aiFailed'), errorText(err));
+    } finally {
+      setAiBusy(false);
+    }
   };
 
   const createPreset = async () => {
@@ -131,6 +165,32 @@ export function SubtitleStyleModal({
       >
         <div className="subs-modal-layout">
           <div className="subs-modal-main">
+            <section className={`subs-ai-panel ${aiBusy ? 'is-busy' : ''}`}>
+              <div className="subs-ai-copy">
+                <span className="subs-ai-badge">
+                  <Sparkles size={13} />
+                  {t('subs.aiBadge')}
+                </span>
+                <strong>{t('subs.aiTitle')}</strong>
+                <p>{t('subs.aiDesc')}</p>
+                {aiResult && (
+                  <small className={`subs-ai-result is-${aiResult.engine}`}>
+                    {aiResult.engine === 'ollama' ? t('subs.aiEngineOllama') : t('subs.aiEngineLocal')} · {aiResult.name}
+                    {aiResult.note ? ` — ${aiResult.note}` : ''}
+                  </small>
+                )}
+              </div>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm subs-ai-btn"
+                onClick={() => void generateAiStyle()}
+                disabled={aiBusy || busy}
+              >
+                {aiBusy ? <Spinner size={14} /> : <Sparkles size={14} />}
+                {aiBusy ? t('subs.aiGenerating') : t('subs.aiGenerate')}
+              </button>
+            </section>
+
             <section className="subs-modal-section">
               <div className="subs-modal-section-head">
                 <h4>

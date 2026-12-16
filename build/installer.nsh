@@ -1,7 +1,10 @@
 ﻿; ClipForge NSIS customisations
-; Adds the branded welcome page and a custom setup page asking for the usage
-; profile (AI models) and the maximum output quality. Choices are written to
-; %APPDATA%\ClipForge\installer-prefs.json and applied at first launch.
+; Fully branded obsidian/ember installer:
+;  - Full-window branded welcome page (no default NSIS welcome layout)
+;  - Full-window setup page asking for the usage profile (AI models) and the
+;    maximum output quality, over a branded sidebar background
+;  - Choices are written to %APPDATA%\ClipForge\installer-prefs.json and
+;    applied at first launch.
 
 !ifndef BUILD_UNINSTALLER
   !include MUI2.nsh
@@ -13,6 +16,11 @@
   Var CFProfileList
   Var CFQualityList
   Var CFUpdated
+  Var CFWelcomeImage
+  Var CFWelcomeHandle
+  Var CFPrefsImage
+  Var CFPrefsHandle
+  Var CFFont
 
   ; Detect update mode (--updated) without requiring the StdUtils plugin.
   Function CFComputeUpdated
@@ -47,8 +55,11 @@
   FunctionEnd
 !endif
 
+; Branded full-window welcome page (replaces the default NSIS welcome layout).
 !macro customWelcomePage
-  !insertmacro MUI_PAGE_WELCOME
+  !ifndef BUILD_UNINSTALLER
+    Page custom CFWelcomeCreate CFWelcomeLeave
+  !endif
 !macroend
 
 !macro customInit
@@ -65,33 +76,92 @@
 !macroend
 
 !ifndef BUILD_UNINSTALLER
+Function CFWelcomeCreate
+  InitPluginsDir
+  File "/oname=$PLUGINSDIR\cf-welcome.bmp" "${BUILD_RESOURCES_DIR}\installerWelcome.bmp"
+
+  nsDialogs::Create 1044
+  Pop $0
+  ${If} $0 == error
+    Abort
+  ${EndIf}
+
+  SetCtlColors $0 "" 0x0E0B0C
+  Call muiPageLoadFullWindow
+
+  ${NSD_CreateBitmap} 0 0 330u 193u ""
+  Pop $CFWelcomeImage
+  ${NSD_SetStretchedImage} $CFWelcomeImage "$PLUGINSDIR\cf-welcome.bmp" $CFWelcomeHandle
+
+  nsDialogs::Show
+
+  ${NSD_FreeImage} $CFWelcomeHandle
+  Call muiPageUnloadFullWindow
+FunctionEnd
+
+Function CFWelcomeLeave
+FunctionEnd
+
 Function ClipForgePrefsCreate
   Call CFComputeUpdated
   ${If} $CFUpdated == "1"
     Abort
   ${EndIf}
 
-  !insertmacro MUI_HEADER_TEXT "Configuration de ClipForge" "Choisissez votre usage et la qualité maximale de vos clips."
+  InitPluginsDir
+  File "/oname=$PLUGINSDIR\cf-prefs.bmp" "${BUILD_RESOURCES_DIR}\installerPrefsBg.bmp"
 
-  nsDialogs::Create 1018
+  nsDialogs::Create 1044
   Pop $0
   ${If} $0 == error
     Abort
   ${EndIf}
 
-  ${NSD_CreateLabel} 0 0 100% 24u "ClipForge adapte les modèles IA et la qualité de rendu à votre usage. Ces choix seront appliqués au premier démarrage et restent modifiables dans les paramètres."
-  Pop $0
+  ; Obsidian main area: RGB(15,14,18) => COLORREF 0x120E0F.
+  SetCtlColors $0 "" 0x120E0F
+  Call muiPageLoadFullWindow
 
-  ${NSD_CreateGroupBox} 0 30u 100% 78u "Profil d'utilisation (modèles IA à installer)"
+  ${NSD_CreateBitmap} 0 0 330u 193u ""
+  Pop $CFPrefsImage
+  ${NSD_SetStretchedImage} $CFPrefsImage "$PLUGINSDIR\cf-prefs.bmp" $CFPrefsHandle
+
+  ; Kicker
+  CreateFont $CFFont "Segoe UI" 9 700
+  ${NSD_CreateLabel} 94u 9u 212u 9u "CONFIGURATION"
   Pop $0
-  ${NSD_CreateLabel} 10u 48u 100% 12u "Choisissez le compromis vitesse / qualité qui correspond à votre PC."
+  SetCtlColors $0 0x8AB0FF 0x120E0F
+  SendMessage $0 ${WM_SETFONT} $CFFont 1
+
+  ; Title
+  CreateFont $CFFont "Segoe UI" 18 700
+  ${NSD_CreateLabel} 94u 17u 212u 15u "Configurons ClipForge."
   Pop $0
-  ${NSD_CreateDropList} 10u 64u 94% 62u ""
+  SetCtlColors $0 0xEEF3F7 0x120E0F
+  SendMessage $0 ${WM_SETFONT} $CFFont 1
+
+  ; Subtitle
+  CreateFont $CFFont "Segoe UI" 9 400
+  ${NSD_CreateLabel} 94u 34u 212u 17u "Choisissez votre profil d'utilisation et la qualité maximale de vos clips."
+  Pop $0
+  SetCtlColors $0 0xA1ACB5 0x120E0F
+  SendMessage $0 ${WM_SETFONT} $CFFont 1
+
+  ; Profile label
+  CreateFont $CFFont "Segoe UI" 9 700
+  ${NSD_CreateLabel} 94u 53u 212u 9u "PROFIL D'UTILISATION (MODÈLES IA)"
+  Pop $0
+  SetCtlColors $0 0xC4D9FF 0x120E0F
+  SendMessage $0 ${WM_SETFONT} $CFFont 1
+
+  ; Profile dropdown
+  CreateFont $CFFont "Segoe UI" 11 400
+  ${NSD_CreateDropList} 94u 63u 204u 62u ""
   Pop $CFProfileList
-  ${NSD_CB_AddString} $CFProfileList "Équilibré (recommandé) - Whisper Small + Qwen 2.5 3B - ~4,5 Go"
-  ${NSD_CB_AddString} $CFProfileList "Rapide / PC léger - Whisper Base + Qwen 2.5 1.5B - ~3,2 Go"
-  ${NSD_CB_AddString} $CFProfileList "Qualité maximale - Whisper Large v3 + Mistral 7B - ~9,3 Go"
-  ${NSD_CB_AddString} $CFProfileList "Sans analyse IA - Whisper Small uniquement - ~0,8 Go"
+  SendMessage $CFProfileList ${WM_SETFONT} $CFFont 1
+  ${NSD_CB_AddString} $CFProfileList "Équilibré (recommandé) — ~4,5 Go"
+  ${NSD_CB_AddString} $CFProfileList "Rapide / PC léger — ~3,2 Go"
+  ${NSD_CB_AddString} $CFProfileList "Qualité maximale — ~9,3 Go"
+  ${NSD_CB_AddString} $CFProfileList "Sans analyse IA — ~0,8 Go"
   ${If} $CFProfile == "fast"
     ${NSD_CB_SetSelectionIndex} $CFProfileList 1
   ${ElseIf} $CFProfile == "max"
@@ -102,15 +172,28 @@ Function ClipForgePrefsCreate
     ${NSD_CB_SetSelectionIndex} $CFProfileList 0
   ${EndIf}
 
-  ${NSD_CreateGroupBox} 0 116u 100% 78u "Qualité maximale de rendu"
+  ; Profile details
+  CreateFont $CFFont "Segoe UI" 8 400
+  ${NSD_CreateLabel} 94u 82u 212u 26u "Équilibré : Whisper Small + Qwen 2.5 3B$\r$\nRapide : Whisper Base + Qwen 2.5 1.5B$\r$\nQualité max : Large v3 + Mistral 7B · Sans IA : Small"
   Pop $0
-  ${NSD_CreateLabel} 10u 134u 100% 12u "La qualité choisie s'applique aux clips exportés et influence leur taille sur le disque."
+  SetCtlColors $0 0x707A84 0x120E0F
+  SendMessage $0 ${WM_SETFONT} $CFFont 1
+
+  ; Quality label
+  CreateFont $CFFont "Segoe UI" 9 700
+  ${NSD_CreateLabel} 94u 116u 212u 9u "QUALITÉ MAXIMALE DE RENDU"
   Pop $0
-  ${NSD_CreateDropList} 10u 150u 94% 62u ""
+  SetCtlColors $0 0xC4D9FF 0x120E0F
+  SendMessage $0 ${WM_SETFONT} $CFFont 1
+
+  ; Quality dropdown
+  CreateFont $CFFont "Segoe UI" 11 400
+  ${NSD_CreateDropList} 94u 126u 204u 62u ""
   Pop $CFQualityList
-  ${NSD_CB_AddString} $CFQualityList "1080p (recommandé) - environ 16 Mo par clip de 30 s"
-  ${NSD_CB_AddString} $CFQualityList "720p (léger) - environ 7 Mo par clip de 30 s"
-  ${NSD_CB_AddString} $CFQualityList "Original (qualité maximale) - environ 35 Mo par clip ou plus"
+  SendMessage $CFQualityList ${WM_SETFONT} $CFFont 1
+  ${NSD_CB_AddString} $CFQualityList "1080p (recommandé) — ~16 Mo/clip"
+  ${NSD_CB_AddString} $CFQualityList "720p (léger) — ~7 Mo/clip"
+  ${NSD_CB_AddString} $CFQualityList "Original — ~35 Mo ou plus"
   ${If} $CFQuality == "720p"
     ${NSD_CB_SetSelectionIndex} $CFQualityList 1
   ${ElseIf} $CFQuality == "original"
@@ -119,10 +202,27 @@ Function ClipForgePrefsCreate
     ${NSD_CB_SetSelectionIndex} $CFQualityList 0
   ${EndIf}
 
-  ${NSD_CreateLabel} 0 202u 100% 26u "Les composants requis (FFmpeg, Python, Whisper) et les modèles IA de votre profil seront téléchargés automatiquement au lancement de ClipForge. Les tailles indiquées sont approximatives."
+  ; Quality hint
+  CreateFont $CFFont "Segoe UI" 8 400
+  ${NSD_CreateLabel} 94u 147u 212u 15u "La qualité s'applique aux clips exportés et influence leur taille sur le disque."
   Pop $0
+  SetCtlColors $0 0x707A84 0x120E0F
+  SendMessage $0 ${WM_SETFONT} $CFFont 1
+
+  ; Footer note
+  CreateFont $CFFont "Segoe UI" 8 400
+  ${NSD_CreateLabel} 94u 164u 212u 30u "Les composants (FFmpeg, Python, Whisper) et les modèles IA de votre profil seront téléchargés au premier lancement. Tout reste modifiable dans les paramètres."
+  Pop $0
+  SetCtlColors $0 0x707A84 0x120E0F
+  SendMessage $0 ${WM_SETFONT} $CFFont 1
+
+  ; Keep the branded background bitmap behind the interactive controls.
+  System::Call 'user32::SetWindowPos(p $CFPrefsImage, p 1, i 0, i 0, i 0, i 0, i 0x13)'
 
   nsDialogs::Show
+
+  ${NSD_FreeImage} $CFPrefsHandle
+  Call muiPageUnloadFullWindow
 FunctionEnd
 
 Function ClipForgePrefsLeave

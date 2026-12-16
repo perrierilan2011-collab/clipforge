@@ -190,8 +190,30 @@ interface RerenderOptions {
   subtitleStyle?: SubtitleStyle;
   keepExistingStyle?: boolean;
   reason: 'regenerate' | 'subtitles';
+  /** Edited word captions (relative to the clip) overriding the stored ones. */
+  captions?: WordTiming[];
+  /** Studio timeline to apply on top of the fresh render instead of the saved one. */
+  studio?: ClipStudio | null;
   onProgress?: (percent: number) => void;
   signal?: AbortSignal;
+}
+
+function sanitizeCaptions(input: unknown, duration: number): WordTiming[] | undefined {
+  if (!Array.isArray(input)) return undefined;
+  const out: WordTiming[] = [];
+  for (const raw of input) {
+    if (!raw || typeof raw !== 'object') continue;
+    const item = raw as Partial<WordTiming>;
+    const word = typeof item.word === 'string' ? item.word.replace(/\s+/g, ' ').trim() : '';
+    const start = Number(item.start);
+    const end = Number(item.end);
+    if (!word || !Number.isFinite(start) || !Number.isFinite(end)) continue;
+    const clampedStart = Math.max(0, Math.min(Math.max(0, duration - 0.05), start));
+    const clampedEnd = Math.max(clampedStart + 0.05, Math.min(Math.max(0.05, duration), end));
+    out.push({ word: word.slice(0, 80), start: clampedStart, end: clampedEnd });
+  }
+  out.sort((a, b) => a.start - b.start || a.end - b.end);
+  return out;
 }
 
 export async function rerenderClip(id: string, opts: RerenderOptions): Promise<ClipDetail> {
@@ -208,7 +230,11 @@ export async function rerenderClip(id: string, opts: RerenderOptions): Promise<C
   const start = passage?.start ?? renderParams?.start ?? 0;
   const end = passage?.end ?? renderParams?.end ?? start + Math.max(3, clip.duration);
   let words: WordTiming[];
-  if (opts.reason === 'subtitles' && clip.captions?.length) {
+  if (opts.reason === 'subtitles' && opts.captions !== undefined) {
+    // Edited captions from the studio (relative to the clip): shift back to source time.
+    const edited = sanitizeCaptions(opts.captions, Math.max(0.1, end - start)) ?? [];
+    words = edited.map((c) => ({ word: c.word, start: c.start + start, end: c.end + start }));
+  } else if (opts.reason === 'subtitles' && clip.captions?.length) {
     // Re-use the exact caption timings of the existing render (relative to the clip).
     words = clip.captions.map((c) => ({ word: c.word, start: c.start + start, end: c.end + start }));
   } else {
@@ -262,7 +288,8 @@ export async function rerenderClip(id: string, opts: RerenderOptions): Promise<C
       signal: opts.signal,
       onProgress: opts.onProgress,
     });
-    const previousStudio = renderParams?.studio ?? null;
+    const previousStudio =
+      opts.studio !== undefined ? opts.studio : (renderParams?.studio ?? null);
     let nextRenderParams = result.renderParams;
     let nextDuration = result.duration;
     let nextSize = result.sizeBytes;

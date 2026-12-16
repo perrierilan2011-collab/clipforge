@@ -1,6 +1,7 @@
+import { useEffect, useRef } from 'react';
 import { AppProvider, useApp } from './state/AppContext';
 import { Sidebar, TitleBar } from './components/Nav';
-import { ToastStack } from './components/ui';
+import { ScrollBubble, ToastStack } from './components/ui';
 import { ClipModal } from './components/ClipModal';
 import { SetupWizard } from './components/SetupWizard';
 import { HomePage } from './pages/HomePage';
@@ -38,16 +39,25 @@ function CurrentPage() {
 }
 
 function Shell() {
-  const { ready, t } = useApp();
+  const { ready, t, page, projectId } = useApp();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const stageKey = page === 'project' ? `project:${projectId ?? ''}` : page;
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+  }, [stageKey]);
+
   return (
     <div className="app-shell">
       <TitleBar />
       <div className="app-body">
         <Sidebar />
         <main className="app-main">
-          <div className="app-scroll">
+          <div className="app-scroll" ref={scrollRef}>
             {ready ? (
-              <CurrentPage />
+              <div key={stageKey} className="page-transition">
+                <CurrentPage />
+              </div>
             ) : (
               <div className="app-boot">
                 <div className="boot-logo">
@@ -62,6 +72,7 @@ function Shell() {
               </div>
             )}
           </div>
+          <ScrollBubble />
         </main>
       </div>
       <ClipModal />

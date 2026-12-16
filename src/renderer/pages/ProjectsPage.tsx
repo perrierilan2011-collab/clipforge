@@ -13,7 +13,7 @@ import { mediaUrl } from '../../shared/media';
 import type { Project } from '../../shared/types';
 import { useApp } from '../state/AppContext';
 import { errorText, formatDate } from '../lib/helpers';
-import { ConfirmDialog, EmptyState, PageHeader, ProgressBar, Spinner, StatusBadge } from '../components/ui';
+import { EmptyState, HoldButton, PageHeader, ProgressBar, Spinner, StatusBadge } from '../components/ui';
 import { QueuePanel } from '../components/QueuePanel';
 
 type Filter = 'all' | 'active' | 'queued' | 'done' | 'failed';
@@ -45,8 +45,7 @@ export function ProjectsPage() {
   const { t, settings, projects, navigate, openProject, pushToast, refreshProjects, refreshQueue, refreshStats } = useApp();
   const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
-  const [toDelete, setToDelete] = useState<Project | null>(null);
-  const [deleting, setDeleting] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const completedCount = projects.filter((p) => p.status === 'completed').length;
 
@@ -59,18 +58,17 @@ export function ProjectsPage() {
     });
   }, [projects, filter, search]);
 
-  const removeProject = async () => {
-    if (!toDelete) return;
-    setDeleting(true);
+  const removeProject = async (project: Project) => {
+    if (deletingId) return;
+    setDeletingId(project.id);
     try {
-      await window.clipforge.projects.delete(toDelete.id);
+      await window.clipforge.projects.delete(project.id);
       await Promise.all([refreshProjects(), refreshQueue(), refreshStats()]);
-      pushToast('success', t('projects.deleted'), toDelete.title);
-      setToDelete(null);
+      pushToast('success', t('projects.deleted'), project.title);
     } catch (err) {
       pushToast('error', t('common.error'), errorText(err));
     } finally {
-      setDeleting(false);
+      setDeletingId(null);
     }
   };
 
@@ -149,17 +147,16 @@ export function ProjectsPage() {
                 <span className={`project-card-source ${project.sourceType}`}>
                   {project.sourceType === 'youtube' ? t('source.badge.youtube') : t('source.badge.file')}
                 </span>
-                <button
-                  type="button"
+                <HoldButton
                   className="project-card-delete"
-                  title={t('projects.delete')}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setToDelete(project);
-                  }}
+                  holdMs={800}
+                  disabled={deletingId === project.id}
+                  title={t('projects.holdToDelete')}
+                  ariaLabel={t('projects.holdToDelete')}
+                  onComplete={() => void removeProject(project)}
                 >
-                  <Trash2 size={15} />
-                </button>
+                  {deletingId === project.id ? <Spinner size={14} /> : <Trash2 size={15} />}
+                </HoldButton>
               </div>
               <div className="project-card-body">
                 <div className="project-card-top">
@@ -202,17 +199,6 @@ export function ProjectsPage() {
           ))}
         </div>
       )}
-
-      <ConfirmDialog
-        open={!!toDelete}
-        title={t('projects.deleteConfirm')}
-        message={t('projects.deleteConfirmDesc')}
-        danger
-        busy={deleting}
-        confirmLabel={t('common.delete')}
-        onCancel={() => setToDelete(null)}
-        onConfirm={() => void removeProject()}
-      />
     </div>
   );
 }

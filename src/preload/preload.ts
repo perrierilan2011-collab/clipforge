@@ -59,12 +59,17 @@ const api: ClipForgeApi = {
     delete: (id) => invoke('clips:delete', id) as Promise<void>,
     regenerate: (id) => invoke('clips:regenerate', id) as Promise<any>,
     updateSubtitles: (id, style) => invoke('clips:update-subtitles', id, style) as Promise<any>,
+    updateCaptions: (id, captions, studio) =>
+      invoke('clips:update-captions', id, captions, studio) as Promise<any>,
     applyStudio: (id, studio) => invoke('clips:apply-studio', id, studio) as Promise<any>,
     resetStudio: (id) => invoke('clips:reset-studio', id) as Promise<any>,
     pickStudioAudio: (id) => invoke('clips:pick-audio', id) as Promise<{ path: string; name: string } | null>,
     export: (id) => invoke('clips:export', id) as Promise<any>,
     openFolder: (id) => invoke('clips:open-folder', id) as Promise<void>,
     playExternal: (id) => invoke('clips:play-external', id) as Promise<void>,
+  },
+  subtitles: {
+    generateStyle: (input) => invoke('subtitles:generate-style', input) as Promise<any>,
   },
   fonts: {
     snapshot: () => invoke('fonts:snapshot') as Promise<any>,

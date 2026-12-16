@@ -26,6 +26,7 @@ export function Toggle({
   disabled?: boolean;
   label?: string;
 }) {
+  const [splash, setSplash] = useState(0);
   return (
     <button
       type="button"
@@ -34,8 +35,12 @@ export function Toggle({
       aria-label={label}
       disabled={disabled}
       className={`toggle ${checked ? 'is-on' : ''}`}
-      onClick={() => onChange(!checked)}
+      onClick={() => {
+        setSplash((value) => value + 1);
+        onChange(!checked);
+      }}
     >
+      {splash > 0 && <span key={splash} className="toggle-splash" aria-hidden="true" />}
       <span className="toggle-knob" />
     </button>
   );
@@ -72,7 +77,14 @@ export function Select<T extends string>({
   menuWidth?: number;
 }) {
   const [open, setOpen] = useState(false);
-  const [rect, setRect] = useState<{ left: number; top: number; width: number; maxHeight: number } | null>(null);
+  const [rect, setRect] = useState<{
+    left: number;
+    top: number;
+    width: number;
+    maxHeight: number;
+    up: boolean;
+    originX: number;
+  } | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const selected = options.find((option) => option.value === value);
@@ -85,11 +97,15 @@ export function Select<T extends string>({
     const spaceAbove = r.top - 8;
     const up = spaceBelow < 260 && spaceAbove > spaceBelow;
     const maxHeight = Math.max(96, Math.min(288, up ? spaceAbove : spaceBelow));
+    const left = Math.min(Math.max(8, r.left), Math.max(8, window.innerWidth - width - 8));
+    const originX = Math.min(Math.max(14, r.left + r.width / 2 - left), width - 14);
     setRect({
-      left: Math.min(Math.max(8, r.left), Math.max(8, window.innerWidth - width - 8)),
+      left,
       top: up ? Math.max(8, r.top - maxHeight - 6) : r.bottom + 6,
       width,
       maxHeight,
+      up,
+      originX,
     });
   };
 
@@ -159,9 +175,15 @@ export function Select<T extends string>({
         createPortal(
           <div
             ref={menuRef}
-            className="select-menu"
+            className={`select-menu ${rect.up ? 'is-up' : ''}`}
             role="listbox"
-            style={{ left: rect.left, top: rect.top, width: rect.width, maxHeight: rect.maxHeight }}
+            style={{
+              left: rect.left,
+              top: rect.top,
+              width: rect.width,
+              maxHeight: rect.maxHeight,
+              transformOrigin: `${rect.originX}px ${rect.up ? 'calc(100% + 8px)' : '-8px'}`,
+            }}
             onWheel={(event) => event.stopPropagation()}
           >
             {options.map((option) => (
@@ -206,13 +228,14 @@ export function Segmented<T extends string>({
 }) {
   return (
     <div className={`segmented segmented-${size}`} role="tablist">
-      {options.map((opt) => (
+      {options.map((opt, index) => (
         <button
           key={opt.value}
           type="button"
           role="tab"
           aria-selected={opt.value === value}
           className={`segmented-item ${opt.value === value ? 'is-active' : ''}`}
+          style={{ '--i': index } as CSSProperties}
           onClick={() => onChange(opt.value)}
         >
           {opt.icon}
@@ -291,6 +314,215 @@ export function Chip({
 
 export function Spinner({ size = 18, className = '' }: { size?: number; className?: string }) {
   return <Loader2 size={size} className={`spin ${className}`} />;
+}
+
+/* -------------------------------- Skeleton ------------------------------- */
+
+export function Skeleton({
+  className = '',
+  style,
+  rounded,
+}: {
+  className?: string;
+  style?: CSSProperties;
+  rounded?: 'sm' | 'md' | 'lg' | 'full';
+}) {
+  return (
+    <span
+      className={`skeleton ${rounded ? `skeleton-${rounded}` : ''} ${className}`}
+      style={style}
+      aria-hidden="true"
+    />
+  );
+}
+
+/* ------------------------------- HoldButton ------------------------------ */
+
+export function HoldButton({
+  children,
+  holdChildren,
+  onComplete,
+  holdMs = 900,
+  className = '',
+  disabled,
+  title,
+  ariaLabel,
+}: {
+  children: ReactNode;
+  holdChildren?: ReactNode;
+  onComplete: () => void;
+  holdMs?: number;
+  className?: string;
+  disabled?: boolean;
+  title?: string;
+  ariaLabel?: string;
+}) {
+  const [progress, setProgress] = useState(0);
+  const [holding, setHolding] = useState(false);
+  const holdingRef = useRef(false);
+  const rafRef = useRef<number | null>(null);
+  const startRef = useRef(0);
+  const completedRef = useRef(false);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
+
+  const cancelFrame = () => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+  };
+
+  const stop = () => {
+    holdingRef.current = false;
+    cancelFrame();
+    setHolding(false);
+    if (!completedRef.current) setProgress(0);
+    completedRef.current = false;
+  };
+
+  const tick = () => {
+    if (!holdingRef.current) return;
+    const elapsed = performance.now() - startRef.current;
+    const next = Math.min(1, elapsed / holdMs);
+    setProgress(next);
+    if (next >= 1) {
+      holdingRef.current = false;
+      completedRef.current = true;
+      cancelFrame();
+      setHolding(false);
+      setProgress(0);
+      onCompleteRef.current();
+      completedRef.current = false;
+      return;
+    }
+    rafRef.current = requestAnimationFrame(tick);
+  };
+
+  const start = () => {
+    if (disabled || holdingRef.current) return;
+    completedRef.current = false;
+    holdingRef.current = true;
+    startRef.current = performance.now();
+    setHolding(true);
+    setProgress(0);
+    cancelFrame();
+    rafRef.current = requestAnimationFrame(tick);
+  };
+
+  useEffect(
+    () => () => {
+      holdingRef.current = false;
+      cancelFrame();
+    },
+    [],
+  );
+
+  return (
+    <button
+      type="button"
+      className={`hold-btn ${holding ? 'is-holding' : ''} ${progress > 0 ? 'has-hold-progress' : ''} ${className}`}
+      style={{ '--hold': progress } as CSSProperties}
+      disabled={disabled}
+      title={title}
+      aria-label={ariaLabel}
+      onPointerDown={(event) => {
+        if (event.button !== 0) return;
+        event.stopPropagation();
+        event.currentTarget.setPointerCapture?.(event.pointerId);
+        start();
+      }}
+      onPointerUp={(event) => {
+        event.stopPropagation();
+        stop();
+      }}
+      onPointerCancel={stop}
+      onPointerLeave={() => {
+        if (holdingRef.current) stop();
+      }}
+      onKeyDown={(event) => {
+        if ((event.key === 'Enter' || event.key === ' ') && !event.repeat) {
+          event.preventDefault();
+          start();
+        }
+      }}
+      onKeyUp={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          stop();
+        }
+      }}
+      onBlur={stop}
+      onClick={(event) => event.stopPropagation()}
+      onContextMenu={(event) => event.preventDefault()}
+    >
+      <span className="hold-btn-fill" aria-hidden="true" />
+      <span className="hold-btn-content">{holding && holdChildren ? holdChildren : children}</span>
+    </button>
+  );
+}
+
+/* ------------------------------ ScrollBubble ----------------------------- */
+
+export function ScrollBubble() {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const scroller = document.querySelector<HTMLElement>('.app-scroll');
+    const node = ref.current;
+    if (!scroller || !node) return;
+    let lastTop = scroller.scrollTop;
+    let lastTime = performance.now();
+    let angle = 0;
+    let raf: number | null = null;
+
+    const apply = () => {
+      node.style.setProperty('--bubble-tilt', `${angle.toFixed(2)}deg`);
+      node.style.setProperty('--bubble-stretch', `${(1 + Math.min(0.22, Math.abs(angle) / 110)).toFixed(3)}`);
+    };
+
+    const decay = () => {
+      angle *= 0.9;
+      if (Math.abs(angle) < 0.08) {
+        angle = 0;
+        apply();
+        raf = null;
+        return;
+      }
+      apply();
+      raf = requestAnimationFrame(decay);
+    };
+
+    const onScroll = () => {
+      const now = performance.now();
+      const top = scroller.scrollTop;
+      const delta = top - lastTop;
+      lastTop = top;
+      const dt = Math.max(8, now - lastTime);
+      lastTime = now;
+      const velocity = (delta / dt) * 16;
+      const target = Math.max(-30, Math.min(30, velocity * 1.6));
+      angle = angle * 0.45 + target * 0.55;
+      apply();
+      if (raf === null) raf = requestAnimationFrame(decay);
+    };
+
+    scroller.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      scroller.removeEventListener('scroll', onScroll);
+      if (raf !== null) cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  return (
+    <div ref={ref} className="scroll-bubble" aria-hidden="true">
+      <div className="scroll-bubble-body">
+        <span className="scroll-bubble-ring" />
+        <span className="scroll-bubble-core" />
+        <span className="scroll-bubble-spark" />
+      </div>
+    </div>
+  );
 }
 
 /* --------------------------------- Modal --------------------------------- */

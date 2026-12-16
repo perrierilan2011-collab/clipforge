@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
   AlertTriangle,
   Captions,
@@ -12,6 +12,7 @@ import {
   Save,
   Scissors,
   Share2,
+  Sparkles,
   Trash2,
   X,
 } from 'lucide-react';
@@ -21,7 +22,7 @@ import { getSocialPlatform } from '../../shared/social';
 import { mediaUrl } from '../../shared/media';
 import { useApp } from '../state/AppContext';
 import { errorText, formatDate } from '../lib/helpers';
-import { ConfirmDialog, Modal, Segmented, Spinner, StatusBadge } from './ui';
+import { HoldButton, Modal, Segmented, Skeleton, Spinner, StatusBadge } from './ui';
 import { SubtitleEditor, SubtitlePreview } from './SubtitlePreview';
 import { StudioEditor } from './StudioEditor';
 
@@ -50,12 +51,31 @@ export function ClipModal() {
   const [meta, setMeta] = useState({ name: '', title: '', hook: '', description: '', hashtags: '' });
   const [savingMeta, setSavingMeta] = useState(false);
   const [applyingStyle, setApplyingStyle] = useState(false);
+  const [aiStyleBusy, setAiStyleBusy] = useState(false);
   const [regenerating, setRegenerating] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [exportState, setExportState] = useState<'idle' | 'running' | 'done'>('idle');
+  const [exportPercent, setExportPercent] = useState(0);
+  const exportDoneTimer = useRef<number | null>(null);
   const [videoVersion, setVideoVersion] = useState(Date.now());
 
   const clipId = clipModal?.clipId ?? null;
+
+  useEffect(
+    () => () => {
+      if (exportDoneTimer.current !== null) window.clearTimeout(exportDoneTimer.current);
+    },
+    [],
+  );
+
+  useEffect(() => {
+    setExportState('idle');
+    setExportPercent(0);
+    if (exportDoneTimer.current !== null) {
+      window.clearTimeout(exportDoneTimer.current);
+      exportDoneTimer.current = null;
+    }
+  }, [clipId]);
 
   useEffect(() => {
     if (!clipId) {
@@ -186,6 +206,29 @@ export function ClipModal() {
     }
   };
 
+  const generateAiStyle = async () => {
+    if (!detail || aiStyleBusy) return;
+    setAiStyleBusy(true);
+    try {
+      const result = await window.clipforge.subtitles.generateStyle({
+        title: detail.title || detail.name || detail.projectTitle,
+        text: [detail.projectTitle, detail.hook, detail.description].filter(Boolean).join(' '),
+        aspect: detail.aspect,
+        locale: settings.language,
+      });
+      setDraftStyle({ ...result.style });
+      if (result.engine === 'ollama') {
+        pushToast('success', t('subs.aiReady'), result.name);
+      } else {
+        pushToast('warning', t('subs.aiFallback'), result.note || result.name);
+      }
+    } catch (err) {
+      pushToast('error', t('subs.aiFailed'), errorText(err));
+    } finally {
+      setAiStyleBusy(false);
+    }
+  };
+
   const applyStyle = async () => {
     if (!detail) return;
     setApplyingStyle(true);
@@ -222,11 +265,39 @@ export function ClipModal() {
   };
 
   const exportClip = async () => {
-    if (!detail) return;
+    if (!detail || exportState === 'running') return;
+    if (exportDoneTimer.current !== null) {
+      window.clearTimeout(exportDoneTimer.current);
+      exportDoneTimer.current = null;
+    }
+    setExportState('running');
+    setExportPercent(0);
+    const started = performance.now();
+    const interval = window.setInterval(() => {
+      const elapsed = performance.now() - started;
+      const pct = Math.min(92, Math.round(92 * (1 - Math.exp(-elapsed / 850))));
+      setExportPercent(pct);
+    }, 70);
     try {
       const target = await window.clipforge.clips.export(detail.id);
-      if (target) pushToast('success', t('clips.export'), t('clips.exported', { path: target }));
+      window.clearInterval(interval);
+      if (target) {
+        setExportPercent(100);
+        setExportState('done');
+        exportDoneTimer.current = window.setTimeout(() => {
+          setExportState('idle');
+          setExportPercent(0);
+          exportDoneTimer.current = null;
+        }, 1900);
+        pushToast('success', t('clips.export'), t('clips.exported', { path: target }));
+      } else {
+        setExportState('idle');
+        setExportPercent(0);
+      }
     } catch (err) {
+      window.clearInterval(interval);
+      setExportState('idle');
+      setExportPercent(0);
       pushToast('error', t('clips.exportFailed'), errorText(err));
     }
   };
@@ -245,7 +316,6 @@ export function ClipModal() {
       pushToast('error', t('common.error'), errorText(err));
     } finally {
       setDeleting(false);
-      setConfirmDelete(false);
     }
   };
 
@@ -306,9 +376,32 @@ export function ClipModal() {
         footer={
           <div className="clip-modal-foot">
             <div className="clip-modal-foot-left">
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => void exportClip()}>
-                <Download size={15} />
-                {t('clips.export')}
+              <button
+                type="button"
+                className={`btn btn-ghost btn-sm export-morph-btn is-${exportState}`}
+                onClick={() => void exportClip()}
+                disabled={exportState === 'running'}
+                style={{ '--export-progress': `${exportPercent}%` } as CSSProperties}
+              >
+                <span className="export-morph-fill" aria-hidden="true" />
+                <span className="export-morph-label">
+                  {exportState === 'running' ? (
+                    <>
+                      <Spinner size={14} />
+                      {t('clips.exporting', { percent: exportPercent })}
+                    </>
+                  ) : exportState === 'done' ? (
+                    <>
+                      <Check size={15} />
+                      {t('clips.exportedDone')}
+                    </>
+                  ) : (
+                    <>
+                      <Download size={15} />
+                      {t('clips.export')}
+                    </>
+                  )}
+                </span>
               </button>
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => void window.clipforge.clips.openFolder(clipId!)}>
                 <FolderOpen size={15} />
@@ -320,10 +413,22 @@ export function ClipModal() {
               </button>
             </div>
             <div className="clip-modal-foot-right">
-              <button type="button" className="btn btn-danger-ghost btn-sm" onClick={() => setConfirmDelete(true)}>
-                <Trash2 size={15} />
-                {t('clips.delete')}
-              </button>
+              <HoldButton
+                className="btn btn-danger-ghost btn-sm hold-delete-btn"
+                holdMs={950}
+                disabled={deleting}
+                title={t('clips.holdToDelete')}
+                holdChildren={
+                  <>
+                    <Trash2 size={15} />
+                    {t('clips.holdRelease')}
+                  </>
+                }
+                onComplete={() => void removeClip()}
+              >
+                {deleting ? <Spinner size={15} /> : <Trash2 size={15} />}
+                {deleting ? t('common.loading') : t('clips.delete')}
+              </HoldButton>
               <button type="button" className="btn btn-ghost btn-sm" onClick={closeClip}>
                 <X size={15} />
                 {t('common.close')}
@@ -333,9 +438,27 @@ export function ClipModal() {
         }
       >
         {loading && (
-          <div className="modal-loading">
-            <Spinner size={26} />
-            {t('common.loading')}
+          <div className="clip-modal-skeleton" aria-label={t('common.loading')}>
+            <div className="clip-modal-layout">
+              <div className="clip-modal-player">
+                <Skeleton className="skeleton-video" rounded="lg" />
+                <div className="clip-skeleton-chips">
+                  <Skeleton className="skeleton-chip" rounded="full" />
+                  <Skeleton className="skeleton-chip" rounded="full" />
+                  <Skeleton className="skeleton-chip is-wide" rounded="full" />
+                </div>
+                <Skeleton className="skeleton-tabs" rounded="md" />
+              </div>
+              <div className="clip-modal-panel clip-skeleton-panel">
+                {[0, 1, 2, 3].map((item) => (
+                  <div key={item} className="clip-skeleton-field">
+                    <Skeleton className="skeleton-label" rounded="sm" />
+                    <Skeleton className={`skeleton-input ${item === 3 ? 'is-tall' : ''}`} rounded="md" />
+                  </div>
+                ))}
+                <Skeleton className="skeleton-button" rounded="md" />
+              </div>
+            </div>
           </div>
         )}
         {error && !loading && (
@@ -386,7 +509,7 @@ export function ClipModal() {
               {tabs}
             </div>
 
-            <div className="clip-modal-panel">
+            <div className="clip-modal-panel" key={tab}>
               {tab === 'details' ? (
                 <div className="clip-form">
                   <label className="field">
@@ -440,9 +563,18 @@ export function ClipModal() {
               ) : tab === 'subtitles' ? (
                 <div className="clip-substyle">
                   <div className="clip-substyle-scroll">
-                    <div className="clip-style-preview">
+                    <div className={`clip-style-preview ${aiStyleBusy ? 'is-busy' : ''}`}>
                       <SubtitlePreview style={draftStyle} aspect={detail.aspect} height={240} />
                     </div>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm clip-ai-style-btn"
+                      onClick={() => void generateAiStyle()}
+                      disabled={aiStyleBusy || applyingStyle}
+                    >
+                      {aiStyleBusy ? <Spinner size={15} /> : <Sparkles size={15} />}
+                      {aiStyleBusy ? t('subs.aiGenerating') : t('subs.aiGenerate')}
+                    </button>
                     <div className="preset-chips">
                       {SUBTITLE_PRESETS.map((preset) => (
                         <button
@@ -560,17 +692,6 @@ export function ClipModal() {
           </div>
         )}
       </Modal>
-
-      <ConfirmDialog
-        open={confirmDelete}
-        title={t('clips.deleteConfirm')}
-        message={t('clips.deleteConfirmDesc')}
-        danger
-        busy={deleting}
-        confirmLabel={t('clips.delete')}
-        onCancel={() => setConfirmDelete(false)}
-        onConfirm={() => void removeClip()}
-      />
     </>
   );
 }

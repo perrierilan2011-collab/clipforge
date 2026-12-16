@@ -28,7 +28,10 @@ import type {
   SourceValidation,
   Stats,
   SubtitleStyle,
+  SubtitleStyleGenerationInput,
+  SubtitleStyleGenerationResult,
   UpdateResult,
+  WordTiming,
 } from './types';
 
 export interface ClipForgeApi {
@@ -88,12 +91,16 @@ export interface ClipForgeApi {
     delete(id: string): Promise<void>;
     regenerate(id: string): Promise<ClipDetail>;
     updateSubtitles(id: string, style: SubtitleStyle): Promise<ClipDetail>;
+    updateCaptions(id: string, captions: WordTiming[], studio?: ClipStudio | null): Promise<ClipDetail>;
     applyStudio(id: string, studio: ClipStudio): Promise<ClipDetail>;
     resetStudio(id: string): Promise<ClipDetail>;
     pickStudioAudio(id: string): Promise<{ path: string; name: string } | null>;
     export(id: string): Promise<string | null>;
     openFolder(id: string): Promise<void>;
     playExternal(id: string): Promise<void>;
+  };
+  subtitles: {
+    generateStyle(input: SubtitleStyleGenerationInput): Promise<SubtitleStyleGenerationResult>;
   };
   fonts: {
     snapshot(): Promise<FontLibrarySnapshot>;

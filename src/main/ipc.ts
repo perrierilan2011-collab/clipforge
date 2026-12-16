@@ -10,6 +10,8 @@ import type {
   PreviewPayload,
   Settings,
   SubtitleStyle,
+  SubtitleStyleGenerationInput,
+  WordTiming,
 } from '../shared/types';
 import { parseClipboardSelection } from '../shared/fonts-link';
 import { DEFAULT_SUBTITLE_STYLE, WHISPER_MODELS } from '../shared/catalog';
@@ -49,6 +51,7 @@ import { listProjects } from './db';
 import { publishing } from './social/publishing';
 import { requestQuit } from './window';
 import { ollamaManifestPath } from './ollama-runtime';
+import { generateSubtitleStyle } from './pipeline/subtitle-style-ai';
 
 function tr(key: TranslationKey, vars?: Record<string, string | number>): string {
   return translate(getSettings().language, key, vars);
@@ -254,6 +257,22 @@ export function registerIpcHandlers(): void {
     rerenderClip(String(id), { reason: 'regenerate' }));
   handle('clips:update-subtitles', (id: string, style: SubtitleStyle) =>
     rerenderClip(String(id), { reason: 'subtitles', subtitleStyle: normalizeSubtitleStyle(style, getSettings().subtitleStyle) }));
+  handle(
+    'clips:update-captions',
+    (id: string, captions: WordTiming[], studio?: ClipStudio | null) =>
+      rerenderClip(String(id), {
+        reason: 'subtitles',
+        captions: Array.isArray(captions) ? captions : [],
+        studio: studio === undefined ? undefined : studio,
+      }),
+  );
+  handle('subtitles:generate-style', (input: SubtitleStyleGenerationInput) => {
+    const settings = getSettings();
+    return generateSubtitleStyle({
+      ...(input ?? {}),
+      locale: input?.locale ?? settings.language,
+    });
+  });
   handle('clips:apply-studio', (id: string, studio: ClipStudio) => applyStudio(String(id), studio));
   handle('clips:reset-studio', (id: string) => resetStudio(String(id)));
   handle('clips:pick-audio', (id: string) => pickStudioAudio(String(id)));

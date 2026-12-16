@@ -2,6 +2,7 @@ import { app } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  AI_SUBTITLE_PRESET_ID,
   ASPECTS,
   CLIP_STYLES,
   DEFAULT_SUBTITLE_STYLE,
@@ -80,9 +81,11 @@ function normalizeColor(value: unknown, fallback: string): string {
 export function normalizeSubtitleStyle(input: Partial<SubtitleStyle> | undefined, base: SubtitleStyle): SubtitleStyle {
   const merged = { ...base, ...(input ?? {}) };
   const presetIds = new Set(SUBTITLE_PRESETS.map((p) => p.id));
-  const preset = typeof merged.preset === 'string' && (presetIds.has(merged.preset) || isCustomPresetId(merged.preset))
-    ? merged.preset
-    : base.preset;
+  const preset =
+    typeof merged.preset === 'string' &&
+    (presetIds.has(merged.preset) || isCustomPresetId(merged.preset) || merged.preset === AI_SUBTITLE_PRESET_ID)
+      ? merged.preset
+      : base.preset;
   const position = merged.position === 'top' || merged.position === 'center' || merged.position === 'bottom'
     ? merged.position
     : base.position;

@@ -100,6 +100,20 @@ export interface CustomSubtitlePreset {
   createdAt: number;
 }
 
+export interface SubtitleStyleGenerationInput {
+  title?: string;
+  text?: string;
+  aspect?: AspectRatio;
+  locale?: Locale;
+}
+
+export interface SubtitleStyleGenerationResult {
+  style: SubtitleStyle;
+  name: string;
+  engine: 'ollama' | 'local';
+  note?: string;
+}
+
 /* ---------- Social publishing ---------- */
 
 export type SocialPlatformId =

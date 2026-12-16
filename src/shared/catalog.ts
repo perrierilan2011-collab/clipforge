@@ -182,6 +182,9 @@ export function fontUsesBoldFlag(font: string, styleBold: boolean): boolean {
 /** Line height (multiple of font size) shared by the live preview and ASS renderer. */
 export const SUBTITLE_LINE_HEIGHT = 1.18;
 
+/** Pseudo preset id used for styles generated on the fly by the AI stylist. */
+export const AI_SUBTITLE_PRESET_ID = 'ai';
+
 export const DEFAULT_SUBTITLE_STYLE: SubtitleStyle = {
   preset: 'minimaliste',
   font: 'Montserrat Medium',
