@@ -6,9 +6,47 @@
   color: var(--text);
 }
 
+html {
+  scroll-padding-top: 76px;
+}
+
+.container,
+.fonts-hero .wrap,
+.fonts-catalog-section .wrap,
+.fonts-how .wrap,
+#groups .wrap {
+  position: relative;
+}
+
+.hero-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 30px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero-points li {
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--dim);
+  font-size: 11px;
+  font-weight: 600;
+  transition: border-color 0.2s, color 0.2s, transform 0.2s;
+}
+
+.hero-points li:hover {
+  border-color: rgba(255, 122, 69, 0.35);
+  color: var(--accent-pale);
+  transform: translateY(-1px);
+}
+
 .fonts-hero {
   position: relative;
-  padding: 74px 0 58px;
+  padding: calc(var(--header-h, 52px) + 66px) 0 58px;
   overflow: hidden;
   border-bottom: 1px solid var(--border);
   background:
@@ -43,7 +81,7 @@
 
 .fonts-toolbar {
   position: sticky;
-  top: 76px;
+  top: calc(var(--header-h, 52px) + 16px);
   z-index: 30;
   display: flex;
   flex-direction: column;
@@ -87,6 +125,12 @@
 .fonts-search svg {
   width: 17px;
   height: 17px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .fonts-search input {
@@ -456,6 +500,10 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.fonts-how-steps .step-card h3 {
+  font-size: 16px;
+}
+
 .fonts-fallback {
   display: flex;
   align-items: flex-start;
@@ -598,10 +646,10 @@
 
 @media (max-width: 760px) {
   .fonts-hero {
-    padding: 54px 0 44px;
+    padding: calc(var(--header-h, 52px) + 44px) 0 44px;
   }
   .fonts-toolbar {
-    top: 68px;
+    top: calc(var(--header-h, 52px) + 12px);
     padding: 12px;
     border-radius: 14px;
   }

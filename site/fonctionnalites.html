@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0b0a09" />
+    <meta
+      name="description"
+      content="ClipForge : montage IA hook-first, punch-ins croissants, cadrage active speaker, musique en retrait, sous-titres éditables, 2 014 polices, compte ClipForge et extension Chrome de connexion aux réseaux. 100 % local sur Windows."
+    />
+    <meta property="og:title" content="ClipForge — Fonctionnalités" />
+    <title>ClipForge — Fonctionnalités</title>
+    <link rel="icon" href="assets/icon-256.png" type="image/png" />
+    <link rel="apple-touch-icon" href="assets/icon-256.png" />
+    <link rel="stylesheet" href="site.css" />
+    <script src="config.js"></script>
+    <script src="i18n.js"></script>
+    <script defer src="site.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main" data-i18n="a11y.skip">Aller au contenu</a>
+
+    <header class="site-header" id="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="index.html" aria-label="ClipForge">
+          <img src="assets/icon-128.png" alt="" width="27" height="27" />
+          <span>ClipForge</span>
+        </a>
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+        <nav class="nav" id="site-nav" aria-label="Navigation">
+          <a href="index.html" data-i18n="nav.home">Accueil</a>
+          <a href="fonctionnalites.html" class="is-current" aria-current="page" data-i18n="nav.features">Fonctionnalités</a>
+          <a href="extension.html" data-i18n="nav.extension">Extension</a>
+          <a href="versions.html" data-i18n="nav.versions">Versions</a>
+          <a href="guides.html" data-i18n="nav.guides">Guides</a>
+          <a href="fonts.html" data-i18n="nav.fonts">Polices</a>
+          <a href="telecharger.html" data-i18n="nav.download">Télécharger</a>
+        </nav>
+        <div class="header-actions">
+          <div class="lang-switch" role="group" aria-label="Langue">
+            <button type="button" data-lang="fr" class="is-active">FR</button>
+            <button type="button" data-lang="en">EN</button>
+          </div>
+          <a class="btn btn-ghost btn-sm" href="comptes.html" id="cf-account-chip"><span data-account-label>Compte</span></a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="page-hero">
+        <div class="wrap">
+          <span class="eyebrow"><span class="dot"></span><span data-i18n="feat.hero.eyebrow">Fonctionnalités</span></span>
+          <h1 class="display" data-i18n="feat.hero.title">Tout ce qu’il faut pour <em>publier vite.</em></h1>
+          <p class="lead" data-i18n="feat.hero.lead">
+            Montage IA sobre, sous-titres soignés, cadence maîtrisée et comptes reliés à vos réseaux : chaque brique de ClipForge est pensée pour aller vite, sans bruit inutile.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="montage">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <span class="kicker" data-i18n="feat.ai.kicker">Montage IA</span>
+            <h2 data-i18n="feat.ai.title">Un montage sobre, <em>hook-first</em>.</h2>
+            <p data-i18n="feat.ai.lead">L’IA locale choisit les meilleurs moments et construit chaque clip autour de la phrase qui accroche.</p>
+          </div>
+          <div class="bento">
+            <article class="bento-card span-6 reveal">
+              <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h4l2-6 3 12 2-6h3" /></svg></span>
+              <h3 data-i18n="feat.ai.hook.title">Démarrage sur le hook</h3>
+              <p data-i18n="feat.ai.hook.desc">Le clip s’ouvre sur la phrase qui accroche, jamais sur un long préambule.</p>
+            </article>
+            <article class="bento-card span-6 reveal">
+              <span class="card-icon blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z" /><path d="M8 8h8v8H8zM12 4v4M12 16v4M4 12h4M16 12h4" /></svg></span>
+              <h3 data-i18n="feat.ai.punch.title">Punch-ins strictement croissants</h3>
+              <p data-i18n="feat.ai.punch.desc">Des recadrages permanents, de plus en plus proches : fini les zooms répétitifs qui pompent dans les deux sens.</p>
+            </article>
+            <article class="bento-card reveal">
+              <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16M18 4v16" /><path d="m10 8 4 4-4 4" /></svg></span>
+              <h3 data-i18n="feat.ai.cuts.title">Coupes franches</h3>
+              <p data-i18n="feat.ai.cuts.desc">Pas de transition gadget : des coupes nettes et un rythme qui respire.</p>
+            </article>
+            <article class="bento-card reveal">
+              <span class="card-icon green"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2" /><path d="M5 20c.6-4 3.3-6 7-6s6.4 2 7 6" /></svg></span>
+              <h3 data-i18n="feat.ai.speaker.title">Cadrage active speaker</h3>
+              <p data-i18n="feat.ai.speaker.desc">La caméra recadre en douceur la personne qui parle, même à plusieurs à l’écran, pour un 9:16 toujours lisible.</p>
+            </article>
+            <article class="bento-card reveal">
+              <span class="card-icon amber"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" /><circle cx="6.5" cy="18" r="2.5" /><circle cx="16.5" cy="16" r="2.5" /></svg></span>
+              <h3 data-i18n="feat.ai.music.title">Musique en retrait</h3>
+              <p data-i18n="feat.ai.music.desc">Aucune musique, un choix laissé à Lia ou une ambiance par genre (calme, cinématique, entraînante, émotionnelle, lo-fi), toujours mixée bas sous la voix.</p>
+            </article>
+            <article class="bento-card span-6 reveal">
+              <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z" /><path d="M8 9h8M8 13h5" /></svg></span>
+              <h3 data-i18n="feat.ai.passages.title">Passages compacts</h3>
+              <p data-i18n="feat.ai.passages.desc">Des cartes compactes dans la page projet ; un clic ouvre la grande modale de détail avec extrait, hook et plan de montage.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="studio">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <span class="kicker" data-i18n="feat.studio.kicker">Sous-titres &amp; Studio</span>
+            <h2 data-i18n="feat.studio.title">Des sous-titres qui vous <em>ressemblent</em>.</h2>
+            <p data-i18n="feat.studio.lead">Un style généré par IA locale, corrigeable à la main, et un Studio complet pour les derniers réglages.</p>
+          </div>
+          <div class="feature-grid">
+            <article class="feature-card reveal">
+              <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M12 6v12M8 18h8" /></svg></span>
+              <h3 data-i18n="feat.studio.style.title">Style de sous-titres par IA</h3>
+              <p data-i18n="feat.studio.style.desc">Police, taille, couleurs, contour, bandeau, rythme et animation : Ollama compose un style unique pour chaque vidéo, avec contrôle du contraste et repli local.</p>
+            </article>
+            <article class="feature-card reveal">
+              <span class="card-icon green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4-1 11-11-3-3L5 16l-1 4z" /><path d="m14 6 3 3" /></svg></span>
+              <h3 data-i18n="feat.studio.edit.title">Édition des sous-titres</h3>
+              <p data-i18n="feat.studio.edit.desc">Chaque réplique est listée avec ses timings : corrigez un mot, ajustez une plage, prévisualisez puis enregistrez. Le clip est re-rendu avec votre montage conservé.</p>
+            </article>
+            <article class="feature-card reveal">
+              <span class="card-icon blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5h16v2M12 5v14M8 19h8" /></svg></span>
+              <h3 data-i18n="feat.studio.fonts.title">2 014 polices Google Fonts</h3>
+              <p data-i18n="feat.studio.fonts.desc">Parcourez le catalogue avec un aperçu réel, sélectionnez vos polices et installez-les en un clic : elles restent disponibles hors ligne.</p>
+            </article>
+            <article class="feature-card reveal">
+              <span class="card-icon amber"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2" /><path d="M11 7h2" /></svg></span>
+              <h3 data-i18n="feat.studio.export.title">Export 9:16 net</h3>
+              <p data-i18n="feat.studio.export.desc">Choisissez la qualité maximale (720p, 1080p ou original), sans filigrane, et continuez à travailler pendant le rendu.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="reseaux">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <span class="kicker" data-i18n="feat.net.kicker">Réseaux &amp; comptes</span>
+            <h2 data-i18n="feat.net.title">Vos réseaux, <em>connectés une fois</em>.</h2>
+            <p data-i18n="feat.net.lead">Un compte ClipForge, une extension Chrome, et vos neuf réseaux préférés prêts à publier.</p>
+          </div>
+          <div class="feature-grid">
+            <article class="feature-card reveal">
+              <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v4a2 2 0 1 0 4 0h1v6h-4a2 2 0 1 0 0 4v1H9v-4a2 2 0 1 0-4 0H4V7h5V3z" /></svg></span>
+              <h3 data-i18n="feat.net.oneclick.title">Connexion en un clic</h3>
+              <p data-i18n="feat.net.oneclick.desc">Dans l’extension, cliquez sur un réseau : l’onglet s’ouvre, la connexion est détectée automatiquement et le réseau rejoint votre compte ClipForge.</p>
+            </article>
+            <article class="feature-card reveal">
+              <span class="card-icon green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.6-5.7M20 12a8 8 0 0 1-13.6 5.7" /><path d="M17 3v4h-4M7 21v-4h4" /></svg></span>
+              <h3 data-i18n="feat.net.sync.title">Synchronisation avec l’app</h3>
+              <p data-i18n="feat.net.sync.desc">L’application récupère les connexions complètes et les ajoute à vos comptes de publication. Les champs manquants sont listés clairement.</p>
+            </article>
+            <article class="feature-card reveal">
+              <span class="card-icon blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" /></svg></span>
+              <h3 data-i18n="feat.net.publish.title">Publication automatique</h3>
+              <p data-i18n="feat.net.publish.desc">Associez un dossier de comptes à un projet : chaque clip terminé est planifié et publié en respectant le délai choisi.</p>
+            </article>
+          </div>
+          <p style="text-align: center; margin-top: 26px">
+            <a class="text-link" href="extension.html">
+              <span data-i18n="nav.extension">Extension</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+            </a>
+          </p>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="local">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <span class="kicker" data-i18n="feat.local.kicker">Local &amp; vie privée</span>
+            <h2 data-i18n="feat.local.title">Tout reste <em>sur votre PC</em>.</h2>
+            <p data-i18n="feat.local.lead">Transcription, analyse IA, montage et rendu tournent en local. Seuls les composants et les clips publiés passent par Internet.</p>
+          </div>
+          <div class="feature-grid">
+            <article class="feature-card reveal">
+              <span class="card-icon green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v6c0 4 3 7.4 7 9 4-1.6 7-5 7-9V6l-7-3z" /><path d="m9 12 2 2 4-4" /></svg></span>
+              <h3 data-i18n="feat.local.offline.title">100 % local</h3>
+              <p data-i18n="feat.local.offline.desc">Vos vidéos, transcriptions et projets ne quittent pas votre ordinateur.</p>
+            </article>
+            <article class="feature-card reveal">
+              <span class="card-icon amber"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z" /></svg></span>
+              <h3 data-i18n="feat.local.free.title">Gratuit, sans filigrane</h3>
+              <p data-i18n="feat.local.free.desc">Toutes les fonctionnalités sont incluses, sans abonnement ni marque sur vos clips.</p>
+            </article>
+            <article class="feature-card reveal">
+              <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H4zM8 20h8M12 16v4" /><path d="M8 9h8M8 12h5" /></svg></span>
+              <h3 data-i18n="feat.local.installer.title">Installateur sur mesure</h3>
+              <p data-i18n="feat.local.installer.desc">Sélecteur de profil d’usage (Équilibré, Rapide, Qualité maximale, Sans IA), qualité d’export et désinstalleur assorti.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="download-band">
+        <div class="wrap">
+          <div class="download-inner reveal">
+            <div>
+              <h2 data-i18n="feat.band.title">Voir tout ça en vrai ?</h2>
+              <p data-i18n="feat.band.desc">Téléchargez ClipForge 1.6.1 et créez votre premier clip en quelques minutes.</p>
+            </div>
+            <div class="download-actions">
+              <a class="btn btn-primary btn-lg" href="https://github.com/perrierilan2011-collab/clipforge/releases/latest/download/ClipForge-Setup-1.6.1.exe" data-cf-download>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" /></svg>
+                <span data-i18n="feat.band.cta">Télécharger pour Windows</span>
+              </a>
+              <a class="btn btn-ghost btn-lg" href="telecharger.html" data-i18n="nav.download">Télécharger</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-grid">
+          <div>
+            <div class="footer-brand">
+              <img src="assets/icon-128.png" alt="" width="28" height="28" />
+              <span>ClipForge</span>
+              <span class="footer-version" data-cf-version>v1.6.1</span>
+            </div>
+            <p class="footer-note" data-i18n="footer.note">Studio de clipping local pour Windows. Vos vidéos restent chez vous.</p>
+          </div>
+          <div class="footer-col">
+            <h4 data-i18n="footer.colProduct">Produit</h4>
+            <a href="fonctionnalites.html" data-i18n="nav.features">Fonctionnalités</a>
+            <a href="extension.html" data-i18n="nav.extension">Extension</a>
+            <a href="versions.html" data-i18n="nav.versions">Versions</a>
+            <a href="telecharger.html" data-i18n="nav.download">Télécharger</a>
+          </div>
+          <div class="footer-col">
+            <h4 data-i18n="footer.colResources">Ressources</h4>
+            <a href="guides.html" data-i18n="nav.guides">Guides</a>
+            <a href="fonts.html" data-i18n="nav.fonts">Polices</a>
+            <a href="comptes.html" data-i18n="nav.account">Compte</a>
+            <a href="telecharger.html#faq" data-i18n="nav.faq">FAQ</a>
+          </div>
+          <div class="footer-col">
+            <h4 data-i18n="footer.colLinks">Liens</h4>
+            <a href="https://github.com/perrierilan2011-collab/clipforge/releases" target="_blank" rel="noopener" data-cf-releases data-i18n="footer.releases">Versions GitHub</a>
+            <a href="https://github.com/perrierilan2011-collab/clipforge" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© <span data-cf-year>2026</span> ClipForge · <span data-i18n="footer.local">100 % local sur Windows</span></span>
+          <div class="footer-links">
+            <a href="versions.html" data-i18n="nav.versions">Versions</a>
+            <a href="guides.html" data-i18n="nav.guides">Guides</a>
+            <a href="extension.html" data-i18n="nav.extension">Extension</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

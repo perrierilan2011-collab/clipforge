@@ -207,14 +207,18 @@ const urlParams = new URLSearchParams(window.location.search);
 
 function detectInitialLanguage() {
   let stored = null;
+  let siteStored = null;
   try {
     stored = window.localStorage.getItem('clipforge-lang');
+    siteStored = window.localStorage.getItem('cf_lang');
   } catch {
     stored = null;
+    siteStored = null;
   }
   if (supported.includes(urlParams.get('lang'))) return urlParams.get('lang');
+  if (supported.includes(siteStored)) return siteStored;
   if (supported.includes(stored)) return stored;
-  return navigator.language.toLowerCase().startsWith('fr') ? 'fr' : 'en';
+  return (navigator.language || 'fr').toLowerCase().startsWith('fr') ? 'fr' : 'en';
 }
 
 const state = {
@@ -253,7 +257,30 @@ const toastEl = document.getElementById('fonts-toast');
 
 function t(key) {
   const dict = translations[state.lang] ?? translations.fr;
-  return dict[key] ?? translations.fr[key] ?? key;
+  const extra = (window.CF_STRINGS && window.CF_STRINGS[state.lang]) || {};
+  return dict[key] ?? extra[key] ?? translations.fr[key] ?? key;
+}
+
+function updateAccountChip() {
+  const chip = document.getElementById('cf-account-chip');
+  if (!chip) return;
+  let session = null;
+  try {
+    session = JSON.parse(window.localStorage.getItem('cf_session') || 'null');
+  } catch {
+    session = null;
+  }
+  const signed = session && session.access_token && session.user && (session.user.name || session.user.email);
+  const label = chip.querySelector('[data-account-label]') || chip;
+  if (signed) {
+    const raw = String(session.user.name || session.user.email).split('@')[0];
+    const template = t('nav.accountSignedIn');
+    label.textContent = template !== 'nav.accountSignedIn' ? template.replace('{name}', raw) : `Compte · ${raw}`;
+    chip.classList.add('is-signed-in');
+  } else {
+    label.textContent = t('nav.account');
+    chip.classList.remove('is-signed-in');
+  }
 }
 
 function escapeHtml(value) {
@@ -767,18 +794,20 @@ function applyLanguage(lang) {
 
   document.querySelectorAll('[data-i18n]').forEach((element) => {
     const key = element.getAttribute('data-i18n');
-    const value = dict[key];
-    if (!value) return;
+    const value = t(key);
+    if (!value || value === key) return;
     if (value.includes('<')) element.innerHTML = value;
     else element.textContent = value;
   });
   document.querySelectorAll('[data-i18n-placeholder]').forEach((element) => {
     const key = element.getAttribute('data-i18n-placeholder');
-    if (dict[key]) element.setAttribute('placeholder', dict[key]);
+    const value = t(key);
+    if (value && value !== key) element.setAttribute('placeholder', value);
   });
   document.querySelectorAll('[data-i18n-aria]').forEach((element) => {
     const key = element.getAttribute('data-i18n-aria');
-    if (dict[key]) element.setAttribute('aria-label', dict[key]);
+    const value = t(key);
+    if (value && value !== key) element.setAttribute('aria-label', value);
   });
 
   document.querySelectorAll('[data-lang]').forEach((button) => {
@@ -786,9 +815,11 @@ function applyLanguage(lang) {
     button.classList.toggle('is-active', active);
     button.setAttribute('aria-pressed', String(active));
   });
+  updateAccountChip();
 
   try {
     window.localStorage.setItem('clipforge-lang', state.lang);
+    window.localStorage.setItem('cf_lang', state.lang);
   } catch {
     /* ignore */
   }
@@ -898,6 +929,33 @@ if (clearEl) {
 document.querySelectorAll('[data-lang]').forEach((button) => {
   button.addEventListener('click', () => applyLanguage(button.getAttribute('data-lang') || 'fr'));
 });
+
+/* Shared site chrome (header, mobile navigation, account chip, year) */
+(() => {
+  const header = document.getElementById('site-header');
+  if (header) {
+    const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+  const navToggle = document.getElementById('nav-toggle');
+  const nav = document.getElementById('site-nav');
+  if (navToggle && nav) {
+    navToggle.addEventListener('click', () => {
+      const open = nav.classList.toggle('is-open');
+      navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.addEventListener('click', (event) => {
+      if (!nav.classList.contains('is-open')) return;
+      if (event.target.closest('#site-nav') || event.target.closest('#nav-toggle')) return;
+      nav.classList.remove('is-open');
+      navToggle.setAttribute('aria-expanded', 'false');
+    });
+  }
+  for (const node of document.querySelectorAll('[data-cf-year]')) node.textContent = String(new Date().getFullYear());
+  updateAccountChip();
+  document.addEventListener('click', () => window.setTimeout(updateAccountChip, 60));
+})();
 
 applyLanguage(state.lang);
 

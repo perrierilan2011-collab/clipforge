@@ -4,1540 +4,313 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0b0a09" />
     <meta
       name="description"
-      content="ClipForge 1.6 transforme vos longues vidéos en clips verticaux sous-titrés : style de sous-titres généré par IA, correction des sous-titres dans le Studio, passages compacts, montage professionnel, 2 000+ polices et installateur sur mesure — 100 % local sur Windows."
+      content="ClipForge transforme vos longues vidéos en clips verticaux prêts à publier : montage IA sobre, cadrage de la personne qui parle, sous-titres, musiques de fond et publication multi-réseaux. 100 % local sur Windows."
     />
-    <meta property="og:title" content="ClipForge — Vos vidéos deviennent des clips" />
+    <meta property="og:title" content="ClipForge — Vos longues vidéos deviennent des clips" />
     <meta
       property="og:description"
-      content="Nouveautés 1.6 : sous-titres générés par IA, édition des sous-titres dans le Studio, passages compacts, interface premium animée et installateur sur mesure."
+      content="Montage IA hook-first, cadrage active speaker, sous-titres, polices, extension Chrome de connexion aux réseaux. 100 % local sur Windows."
     />
-    <meta name="theme-color" content="#09090d" />
-    <title>ClipForge — Studio de clipping local pour Windows</title>
+    <title>ClipForge — Vos longues vidéos deviennent des clips</title>
     <link rel="icon" href="assets/icon-256.png" type="image/png" />
     <link rel="apple-touch-icon" href="assets/icon-256.png" />
-    <link rel="stylesheet" href="styles.css" />
-    <script defer src="app.js"></script>
+    <link rel="stylesheet" href="site.css" />
+    <script src="config.js"></script>
+    <script src="i18n.js"></script>
+    <script defer src="site.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main" data-i18n="a11y.skip">Aller au contenu</a>
-    <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress-bar"></span></div>
 
     <header class="site-header" id="site-header">
       <div class="wrap header-inner">
-        <a class="brand" href="#top" aria-label="ClipForge">
-          <img src="assets/icon-128.png" alt="" width="38" height="38" />
+        <a class="brand" href="index.html" aria-label="ClipForge">
+          <img src="assets/icon-128.png" alt="" width="27" height="27" />
           <span>ClipForge</span>
         </a>
-
-        <nav class="nav" aria-label="Navigation">
-          <a href="#features" data-i18n="nav.features">Fonctionnalités</a>
-          <a href="#showcase" data-i18n="nav.changelog">Nouveautés 1.6</a>
-          <a href="#versions" data-i18n="nav.versions">Versions</a>
-          <a href="#playground" data-i18n="nav.interactions">Interactions</a>
-          <a href="#workflow" data-i18n="nav.workflow">Utilisation</a>
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+        <nav class="nav" id="site-nav" aria-label="Navigation">
+          <a href="index.html" class="is-current" aria-current="page" data-i18n="nav.home">Accueil</a>
+          <a href="fonctionnalites.html" data-i18n="nav.features">Fonctionnalités</a>
+          <a href="extension.html" data-i18n="nav.extension">Extension</a>
+          <a href="versions.html" data-i18n="nav.versions">Versions</a>
+          <a href="guides.html" data-i18n="nav.guides">Guides</a>
           <a href="fonts.html" data-i18n="nav.fonts">Polices</a>
-          <a href="#install" data-i18n="nav.install">Installation</a>
-          <div class="nav-menu-wrap">
-            <button
-              type="button"
-              class="nav-menu-btn"
-              id="resources-btn"
-              data-popover-btn="resources-menu"
-              aria-haspopup="menu"
-              aria-expanded="false"
-            >
-              <span data-i18n="nav.resources">Ressources</span>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-            </button>
-            <div class="menu-pop" id="resources-menu" data-popover role="menu" hidden>
-              <a href="guides.html" role="menuitem">
-                <span class="menu-item-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z" /><path d="M8 9h8M8 13h5" /></svg></span>
-                <span><strong data-i18n="menu.guides">Guides de connexion</strong><small data-i18n="menu.guidesDesc">10 réseaux expliqués pas à pas</small></span>
-              </a>
-              <a href="fonts.html" role="menuitem">
-                <span class="menu-item-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5h16v2M12 5v14M8 19h8" /></svg></span>
-                <span><strong data-i18n="menu.fonts">Catalogue de polices</strong><small data-i18n="menu.fontsDesc">2 014 familles Google Fonts</small></span>
-              </a>
-              <a href="#faq" role="menuitem">
-                <span class="menu-item-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01" /></svg></span>
-                <span><strong data-i18n="menu.faq">Questions fréquentes</strong><small data-i18n="menu.faqDesc">Tout savoir avant d’installer</small></span>
-              </a>
-              <a href="https://github.com/perrierilan2011-collab/clipforge/releases" target="_blank" rel="noopener" role="menuitem">
-                <span class="menu-item-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" /></svg></span>
-                <span><strong data-i18n="menu.releases">Versions & GitHub</strong><small data-i18n="menu.releasesDesc">Notes de version et historique</small></span>
-              </a>
-            </div>
-          </div>
+          <a href="telecharger.html" data-i18n="nav.download">Télécharger</a>
         </nav>
-
         <div class="header-actions">
-          <div class="lang-switch" role="group" aria-label="Language">
+          <div class="lang-switch" role="group" aria-label="Langue">
             <button type="button" data-lang="fr" class="is-active">FR</button>
             <button type="button" data-lang="en">EN</button>
           </div>
-          <a
-            class="btn btn-primary btn-sm"
-            href="https://github.com/perrierilan2011-collab/clipforge/releases/latest/download/ClipForge-Setup-1.6.0.exe"
-            data-i18n="nav.download"
-          >
-            Télécharger
-          </a>
+          <a class="btn btn-ghost btn-sm" href="comptes.html" id="cf-account-chip"><span data-account-label>Compte</span></a>
         </div>
       </div>
     </header>
 
     <main id="main">
-      <section class="hero" id="top">
-        <div class="hero-bg" aria-hidden="true">
-          <span class="hero-orb orb-1"></span>
-          <span class="hero-orb orb-2"></span>
-          <span class="hero-grid-lines"></span>
-        </div>
+      <section class="hero">
         <div class="wrap hero-grid">
           <div class="hero-copy">
-            <span class="eyebrow reveal"><span class="dot"></span><span data-i18n="hero.badge">Nouveau · ClipForge 1.6</span></span>
-            <h1 data-i18n="hero.title">Vos longues vidéos.<br /><em>Des clips prêts à publier.</em></h1>
-            <p class="lead" data-i18n="hero.lead">
-              ClipForge repère les meilleurs moments, écrit le hook qui accroche et construit un montage professionnel :
-              rythme, coupes, transitions et split-screen vertical. Nouveau en 1.6 : un style de sous-titres généré par IA
-              locale, la correction des sous-titres directement dans le Studio et des passages compacts à ouvrir en grand.
-              Le tout 100 % local, sans musique imposée.
+            <span class="eyebrow"><span class="dot"></span><span data-i18n="home.hero.badge">ClipForge 1.6.1 · 100 % local</span></span>
+            <h1 class="display" data-i18n="home.hero.title">Vos longues vidéos.<br /><em>Des clips prêts à publier.</em></h1>
+            <p class="lead" data-i18n="home.hero.lead">
+              ClipForge repère les meilleurs moments, démarre sur une phrase-hook qui accroche et construit un montage sobre :
+              punch-ins progressifs, cadrage de la personne qui parle, sous-titres soignés et musique mixée discrètement sous la voix.
             </p>
-            <div class="hero-cta">
-              <a
-                class="btn btn-primary btn-lg download-morph"
-                href="https://github.com/perrierilan2011-collab/clipforge/releases/latest/download/ClipForge-Setup-1.6.0.exe"
-                data-download-morph
-              >
-                <span class="download-state download-state-idle">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" /></svg>
-                  <span data-i18n="hero.download">Télécharger pour Windows</span>
-                </span>
-                <span class="download-state download-state-running" aria-hidden="true">
-                  <span class="download-track"><i class="download-fill"></i></span>
-                  <span class="download-pct">0 %</span>
-                </span>
-                <span class="download-state download-state-done" aria-hidden="true">
-                  <svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7" /></svg>
-                  <span data-i18n="download.done">Téléchargement lancé</span>
-                </span>
+            <div class="hero-actions">
+              <a class="btn btn-primary btn-lg" href="https://github.com/perrierilan2011-collab/clipforge/releases/latest/download/ClipForge-Setup-1.6.1.exe" data-cf-download>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" /></svg>
+                <span data-i18n="home.hero.download">Télécharger pour Windows</span>
               </a>
-              <a class="btn btn-ghost btn-lg" href="#workflow" data-i18n="hero.how">Voir comment ça marche</a>
-            </div>
-            <p class="hero-meta" data-i18n="hero.meta">Version 1.6.0 · Installateur ≈ 120 Mo · Gratuit</p>
-
-            <ul class="hero-points">
-              <li data-i18n="hero.point1">Style de sous-titres généré par IA locale</li>
-              <li data-i18n="hero.point2">Correction des sous-titres dans le Studio</li>
-              <li data-i18n="hero.point3">Montage IA, split-screen et installateur sur mesure</li>
-            </ul>
-          </div>
-
-          <div class="preview reveal" data-reveal-delay="140">
-            <div class="preview-window">
-              <div class="preview-titlebar">
-                <span class="preview-dots"><i></i><i></i><i></i></span>
-                <span class="preview-app-name">ClipForge</span>
-                <span class="preview-version">1.6.0</span>
-              </div>
-              <div class="preview-body">
-                <aside class="preview-side" aria-hidden="true">
-                  <div class="preview-logo"><img src="assets/icon-64.png" alt="" /></div>
-                  <span class="preview-nav is-active"><i></i><b></b></span>
-                  <span class="preview-nav"><i></i><b></b></span>
-                  <span class="preview-nav"><i></i><b></b></span>
-                  <span class="preview-nav"><i></i><b></b></span>
-                  <span class="preview-nav preview-nav-short"><i></i><b></b></span>
-                </aside>
-
-                <div class="preview-stage">
-                  <div class="mock-tabs" role="tablist" aria-label="ClipForge preview">
-                    <button type="button" class="mock-tab is-active" data-mock-tab="details" role="tab" aria-selected="true">
-                      <span data-i18n="mock.tab.details">Détails</span>
-                    </button>
-                    <button type="button" class="mock-tab" data-mock-tab="subtitles" role="tab" aria-selected="false">
-                      <span data-i18n="mock.tab.subtitles">Sous-titres</span>
-                    </button>
-                    <button type="button" class="mock-tab" data-mock-tab="studio" role="tab" aria-selected="false">
-                      <span data-i18n="mock.tab.studio">Studio</span>
-                    </button>
-                    <button type="button" class="mock-tab" data-mock-tab="publish" role="tab" aria-selected="false">
-                      <span data-i18n="mock.tab.publish">Publier</span>
-                    </button>
-                  </div>
-
-                  <div class="mock-panels">
-                    <div class="mock-panel is-active" data-mock-panel="details" role="tabpanel">
-                      <div class="mock-panel-head">
-                        <span data-i18n="mock.passages">Passages sélectionnés</span>
-                        <span class="mock-count">3</span>
-                      </div>
-                      <div class="mock-passage is-selected">
-                        <span class="mock-check">✓</span>
-                        <span class="mock-passage-index">#1</span>
-                        <span class="mock-passage-text">
-                          <strong data-i18n="mock.p1.title">Le hook qui change tout</strong>
-                          <small>00:12 → 00:41 · 29 s</small>
-                        </span>
-                        <span class="mock-score">92</span>
-                        <span class="mock-arrow">›</span>
-                      </div>
-                      <div class="mock-passage">
-                        <span class="mock-check"></span>
-                        <span class="mock-passage-index">#2</span>
-                        <span class="mock-passage-text">
-                          <strong data-i18n="mock.p2.title">3 erreurs à éviter</strong>
-                          <small>02:18 → 02:49 · 31 s</small>
-                        </span>
-                        <span class="mock-score is-mid">78</span>
-                        <span class="mock-arrow">›</span>
-                      </div>
-                      <div class="mock-passage">
-                        <span class="mock-check"></span>
-                        <span class="mock-passage-index">#3</span>
-                        <span class="mock-passage-text">
-                          <strong data-i18n="mock.p3.title">La méthode complète</strong>
-                          <small>05:04 → 05:38 · 34 s</small>
-                        </span>
-                        <span class="mock-score">85</span>
-                        <span class="mock-arrow">›</span>
-                      </div>
-                      <div class="mock-modal-strip">
-                        <span class="mock-modal-dot"></span>
-                        <span data-i18n="mock.detailStrip">Clic sur une carte → grande modale de détail</span>
-                      </div>
-                    </div>
-
-                    <div class="mock-panel" data-mock-panel="subtitles" role="tabpanel">
-                      <div class="mock-video">
-                        <span class="mock-face" aria-hidden="true"></span>
-                        <span class="mock-subtitle"><i data-i18n="mock.cap1">Chaque</i> <i class="is-hot" data-i18n="mock.cap2">mot</i> <i data-i18n="mock.cap3">compte.</i></span>
-                        <span class="mock-ratio">9:16</span>
-                      </div>
-                      <div class="mock-ai-card">
-                        <div class="mock-ai-copy">
-                          <span class="mock-ai-badge" data-i18n="mock.aiBadge">IA locale</span>
-                          <strong data-i18n="mock.aiName">Néon Gaming</strong>
-                          <small data-i18n="mock.aiMeta">Anton · 72 px · contour 6 px</small>
-                        </div>
-                        <span class="mock-swatches" aria-hidden="true"><i style="background:#ffffff"></i><i style="background:#7cffb2"></i><i style="background:#07110b"></i></span>
-                        <button type="button" class="switch is-on" data-toggle aria-pressed="true" aria-label="AI style"><span class="switch-knob"></span></button>
-                      </div>
-                    </div>
-
-                    <div class="mock-panel" data-mock-panel="studio" role="tabpanel">
-                      <div class="mock-cue is-edited">
-                        <span class="mock-cue-time">00:00.20</span>
-                        <span class="mock-cue-text" data-i18n="mock.cue1">franchement cette astuce change tout</span>
-                        <span class="mock-cue-play">▶</span>
-                      </div>
-                      <div class="mock-cue">
-                        <span class="mock-cue-time">00:02.10</span>
-                        <span class="mock-cue-text" data-i18n="mock.cue2">et personne n’en parle jamais</span>
-                        <span class="mock-cue-play">▶</span>
-                      </div>
-                      <div class="mock-cue">
-                        <span class="mock-cue-time">00:04.35</span>
-                        <span class="mock-cue-text" data-i18n="mock.cue3">essaie ça dès aujourd’hui</span>
-                        <span class="mock-cue-play">▶</span>
-                      </div>
-                      <div class="mock-save-row">
-                        <span class="mock-save-chip" data-i18n="mock.rerender">Re-rendu du clip</span>
-                        <span class="mock-save-btn" data-i18n="mock.saveCues">Enregistrer</span>
-                      </div>
-                    </div>
-
-                    <div class="mock-panel" data-mock-panel="publish" role="tabpanel">
-                      <div class="mock-accounts">
-                        <span class="mock-account is-on">YouTube</span>
-                        <span class="mock-account is-on">TikTok</span>
-                        <span class="mock-account">Instagram</span>
-                        <span class="mock-account is-on">Shorts</span>
-                      </div>
-                      <div class="mock-toggle-row">
-                        <span>
-                          <strong data-i18n="mock.publishTitle">Publication automatique</strong>
-                          <small data-i18n="mock.publishDesc">Dès qu’un clip est prêt</small>
-                        </span>
-                        <button type="button" class="switch is-on" data-toggle aria-pressed="true" aria-label="Auto publish"><span class="switch-knob"></span></button>
-                      </div>
-                      <div class="mock-progress-row">
-                        <span class="mock-progress-track"><i></i></span>
-                        <small data-i18n="mock.publishProgress">2 clips planifiés · délai 15 min</small>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <aside class="preview-panel">
-                  <span class="mock-panel-label" data-i18n="mock.settings">Réglages</span>
-                  <div class="mock-switch-row">
-                    <span data-i18n="mock.aiStyle">Style IA</span>
-                    <button type="button" class="switch is-on" data-toggle aria-pressed="true" aria-label="Style IA"><span class="switch-knob"></span></button>
-                  </div>
-                  <div class="mock-switch-row">
-                    <span data-i18n="mock.hook">Hook auto</span>
-                    <button type="button" class="switch" data-toggle aria-pressed="false" aria-label="Hook auto"><span class="switch-knob"></span></button>
-                  </div>
-                  <span class="mock-slider"><i></i></span>
-                  <span class="mock-slider mock-slider-2"><i></i></span>
-                  <div class="mock-styles" aria-hidden="true">
-                    <span></span><span class="is-on"></span><span></span>
-                    <span></span><span></span><span></span>
-                  </div>
-                </aside>
-              </div>
-            </div>
-            <div class="preview-glow" aria-hidden="true"></div>
-          </div>
-        </div>
-
-        <div class="wrap hero-stats reveal" data-reveal-delay="120">
-          <div class="hero-stat">
-            <strong data-count-to="18" data-count-suffix="+">18+</strong>
-            <span data-i18n="hero.stat1">styles de sous-titres + IA sur mesure</span>
-          </div>
-          <div class="hero-stat">
-            <strong data-count-to="2014">2 014</strong>
-            <span data-i18n="hero.stat2">polices Google Fonts installables</span>
-          </div>
-          <div class="hero-stat">
-            <strong data-count-to="10" data-count-suffix="+">10+</strong>
-            <span data-i18n="hero.stat3">réseaux publiables automatiquement</span>
-          </div>
-          <div class="hero-stat">
-            <strong><span data-count-to="100">100</span> %</strong>
-            <span data-i18n="hero.stat4">local, privé, sans filigrane</span>
-          </div>
-        </div>
-      </section>
-
-      <section class="section showcase" id="showcase">
-        <div class="wrap">
-          <div class="section-head reveal">
-            <span class="eyebrow" data-i18n="showcase.eyebrow">Nouveautés 1.6</span>
-            <h2 data-i18n="showcase.title">Pensé pour aller plus vite, jusqu’au dernier détail.</h2>
-            <p data-i18n="showcase.lead">Une mise à jour majeure : l’IA dessine vos sous-titres, le Studio permet de les corriger, les passages deviennent compacts et l’installateur porte enfin les couleurs de ClipForge.</p>
-          </div>
-
-          <div class="showcase-grid">
-            <article class="showcase-card showcase-card-ai reveal">
-              <div class="showcase-copy">
-                <span class="showcase-tag"><span class="dot"></span><span data-i18n="showcase.ai.tag">Nouveau</span></span>
-                <h3 data-i18n="showcase.ai.title">Sous-titres générés par IA</h3>
-                <p data-i18n="showcase.ai.desc">Ollama lit le ton de votre vidéo et compose un style sur mesure : police, taille, couleurs, contour, bandeau, rythme et animation. Un contrôle de contraste garantit la lisibilité, et un repli local déterministe prend le relais si l’IA est indisponible.</p>
-                <ul class="showcase-list">
-                  <li data-i18n="showcase.ai.point1">Style unique par vidéo, enregistrable en preset</li>
-                  <li data-i18n="showcase.ai.point2">Contraste et tailles vérifiés automatiquement</li>
-                  <li data-i18n="showcase.ai.point3">Fonctionne même hors ligne grâce au repli local</li>
-                </ul>
-              </div>
-              <div class="showcase-visual ai-visual" aria-hidden="true">
-                <div class="ai-visual-head">
-                  <span class="ai-spark">✦</span>
-                  <span>Style IA · <b>Néon Gaming</b></span>
-                  <span class="ai-engine">Ollama</span>
-                </div>
-                <div class="ai-visual-font">
-                  <span>Aa</span>
-                  <div>
-                    <strong>Anton</strong>
-                    <small>72 px · gras · contour 6 px</small>
-                  </div>
-                </div>
-                <div class="ai-visual-swatches">
-                  <span><i style="background:#ffffff"></i>#FFFFFF</span>
-                  <span><i style="background:#7cffb2"></i>#7CFFB2</span>
-                  <span><i style="background:#07110b"></i>#07110B</span>
-                </div>
-                <div class="ai-visual-caption"><b>CHAQUE</b> MOT <em>COMPTE</em></div>
-                <div class="ai-visual-foot">
-                  <span data-i18n="showcase.ai.chip1">3 mots / ligne</span>
-                  <span data-i18n="showcase.ai.chip2">Animation activée</span>
-                  <span data-i18n="showcase.ai.chip3">Bas · 78 %</span>
-                </div>
-              </div>
-            </article>
-
-            <article class="showcase-card reveal" data-reveal-delay="80">
-              <div class="showcase-copy">
-                <span class="showcase-tag"><span class="dot"></span><span data-i18n="showcase.captions.tag">Studio</span></span>
-                <h3 data-i18n="showcase.captions.title">Corrigez les sous-titres dans le Studio</h3>
-                <p data-i18n="showcase.captions.desc">Toutes les répliques du clip sont listées avec leurs timings. Corrigez un mot, ajustez une plage, prévisualisez une réplique puis enregistrez : le clip est re-rendu avec vos sous-titres et votre montage actuel est conservé.</p>
-              </div>
-              <div class="showcase-visual cues-visual" aria-hidden="true">
-                <div class="cue-mock is-edited">
-                  <span class="cue-index">1</span>
-                  <span class="cue-time">00:00.20</span>
-                  <span class="cue-arrow">→</span>
-                  <span class="cue-time">00:01.85</span>
-                  <span class="cue-text">franchement cette astuce change tout</span>
-                  <span class="cue-edited" data-i18n="showcase.captions.edited">modifié</span>
-                </div>
-                <div class="cue-mock">
-                  <span class="cue-index">2</span>
-                  <span class="cue-time">00:02.10</span>
-                  <span class="cue-arrow">→</span>
-                  <span class="cue-time">00:04.05</span>
-                  <span class="cue-text">et personne n’en parle jamais</span>
-                </div>
-                <div class="cue-mock">
-                  <span class="cue-index">3</span>
-                  <span class="cue-time">00:04.35</span>
-                  <span class="cue-arrow">→</span>
-                  <span class="cue-time">00:06.20</span>
-                  <span class="cue-text">essaie ça dès aujourd’hui</span>
-                </div>
-                <div class="cue-mock-actions">
-                  <span class="cue-btn-ghost" data-i18n="showcase.captions.discard">Annuler</span>
-                  <span class="cue-btn-primary" data-i18n="showcase.captions.save">Enregistrer et re-rendre</span>
-                </div>
-              </div>
-            </article>
-
-            <article class="showcase-card reveal" data-reveal-delay="80">
-              <div class="showcase-copy">
-                <span class="showcase-tag"><span class="dot"></span><span data-i18n="showcase.passages.tag">Projet</span></span>
-                <h3 data-i18n="showcase.passages.title">Passages compacts, détail en grand</h3>
-                <p data-i18n="showcase.passages.desc">La page projet affiche enfin les passages en cartes compactes : un coup d’œil suffit pour choisir. Un clic ouvre une grande modale avec l’extrait complet, la vidéo source, le hook, la description, les hashtags, les propositions IA et le plan de montage.</p>
-              </div>
-              <div class="showcase-visual passages-visual" aria-hidden="true">
-                <div class="p-mock is-selected">
-                  <span class="p-check">✓</span>
-                  <span class="p-idx">#1</span>
-                  <span class="p-main"><strong>Le hook qui change tout</strong><small>00:12 → 00:41 · 29 s</small></span>
-                  <span class="p-score">92</span>
-                  <span class="p-arrow">→</span>
-                </div>
-                <div class="p-mock">
-                  <span class="p-check"></span>
-                  <span class="p-idx">#2</span>
-                  <span class="p-main"><strong>3 erreurs à éviter</strong><small>02:18 → 02:49 · 31 s</small></span>
-                  <span class="p-score is-mid">78</span>
-                  <span class="p-arrow">→</span>
-                </div>
-                <div class="p-mock">
-                  <span class="p-check"></span>
-                  <span class="p-idx">#3</span>
-                  <span class="p-main"><strong>La méthode complète</strong><small>05:04 → 05:38 · 34 s</small></span>
-                  <span class="p-score">85</span>
-                  <span class="p-arrow">→</span>
-                </div>
-              </div>
-            </article>
-
-            <article class="showcase-card showcase-card-installer reveal" data-reveal-delay="140">
-              <div class="showcase-copy">
-                <span class="showcase-tag"><span class="dot"></span><span data-i18n="showcase.installer.tag">Installateur</span></span>
-                <h3 data-i18n="showcase.installer.title">Un installateur à l’image de ClipForge</h3>
-                <p data-i18n="showcase.installer.desc">Page d’accueil obsidian &amp; ember, logo transparent, panneau latéral retravaillé : l’installateur NSIS a été entièrement personnalisé. Choisissez votre profil et la qualité maximale, puis laissez l’assistant télécharger exactement ce qu’il faut.</p>
-              </div>
-              <div class="showcase-visual installer-visual" aria-hidden="true">
-                <div class="installer-window">
-                  <div class="installer-side">
-                    <img src="assets/icon-64.png" alt="" />
-                    <strong>ClipForge</strong>
-                    <small>1.6.0</small>
-                    <span class="installer-side-line"></span>
-                    <span class="installer-side-line is-short"></span>
-                  </div>
-                  <div class="installer-main">
-                    <span class="installer-kicker">Bienvenue</span>
-                    <strong class="installer-title">Installons ClipForge ensemble.</strong>
-                    <p class="installer-text">Choisissez ce que vous voulez installer. Tout reste modifiable plus tard.</p>
-                    <div class="installer-options">
-                      <span class="installer-option is-on"><i></i>Équilibré</span>
-                      <span class="installer-option"><i></i>Qualité max</span>
-                      <span class="installer-option"><i></i>Rapide</span>
-                    </div>
-                    <div class="installer-footer">
-                      <span class="installer-dot"></span>
-                      <span class="installer-next">Continuer →</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="section changelog" id="versions">
-        <div class="wrap">
-          <div class="section-head reveal">
-            <span class="eyebrow" data-i18n="history.eyebrow">Historique des versions</span>
-            <h2 data-i18n="history.title">Chaque mise à jour, depuis la toute première.</h2>
-            <p data-i18n="history.lead">De la 1.1.0 à la 1.6.0 : retrouvez toutes les nouveautés de ClipForge, version par version. Filtrez par version ou affichez l’historique complet.</p>
-          </div>
-
-          <div class="release-tabs reveal" role="tablist" aria-label="Versions de ClipForge" data-i18n-aria="history.tabsLabel">
-            <button type="button" class="release-tab is-active" data-release-filter="all" role="tab" aria-selected="true">
-              <span data-i18n="history.tab.all">Toutes les versions</span>
-              <small>7</small>
-            </button>
-            <button type="button" class="release-tab" data-release-filter="1.6.0" role="tab" aria-selected="false">
-              <span>v1.6.0</span>
-              <span class="release-tab-dot" aria-hidden="true"></span>
-            </button>
-            <button type="button" class="release-tab" data-release-filter="1.5.0" role="tab" aria-selected="false">
-              <span>v1.5.0</span>
-            </button>
-            <button type="button" class="release-tab" data-release-filter="1.4.0" role="tab" aria-selected="false">
-              <span>v1.4.0</span>
-            </button>
-            <button type="button" class="release-tab" data-release-filter="1.3.1" role="tab" aria-selected="false">
-              <span>v1.3.1</span>
-            </button>
-            <button type="button" class="release-tab" data-release-filter="1.3.0" role="tab" aria-selected="false">
-              <span>v1.3.0</span>
-            </button>
-            <button type="button" class="release-tab" data-release-filter="1.2.0" role="tab" aria-selected="false">
-              <span>v1.2.0</span>
-            </button>
-            <button type="button" class="release-tab" data-release-filter="1.1.0" role="tab" aria-selected="false">
-              <span>v1.1.0</span>
-            </button>
-          </div>
-
-          <div class="release-list" data-release-list>
-            <article class="release-card is-current" data-release="1.6.0">
-              <aside class="release-meta">
-                <span class="release-version">1.6.0</span>
-                <span class="release-date" data-i18n="history.v160.date">16 décembre 2026</span>
-                <span class="release-pill is-current" data-i18n="history.badge.current">Version actuelle</span>
-                <a class="release-link" href="https://github.com/perrierilan2011-collab/clipforge/releases/tag/v1.6.0" target="_blank" rel="noopener">
-                  <span data-i18n="history.releaseLink">Notes de version</span>
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
-                </a>
-              </aside>
-              <div class="release-body">
-                <header class="release-head">
-                  <div class="release-chips">
-                    <span class="release-tag" data-i18n="history.v160.tag">IA &amp; Studio</span>
-                  </div>
-                  <h3 data-i18n="history.v160.title">Sous-titres IA, Studio et interface animée</h3>
-                  <p data-i18n="history.v160.lead">Une mise à jour majeure : l’IA dessine vos sous-titres, le Studio permet de les corriger, les passages deviennent compacts et l’application comme le site passent à un niveau supérieur d’animation.</p>
-                </header>
-                <ul class="release-features">
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v160.f1.title">Style de sous-titres généré par IA</strong>
-                      <p data-i18n="history.v160.f1.desc">Ollama analyse le ton de la vidéo et compose un style unique : police, taille, couleurs, contour, bandeau, rythme et animation, avec contrôle du contraste et repli local.</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v160.f2.title">Sous-titres éditables dans le Studio</strong>
-                      <p data-i18n="history.v160.f2.desc">Chaque réplique est listée avec son texte et ses timings. Corrigez, prévisualisez puis enregistrez : le clip est re-rendu en conservant votre montage.</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v160.f3.title">Passages compacts et grande modale</strong>
-                      <p data-i18n="history.v160.f3.desc">La page projet montre des cartes compactes ; un clic ouvre le détail complet : extrait, vidéo source, hook, description, hashtags et plan de montage.</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v160.f4.title">Animations premium dans l’app et le site</strong>
-                      <p data-i18n="history.v160.f4.desc">Toggles « splash &amp; stretch », onglets en cascade, menus ancrés, skeletons, export progressif, hold-to-delete et bulle réactive au défilement.</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v160.f5.title">Installateur NSIS entièrement personnalisé</strong>
-                      <p data-i18n="history.v160.f5.desc">Page d’accueil obsidian &amp; ember, logo transparent, panneau latéral retravaillé et écran de configuration avec choix du profil et de la qualité.</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v160.f6.title">Site 1.6 et démo interactive</strong>
-                      <p data-i18n="history.v160.f6.desc">Refonte premium du site : playground interactif, FAQ enrichie, aperçu animé de l’application et traductions FR/EN complètes.</p>
-                    </div>
-                  </li>
-                </ul>
-              </div>
-            </article>
-
-            <article class="release-card" data-release="1.5.0">
-              <aside class="release-meta">
-                <span class="release-version">1.5.0</span>
-                <span class="release-date" data-i18n="history.v150.date">16 décembre 2026</span>
-                <span class="release-pill" data-i18n="history.v150.badge">Montage pro</span>
-                <a class="release-link" href="https://github.com/perrierilan2011-collab/clipforge/releases/tag/v1.5.0" target="_blank" rel="noopener">
-                  <span data-i18n="history.releaseLink">Notes de version</span>
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
-                </a>
-              </aside>
-              <div class="release-body">
-                <header class="release-head">
-                  <div class="release-chips">
-                    <span class="release-tag" data-i18n="history.v150.tag">Montage &amp; identité</span>
-                  </div>
-                  <h3 data-i18n="history.v150.title">Hooks d’abord, montage pro et nouveau look</h3>
-                  <p data-i18n="history.v150.lead">L’IA construit chaque clip autour de la meilleure accroche, planifie un montage professionnel et l’interface adopte le thème obsidian &amp; ember.</p>
-                </header>
-                <ul class="release-features">
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v150.f1.title">Hooks d’abord</strong>
-                      <p data-i18n="history.v150.f1.desc">L’IA cherche l’accroche la plus forte des deux premières secondes avant de construire chaque passage, avec une nouvelle catégorie de clips « Hook ».</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v150.f2.title">Montage professionnel planifié par l’IA</strong>
-                      <p data-i18n="history.v150.f2.desc">Rythme posé, équilibré ou énergique, coupes avec zooms progressifs et transitions : coupe franche, fondu ou flash.</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v150.f3.title">Split-screen vertical</strong>
-                      <p data-i18n="history.v150.f3.desc">Quand toute l’image doit rester visible, le clip passe en split-screen : moitié gauche en haut, moitié droite en bas.</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v150.f4.title">Aucune musique ajoutée par l’IA</strong>
-                      <p data-i18n="history.v150.f4.desc">Le son d’origine reste seul ; la musique reste uniquement manuelle dans le Studio.</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v150.f5.title">Studio enrichi</strong>
-                      <p data-i18n="history.v150.f5.desc">Zoom et cadrage par segment, transitions, split-screen, textes avec rotation et animations, température, grain et barre de progression.</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v150.f6.title">Refonte de l’interface et nouveau logo</strong>
-                      <p data-i18n="history.v150.f6.desc">Thème obsidian &amp; ember, page projet repensée (hook mis en avant, plan de montage éditable, hashtags cliquables) et icônes transparentes.</p>
-                    </div>
-                  </li>
-                </ul>
-              </div>
-            </article>
-
-            <article class="release-card" data-release="1.4.0">
-              <aside class="release-meta">
-                <span class="release-version">1.4.0</span>
-                <span class="release-date" data-i18n="history.v140.date">16 décembre 2026</span>
-                <span class="release-pill" data-i18n="history.v140.badge">Studio &amp; polices</span>
-                <a class="release-link" href="https://github.com/perrierilan2011-collab/clipforge/releases/tag/v1.4.0" target="_blank" rel="noopener">
-                  <span data-i18n="history.releaseLink">Notes de version</span>
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
-                </a>
-              </aside>
-              <div class="release-body">
-                <header class="release-head">
-                  <div class="release-chips">
-                    <span class="release-tag" data-i18n="history.v140.tag">Studio &amp; polices</span>
-                  </div>
-                  <h3 data-i18n="history.v140.title">Studio de montage, 2 000 polices et installateur sur mesure</h3>
-                  <p data-i18n="history.v140.lead">ClipForge devient un vrai studio : montage complet, catalogue de 2 014 polices Google Fonts et assistant d’installation qui adapte les composants à votre PC.</p>
-                </header>
-                <ul class="release-features">
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v140.f1.title">Studio de montage complet</strong>
-                      <p data-i18n="history.v140.f1.desc">Découpez, réordonnez, changez la vitesse, ajoutez textes, musique, filtres et réglages d’image avec aperçu, sans jamais modifier l’original.</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v140.f2.title">2 014 polices Google Fonts</strong>
-                      <p data-i18n="history.v140.f2.desc">Catalogue filtrable sur le site avec aperçu réel et installation en un clic dans ClipForge, disponible hors ligne pour les sous-titres et le Studio.</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v140.f3.title">Installateur avec profil et qualité</strong>
-                      <p data-i18n="history.v140.f3.desc">L’installateur demande votre profil d’usage (équilibré, rapide, qualité max, sans IA) et la qualité maximale des clips : 720p, 1080p ou original.</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v140.f4.title">Gestion IA simplifiée</strong>
-                      <p data-i18n="history.v140.f4.desc">Supprimez les modèles Whisper ou Ollama inutilisés un par un ou d’un coup pour libérer de l’espace disque.</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v140.f5.title">Parité aperçu / rendu des sous-titres</strong>
-                      <p data-i18n="history.v140.f5.desc">Nouvelles métriques de polices et césure partagée : l’aperçu correspond fidèlement au clip final.</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v140.f6.title">Nouvelle identité visuelle</strong>
-                      <p data-i18n="history.v140.f6.desc">Nouveau logo, icônes retravaillées et page Polices dédiée sur le site.</p>
-                    </div>
-                  </li>
-                </ul>
-              </div>
-            </article>
-
-            <article class="release-card" data-release="1.3.1">
-              <aside class="release-meta">
-                <span class="release-version">1.3.1</span>
-                <span class="release-date" data-i18n="history.v131.date">15 décembre 2026</span>
-                <span class="release-pill" data-i18n="history.v131.badge">Sous-titres</span>
-                <a class="release-link" href="https://github.com/perrierilan2011-collab/clipforge/releases/tag/v1.3.1" target="_blank" rel="noopener">
-                  <span data-i18n="history.releaseLink">Notes de version</span>
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
-                </a>
-              </aside>
-              <div class="release-body">
-                <header class="release-head">
-                  <div class="release-chips">
-                    <span class="release-tag" data-i18n="history.v131.tag">Sous-titres</span>
-                  </div>
-                  <h3 data-i18n="history.v131.title">Tous les styles de sous-titres en un coup d’œil</h3>
-                  <p data-i18n="history.v131.lead">Le menu déroulant disparaît : chaque style s’affiche désormais dans une grille visuelle avec un aperçu fidèle.</p>
-                </header>
-                <ul class="release-features">
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v131.f1.title">Grille visuelle de styles</strong>
-                      <p data-i18n="history.v131.f1.desc">Les 18 styles s’affichent côte à côte avec un aperçu réel de la police, des couleurs et de la mise en forme ; un clic applique le style.</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v131.f2.title">Presets personnalisés au même endroit</strong>
-                      <p data-i18n="history.v131.f2.desc">Vos styles enregistrés apparaissent dans la grille à côté des presets intégrés, avec leur nom et leur aperçu.</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v131.f3.title">Édition complète toujours accessible</strong>
-                      <p data-i18n="history.v131.f3.desc">Le bouton « Personnaliser le style » reste au-dessus de la grille et ouvre l’éditeur complet avec aperçu en direct.</p>
-                    </div>
-                  </li>
-                </ul>
-              </div>
-            </article>
-
-            <article class="release-card" data-release="1.3.0">
-              <aside class="release-meta">
-                <span class="release-version">1.3.0</span>
-                <span class="release-date" data-i18n="history.v130.date">15 décembre 2026</span>
-                <span class="release-pill" data-i18n="history.v130.badge">Réseaux &amp; montage</span>
-                <a class="release-link" href="https://github.com/perrierilan2011-collab/clipforge/releases/tag/v1.3.0" target="_blank" rel="noopener">
-                  <span data-i18n="history.releaseLink">Notes de version</span>
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
-                </a>
-              </aside>
-              <div class="release-body">
-                <header class="release-head">
-                  <div class="release-chips">
-                    <span class="release-tag" data-i18n="history.v130.tag">Réseaux &amp; montage</span>
-                  </div>
-                  <h3 data-i18n="history.v130.title">Guides de connexion, punch-ins IA et 8 nouveaux styles</h3>
-                  <p data-i18n="history.v130.lead">Chaque réseau explique désormais sa connexion pas à pas, le montage IA gagne des punch-ins rythmés et la bibliothèque passe à 18 styles.</p>
-                </header>
-                <ul class="release-features">
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v130.f1.title">Guides de connexion illustrés</strong>
-                      <p data-i18n="history.v130.f1.desc">Un bouton Guide sur chaque réseau et une page dédiée sur le site : étapes, champs exacts à copier, erreurs fréquentes et schémas pour les 10 réseaux.</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v130.f2.title">Punch-ins automatiques</strong>
-                      <p data-i18n="history.v130.f2.desc">Le montage IA ajoute des zooms synchronisés sur les débuts de phrase et les mots forts, avec deux intensités : Doux et Dynamique.</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v130.f3.title">18 presets de sous-titres</strong>
-                      <p data-i18n="history.v130.f3.desc">8 nouveaux styles : Netflix, Impact, Rose, Mono tech, Éditorial, Luxe, Comic et Brutal, avec les polices Bahnschrift, Consolas et Courier New.</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v130.f4.title">Menus déroulants fiabilisés</strong>
-                      <p data-i18n="history.v130.f4.desc">Le menu ne se ferme plus au défilement, s’ouvre vers le haut si besoin et limite sa hauteur à l’espace disponible.</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v130.f5.title">Publication manuelle sans contrainte</strong>
-                      <p data-i18n="history.v130.f5.desc">« Publier maintenant » reste immédiat et ignore la pause du dossier ainsi que le quota quotidien.</p>
-                    </div>
-                  </li>
-                </ul>
-              </div>
-            </article>
-
-            <article class="release-card" data-release="1.2.0">
-              <aside class="release-meta">
-                <span class="release-version">1.2.0</span>
-                <span class="release-date" data-i18n="history.v120.date">15 décembre 2026</span>
-                <span class="release-pill" data-i18n="history.v120.badge">Publication</span>
-                <a class="release-link" href="https://github.com/perrierilan2011-collab/clipforge/releases/tag/v1.2.0" target="_blank" rel="noopener">
-                  <span data-i18n="history.releaseLink">Notes de version</span>
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
-                </a>
-              </aside>
-              <div class="release-body">
-                <header class="release-head">
-                  <div class="release-chips">
-                    <span class="release-tag" data-i18n="history.v120.tag">Publication</span>
-                  </div>
-                  <h3 data-i18n="history.v120.title">La publication automatique arrive</h3>
-                  <p data-i18n="history.v120.lead">ClipForge ne fabrique plus seulement des clips : il les envoie sur vos réseaux connectés, avec planification, sécurité et une nouvelle identité néon.</p>
-                </header>
-                <ul class="release-features">
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v120.f1.title">10 réseaux + webhook universel</strong>
-                      <p data-i18n="history.v120.f1.desc">YouTube, TikTok, Instagram, Facebook, X, Threads, LinkedIn, Discord, Telegram et un webhook universel pour n8n, Make, Zapier ou votre API.</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v120.f2.title">Comptes et dossiers illimités</strong>
-                      <p data-i18n="history.v120.f2.desc">Un dossier relie des comptes à un projet : tous les nouveaux clips terminés partent automatiquement sur ses réseaux.</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v120.f3.title">Planification complète</strong>
-                      <p data-i18n="history.v120.f3.desc">Délai entre publications, variation aléatoire, délai de départ, limite quotidienne, modèles de titre et légende, hashtags, nouvelles tentatives et notification.</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v120.f4.title">Publier maintenant</strong>
-                      <p data-i18n="history.v120.f4.desc">Publication immédiate même si l’automatisation est désactivée ; un dossier en pause reporte sans jamais supprimer.</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v120.f5.title">Identifiants chiffrés</strong>
-                      <p data-i18n="history.v120.f5.desc">Les secrets sont protégés par le coffre-fort Windows et ne sont jamais renvoyés à l’interface.</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v120.f6.title">Sous-titres et projets enrichis</strong>
-                      <p data-i18n="history.v120.f6.desc">Aperçu direct des polices, presets personnalisés illimités, menus personnalisés, projets nommés et dossier de publication associé.</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v120.f7.title">Marque néon et installateur NSIS</strong>
-                      <p data-i18n="history.v120.f7.desc">Nouveaux logos ClipForge, page d’accueil et écran final personnalisés, en-tête et raccourcis, langue de l’installateur calée sur Windows.</p>
-                    </div>
-                  </li>
-                </ul>
-              </div>
-            </article>
-
-            <article class="release-card" data-release="1.1.0">
-              <aside class="release-meta">
-                <span class="release-version">1.1.0</span>
-                <span class="release-date" data-i18n="history.v110.date">15 décembre 2026</span>
-                <span class="release-pill is-first" data-i18n="history.badge.first">Première version publique</span>
-                <a class="release-link" href="https://github.com/perrierilan2011-collab/clipforge/releases/tag/v1.1.0" target="_blank" rel="noopener">
-                  <span data-i18n="history.releaseLink">Notes de version</span>
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
-                </a>
-              </aside>
-              <div class="release-body">
-                <header class="release-head">
-                  <div class="release-chips">
-                    <span class="release-tag" data-i18n="history.v110.tag">Les débuts</span>
-                  </div>
-                  <h3 data-i18n="history.v110.title">ClipForge voit le jour</h3>
-                  <p data-i18n="history.v110.lead">La première version publique transforme déjà une longue vidéo en clips sous-titrés, avec montage intégré, analyse IA locale et interface bilingue.</p>
-                </header>
-                <ul class="release-features">
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v110.f1.title">Éditeur de clip intégré</strong>
-                      <p data-i18n="history.v110.f1.desc">Découpe au dixième de seconde, cadrage automatique ou manuel, zoom et panoramique avec aperçu rendu.</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v110.f2.title">10 styles de sous-titres</strong>
-                      <p data-i18n="history.v110.f2.desc">Minimaliste, TikTok, Gaming, Podcast, Cinématique, Professionnel, Karaoké, Néon, Bulle et Vlog, personnalisables et fidèles au rendu.</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v110.f3.title">Hooks plus pertinents</strong>
-                      <p data-i18n="history.v110.f3.desc">Filtrage des formules creuses, score de concrétude et déduplication pour des accroches qui captent vraiment.</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v110.f4.title">Estimations avant rendu</strong>
-                      <p data-i18n="history.v110.f4.desc">Temps estimé selon la source, les clips et le matériel, puis temps restant recalculé en direct.</p>
-                    </div>
-                  </li>
-                  <li class="release-feature">
-                    <span class="release-feature-marker" aria-hidden="true"></span>
-                    <div>
-                      <strong data-i18n="history.v110.f5.title">Interface simplifiée et site bilingue</strong>
-                      <p data-i18n="history.v110.f5.desc">Nouveau logo, navigation épurée, interface FR/EN, file d’attente, arrière-plan et site de téléchargement bilingue.</p>
-                    </div>
-                  </li>
-                </ul>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="section section-alt playground" id="playground">
-        <div class="wrap">
-          <div class="section-head reveal">
-            <span class="eyebrow" data-i18n="play.eyebrow">Micro-interactions</span>
-            <h2 data-i18n="play.title">Une interface qui répond au doigt et à l’œil.</h2>
-            <p data-i18n="play.lead">Les mêmes animations premium que dans l’application, à tester directement sur cette page : toggles élastiques, onglets en cascade, menus ancrés, skeletons, export progressif et suppression à maintenir.</p>
-          </div>
-
-          <div class="playground-grid">
-            <article class="demo-card reveal">
-              <div class="demo-copy">
-                <h3 data-i18n="play.toggles.title">Toggles « splash &amp; stretch »</h3>
-                <p data-i18n="play.toggles.desc">Le bouton s’étire sous le doigt et une onde de couleur se propage au changement d’état.</p>
-              </div>
-              <div class="demo-stage toggle-demo">
-                <div class="toggle-row">
-                  <span class="toggle-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1" /><circle cx="12" cy="12" r="3.2" /></svg></span>
-                  <span class="toggle-label"><strong data-i18n="play.toggles.label1">Sous-titres IA</strong><small data-i18n="play.toggles.hint1">Style généré pour chaque vidéo</small></span>
-                  <button type="button" class="switch is-on" data-toggle aria-pressed="true" aria-label="Sous-titres IA"><span class="switch-knob"></span></button>
-                </div>
-                <div class="toggle-row">
-                  <span class="toggle-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.3" /><circle cx="18" cy="6" r="2.3" /><circle cx="18" cy="18" r="2.3" /><path d="m8.1 10.9 7.8-3.8M8.1 13.1l7.8 3.8" /></svg></span>
-                  <span class="toggle-label"><strong data-i18n="play.toggles.label2">Publication auto</strong><small data-i18n="play.toggles.hint2">Envoi sur les réseaux connectés</small></span>
-                  <button type="button" class="switch" data-toggle aria-pressed="false" aria-label="Publication auto"><span class="switch-knob"></span></button>
-                </div>
-                <div class="toggle-row">
-                  <span class="toggle-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M8 4v6m8 4v6" /></svg></span>
-                  <span class="toggle-label"><strong data-i18n="play.toggles.label3">Mode cinéma</strong><small data-i18n="play.toggles.hint3">Transitions fondues et grain léger</small></span>
-                  <button type="button" class="switch" data-toggle aria-pressed="false" aria-label="Mode cinéma"><span class="switch-knob"></span></button>
-                </div>
-              </div>
-            </article>
-
-            <article class="demo-card reveal" data-reveal-delay="70">
-              <div class="demo-copy">
-                <h3 data-i18n="play.tabs.title">Onglets en cascade</h3>
-                <p data-i18n="play.tabs.desc">Chaque onglet entre avec son propre décalage et le contenu se dépose ligne par ligne.</p>
-              </div>
-              <div class="demo-stage">
-                <div class="play-tabs" role="tablist">
-                  <button type="button" class="play-tab is-active" data-play-tab="preview" role="tab" aria-selected="true" data-i18n="play.tabs.one">Aperçu</button>
-                  <button type="button" class="play-tab" data-play-tab="captions" role="tab" aria-selected="false" data-i18n="play.tabs.two">Sous-titres</button>
-                  <button type="button" class="play-tab" data-play-tab="studio" role="tab" aria-selected="false" data-i18n="play.tabs.three">Studio</button>
-                </div>
-                <div class="play-panels">
-                  <div class="play-panel is-active" data-play-panel="preview">
-                    <div class="cascade-row"><span class="row-avatar"></span><span class="row-main"><strong data-i18n="play.tabs.p1">Le hook qui change tout</strong><small>00:12 → 00:41 · 29 s</small></span><span class="row-badge">92</span></div>
-                    <div class="cascade-row"><span class="row-avatar is-b"></span><span class="row-main"><strong data-i18n="play.tabs.p2">3 erreurs à éviter</strong><small>02:18 → 02:49 · 31 s</small></span><span class="row-badge is-mid">78</span></div>
-                    <div class="cascade-row"><span class="row-avatar is-c"></span><span class="row-main"><strong data-i18n="play.tabs.p3">La méthode complète</strong><small>05:04 → 05:38 · 34 s</small></span><span class="row-badge">85</span></div>
-                  </div>
-                  <div class="play-panel" data-play-panel="captions">
-                    <div class="cascade-row"><span class="row-avatar is-b"></span><span class="row-main"><strong data-i18n="play.tabs.c1">franchement cette astuce change tout</strong><small>00:00.20 → 00:01.85</small></span><span class="row-edit" data-i18n="play.tabs.edited">modifié</span></div>
-                    <div class="cascade-row"><span class="row-avatar is-c"></span><span class="row-main"><strong data-i18n="play.tabs.c2">et personne n’en parle jamais</strong><small>00:02.10 → 00:04.05</small></span></div>
-                    <div class="cascade-row"><span class="row-avatar"></span><span class="row-main"><strong data-i18n="play.tabs.c3">essaie ça dès aujourd’hui</strong><small>00:04.35 → 00:06.20</small></span></div>
-                  </div>
-                  <div class="play-panel" data-play-panel="studio">
-                    <div class="cascade-row"><span class="row-avatar is-c"></span><span class="row-main"><strong data-i18n="play.tabs.s1">Split-screen vertical</strong><small data-i18n="play.tabs.s1meta">Gauche en haut · droite en bas</small></span><span class="row-edit" data-i18n="play.tabs.on">actif</span></div>
-                    <div class="cascade-row"><span class="row-avatar"></span><span class="row-main"><strong data-i18n="play.tabs.s2">Zoom progressif ×1.24</strong><small data-i18n="play.tabs.s2meta">Coupe à 00:14.2</small></span></div>
-                    <div class="cascade-row"><span class="row-avatar is-b"></span><span class="row-main"><strong data-i18n="play.tabs.s3">Étalonnage chaleureux</strong><small data-i18n="play.tabs.s3meta">Température +12 %</small></span></div>
-                  </div>
-                </div>
-              </div>
-            </article>
-
-            <article class="demo-card reveal" data-reveal-delay="70">
-              <div class="demo-copy">
-                <h3 data-i18n="play.menu.title">Menus sortant du bouton</h3>
-                <p data-i18n="play.menu.desc">Le menu jaillit depuis le bouton cliqué, avec une origine calculée sur sa position exacte.</p>
-              </div>
-              <div class="demo-stage menu-demo">
-                <div class="popover-anchor">
-                  <button type="button" class="btn btn-ghost btn-sm popover-trigger" data-popover-btn="style-menu" aria-haspopup="menu" aria-expanded="false">
-                    <span data-i18n="play.menu.button">Choisir un style</span>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-                  </button>
-                  <div class="menu-pop menu-pop-left" id="style-menu" data-popover role="menu" hidden>
-                    <button type="button" role="menuitem" data-style-option="impact">
-                      <span class="style-swatch is-impact"></span>
-                      <span><strong data-i18n="play.menu.opt1">Impact néon</strong><small data-i18n="play.menu.opt1Desc">Gras, contrasté, animé</small></span>
-                    </button>
-                    <button type="button" role="menuitem" data-style-option="podcast">
-                      <span class="style-swatch is-podcast"></span>
-                      <span><strong data-i18n="play.menu.opt2">Podcast sobre</strong><small data-i18n="play.menu.opt2Desc">Bandeau sombre, lisible</small></span>
-                    </button>
-                    <button type="button" role="menuitem" data-style-option="karaoke">
-                      <span class="style-swatch is-karaoke"></span>
-                      <span><strong data-i18n="play.menu.opt3">Karaoké dynamique</strong><small data-i18n="play.menu.opt3Desc">Mot prononcé surligné</small></span>
-                    </button>
-                  </div>
-                </div>
-                <div class="style-demo-stage is-impact" data-style-demo>
-                  <span class="style-demo-caption"><span data-i18n="play.menu.sample1">Chaque</span> <b data-i18n="play.menu.sample2">mot</b> <span data-i18n="play.menu.sample3">compte.</span></span>
-                </div>
-              </div>
-            </article>
-
-            <article class="demo-card reveal">
-              <div class="demo-copy">
-                <h3 data-i18n="play.export.title">Bouton → barre de pourcentage → bouton</h3>
-                <p data-i18n="play.export.desc">L’export se transforme en barre de progression, puis revient en bouton validé.</p>
-              </div>
-              <div class="demo-stage export-demo">
-                <div class="export-mock-row">
-                  <span class="export-mock-thumb"></span>
-                  <span class="export-mock-info"><strong data-i18n="play.export.file">clip-hook-final.mp4</strong><small>1080 × 1920 · 29 s · 24,8 Mo</small></span>
-                </div>
-                <button type="button" class="btn btn-primary export-demo-btn" data-export-demo>
-                  <span class="download-state download-state-idle">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" /></svg>
-                    <span data-i18n="play.export.button">Exporter le clip</span>
-                  </span>
-                  <span class="download-state download-state-running" aria-hidden="true">
-                    <span class="download-track"><i class="download-fill"></i></span>
-                    <span class="download-pct">0 %</span>
-                  </span>
-                  <span class="download-state download-state-done" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7" /></svg>
-                    <span data-i18n="download.done">Téléchargement lancé</span>
-                  </span>
-                </button>
-              </div>
-            </article>
-
-            <article class="demo-card reveal" data-reveal-delay="70">
-              <div class="demo-copy">
-                <h3 data-i18n="play.skeleton.title">Skeletons de chargement</h3>
-                <p data-i18n="play.skeleton.desc">Le contenu laisse place à des blocs scintillants le temps du chargement, puis revient en fondu.</p>
-              </div>
-              <div class="demo-stage skeleton-demo-wrap">
-                <div class="skeleton-demo" data-skeleton-demo>
-                  <div class="skeleton-layer" aria-hidden="true">
-                    <span class="sk sk-thumb"></span>
-                    <div class="sk-lines">
-                      <span class="sk sk-line w70"></span>
-                      <span class="sk sk-line w45"></span>
-                      <span class="sk sk-line w60"></span>
-                    </div>
-                  </div>
-                  <div class="skeleton-content">
-                    <span class="mock-clip-thumb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 7 8 5-8 5V7Z" /></svg></span>
-                    <div class="skeleton-meta">
-                      <strong data-i18n="play.skeleton.itemTitle">Le hook qui change tout</strong>
-                      <small data-i18n="play.skeleton.itemMeta">29 s · 9:16 · sous-titres IA</small>
-                    </div>
-                    <span class="skeleton-ready"><i></i><span data-i18n="play.skeleton.ready">Prêt</span></span>
-                  </div>
-                </div>
-                <button type="button" class="btn btn-ghost btn-sm" data-skeleton-load>
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6" /></svg>
-                  <span data-i18n="play.skeleton.reload">Recharger l’aperçu</span>
-                </button>
-              </div>
-            </article>
-
-            <article class="demo-card reveal" data-reveal-delay="70">
-              <div class="demo-copy">
-                <h3 data-i18n="play.hold.title">Hold-to-delete</h3>
-                <p data-i18n="play.hold.desc">Pas de suppression accidentelle : maintenez le bouton enfoncé jusqu’à la fin de la jauge.</p>
-              </div>
-              <div class="demo-stage hold-demo" data-hold-demo>
-                <div class="hold-item" data-hold-item>
-                  <span class="hold-item-thumb"></span>
-                  <span class="hold-item-info">
-                    <strong data-i18n="play.hold.itemTitle">Clip · « Le hook qui change tout »</strong>
-                    <small data-i18n="play.hold.itemMeta">29 s · prêt à publier</small>
-                  </span>
-                  <button
-                    type="button"
-                    class="hold-btn"
-                    data-hold-delete
-                    data-hold-ms="900"
-                    aria-label="Maintenir pour supprimer"
-                  >
-                    <span class="hold-fill" aria-hidden="true"></span>
-                    <span class="hold-label">
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2m-8 0 1 12h8l1-12" /></svg>
-                      <span data-i18n="play.hold.action">Maintenir</span>
-                    </span>
-                  </button>
-                </div>
-                <div class="hold-deleted" data-hold-deleted hidden>
-                  <span class="hold-deleted-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" /></svg></span>
-                  <span data-i18n="play.hold.deleted">Clip supprimé</span>
-                  <button type="button" class="btn btn-ghost btn-sm" data-hold-restore data-i18n="play.hold.restore">Restaurer le clip</button>
-                </div>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" id="features">
-        <div class="wrap">
-          <div class="section-head reveal">
-            <span class="eyebrow" data-i18n="features.eyebrow">Fonctionnalités</span>
-            <h2 data-i18n="features.title">Tout ce qu’il faut pour publier plus vite</h2>
-            <p data-i18n="features.lead">Un seul outil, pensé pour les créateurs qui veulent des clips propres et publiés sans passer par cinq logiciels.</p>
-          </div>
-
-          <div class="feature-grid">
-            <article class="feature reveal">
-              <span class="feature-icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.8 3 8.4 7 10 4-1.6 7-5.2 7-10V6l-7-3Z" /><path d="m9 12 2 2 4-4" /></svg>
-              </span>
-              <h3 data-i18n="feature.local.title">100 % local et privé</h3>
-              <p data-i18n="feature.local.desc">Transcription, analyse et rendu tournent sur votre PC. Aucune vidéo n’est envoyée sur un serveur.</p>
-            </article>
-
-            <article class="feature reveal" data-reveal-delay="40">
-              <span class="feature-icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1" /><circle cx="12" cy="12" r="3.2" /></svg>
-              </span>
-              <h3 data-i18n="feature.aisubs.title">Sous-titres générés par IA</h3>
-              <p data-i18n="feature.aisubs.desc">L’IA locale analyse le ton de la vidéo et compose un style unique : police, taille, couleurs, contour, bandeau, mots par ligne et animation. Le contraste est vérifié, et un repli local prend le relais si Ollama n’est pas disponible.</p>
-            </article>
-
-            <article class="feature reveal" data-reveal-delay="80">
-              <span class="feature-icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M7 15h4M7 11h10M7 8h6" /></svg>
-              </span>
-              <h3 data-i18n="feature.captions.title">Sous-titres éditables dans le Studio</h3>
-              <p data-i18n="feature.captions.desc">Toutes les répliques du clip sont listées avec leurs timings. Corrigez un mot, déplacez une plage, prévisualisez puis enregistrez : ClipForge re-rend le clip avec vos corrections et réapplique votre montage.</p>
-            </article>
-
-            <article class="feature reveal">
-              <span class="feature-icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M8 4v6m8 4v6" /><circle cx="8" cy="14" r="2.4" /><circle cx="16" cy="8" r="2.4" /></svg>
-              </span>
-              <h3 data-i18n="feature.studio.title">Studio de montage complet</h3>
-              <p data-i18n="feature.studio.desc">Découpez, réordonnez, changez la vitesse, zoomez par segment, ajoutez transitions, températures, grain, barre de progression, textes animés et musique manuelle. Le rendu s’applique directement au clip, sans jamais modifier l’original.</p>
-            </article>
-
-            <article class="feature reveal" data-reveal-delay="40">
-              <span class="feature-icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5h16v2M12 5v14M8 19h8" /></svg>
-              </span>
-              <h3 data-i18n="feature.fonts.title">2 000+ polices installables</h3>
-              <p data-i18n="feature.fonts.desc">Parcourez le catalogue Google Fonts depuis le site, sélectionnez vos polices et installez-les en un clic dans ClipForge. Elles restent disponibles hors ligne pour vos sous-titres et vos titres.</p>
-            </article>
-
-            <article class="feature reveal" data-reveal-delay="80">
-              <span class="feature-icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M7 15h4M7 11h10M7 8h6" /></svg>
-              </span>
-              <h3 data-i18n="feature.subs.title">18 styles de sous-titres + IA</h3>
-              <p data-i18n="feature.subs.desc">Minimaliste, TikTok, Gaming, Podcast, Netflix, Impact, Mono tech, Luxe, Brutal. Choisissez la police avec aperçu direct, créez vos propres presets en nombre illimité ou laissez l’IA générer un style sur mesure.</p>
-            </article>
-
-            <article class="feature reveal">
-              <span class="feature-icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1" /><circle cx="12" cy="12" r="3.2" /></svg>
-              </span>
-              <h3 data-i18n="feature.edit.title">Hooks IA, montage pro et passages compacts</h3>
-              <p data-i18n="feature.edit.desc">L’IA trouve d’abord les hooks qui accrochent, puis planifie le montage : rythme, coupes avec zoom progressif, transitions fondues ou flash, et split-screen vertical quand tout doit rester visible. Les passages s’affichent en cartes compactes et s’ouvrent dans une grande modale de détail.</p>
-            </article>
-
-            <article class="feature reveal" data-reveal-delay="40">
-              <span class="feature-icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" /><path d="M3 8h4M17 8h4" /></svg>
-              </span>
-              <h3 data-i18n="feature.installer.title">Installateur sur mesure</h3>
-              <p data-i18n="feature.installer.desc">Une page d’accueil obsidian &amp; ember, un logo transparent et un panneau latéral retravaillé. Choisissez votre profil d’usage et la qualité maximale (720p, 1080p ou original) avec la taille que cela prend.</p>
-            </article>
-
-            <article class="feature reveal" data-reveal-delay="80">
-              <span class="feature-icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z" /><path d="M9 8h6M9 12h6M9 16h4" /></svg>
-              </span>
-              <h3 data-i18n="feature.queue.title">File d’attente et arrière-plan</h3>
-              <p data-i18n="feature.queue.desc">Lancez plusieurs projets, mettez en pause, reprenez. ClipForge continue même fenêtre fermée et vous notifie.</p>
-            </article>
-
-            <article class="feature reveal">
-              <span class="feature-icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.3" /><circle cx="18" cy="6" r="2.3" /><circle cx="18" cy="18" r="2.3" /><path d="m8.1 10.9 7.8-3.8M8.1 13.1l7.8 3.8" /></svg>
-              </span>
-              <h3 data-i18n="feature.social.title">Publication automatique multi-réseaux</h3>
-              <p data-i18n="feature.social.desc">YouTube, TikTok, Instagram, Facebook, X, Threads, LinkedIn, Discord, Telegram ou webhook universel. Chaque nouveau clip part sur les comptes choisis, avec le délai que vous définissez.</p>
-            </article>
-
-            <article class="feature reveal" data-reveal-delay="40">
-              <span class="feature-icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /><circle cx="12" cy="13" r="2" /><path d="M8.5 17c.6-1.2 1.9-2 3.5-2s2.9.8 3.5 2" /></svg>
-              </span>
-              <h3 data-i18n="feature.accounts.title">Comptes et dossiers illimités</h3>
-              <p data-i18n="feature.accounts.desc">Ajoutez autant de comptes et de dossiers que nécessaire. Un dossier relie des comptes à un projet : tous les clips terminés partent automatiquement sur ses réseaux.</p>
-            </article>
-
-            <article class="feature reveal" data-reveal-delay="80">
-              <span class="feature-icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z" /><path d="M8 9h8M8 13h5" /><path d="m14 17 3-3 3 3" /></svg>
-              </span>
-              <h3 data-i18n="feature.organize.title">Projets nommés et organisés</h3>
-              <p data-i18n="feature.organize.desc">Choisissez le nom du projet dès la création, associez-lui un dossier de publication et retrouvez chaque clip au bon endroit, sans repasser par les réglages.</p>
-            </article>
-
-            <article class="feature reveal">
-              <span class="feature-icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M8 4v6m8 4v6" /><path d="M3 21 21 3" /></svg>
-              </span>
-              <h3 data-i18n="feature.ai.title">Gestion IA simplifiée</h3>
-              <p data-i18n="feature.ai.desc">Supprimez n’importe quel modèle Whisper ou Ollama inutilisé en un clic, ou nettoyez d’un coup tous les modèles qui ne servent pas à vos réglages pour libérer de l’espace disque.</p>
-            </article>
-
-            <article class="feature reveal" data-reveal-delay="40">
-              <span class="feature-icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3 2" /></svg>
-              </span>
-              <h3 data-i18n="feature.eta.title">Temps restant fiable</h3>
-              <p data-i18n="feature.eta.desc">Estimation avant rendu selon la source, le nombre de clips et votre matériel, puis temps restant ajusté en direct.</p>
-            </article>
-
-            <article class="feature reveal" data-reveal-delay="80">
-              <span class="feature-icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" /><circle cx="12" cy="12" r="9" /></svg>
-              </span>
-              <h3 data-i18n="feature.motion.title">Interface premium animée</h3>
-              <p data-i18n="feature.motion.desc">Toggles élastiques, onglets en cascade, menus ancrés au clic, skeletons, export progressif, suppression à maintenir et bulle réactive au défilement : chaque écran de l’app et du site respire la même fluidité.</p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="section section-alt" id="workflow">
-        <div class="wrap">
-          <div class="section-head reveal">
-            <span class="eyebrow" data-i18n="workflow.eyebrow">Utilisation</span>
-            <h2 data-i18n="workflow.title">De la vidéo au clip en quatre étapes</h2>
-            <p data-i18n="workflow.lead">Comptez quelques minutes pour une vidéo de 20 minutes sur un PC récent.</p>
-          </div>
-
-          <ol class="steps">
-            <li class="step reveal">
-              <span class="step-num">1</span>
-              <h3 data-i18n="workflow.step1.title">Importez la source</h3>
-              <p data-i18n="workflow.step1.desc">Choisissez un fichier MP4, MOV, MKV, WebM ou AVI, ou collez un lien YouTube que vous êtes autorisé à utiliser.</p>
-            </li>
-            <li class="step reveal" data-reveal-delay="70">
-              <span class="step-num">2</span>
-              <h3 data-i18n="workflow.step2.title">Réglez la génération</h3>
-              <p data-i18n="workflow.step2.desc">Nombre de clips, durée, format 9:16 / 16:9 / 1:1, qualité, style de sous-titres (ou style IA) et suivi du visage.</p>
-            </li>
-            <li class="step reveal" data-reveal-delay="140">
-              <span class="step-num">3</span>
-              <h3 data-i18n="workflow.step3.title">Vérifiez, corrigez et montez</h3>
-              <p data-i18n="workflow.step3.desc">Ouvrez un passage compact pour ajuster hook, description, hashtags et montage IA. Dans le Studio, corrigez vos sous-titres et enregistrez le re-rendu, puis poussez le montage : coupes, vitesse, zooms, transitions, textes animés, étalonnage et grain.</p>
-            </li>
-            <li class="step reveal" data-reveal-delay="210">
-              <span class="step-num">4</span>
-              <h3 data-i18n="workflow.step4.title">Exportez et publiez</h3>
-              <p data-i18n="workflow.step4.desc">Les MP4 finaux et les miniatures sont prêts. Associez le projet à un dossier : ClipForge publie chaque clip sur les comptes connectés, avec un délai configurable entre deux envois.</p>
-            </li>
-          </ol>
-        </div>
-      </section>
-
-      <section class="section" id="fonts">
-        <div class="wrap fonts-promo">
-          <div class="fonts-promo-copy reveal">
-            <span class="eyebrow" data-i18n="fontsPromo.eyebrow">Polices</span>
-            <h2 data-i18n="fontsPromo.title">2 014 polices Google Fonts, installées en un clic</h2>
-            <p class="section-copy" data-i18n="fontsPromo.lead">
-              Parcourez le catalogue complet avec aperçu réel, filtrez par catégorie, sélectionnez les polices qui vous plaisent puis cliquez sur Installer : ClipForge s’ouvre et télécharge tout en arrière-plan. Les polices sont stockées localement et restent utilisables hors ligne, y compris pour les styles générés par IA.
-            </p>
-            <div class="fonts-promo-actions">
-              <a class="btn btn-primary" href="fonts.html" data-i18n="fontsPromo.cta">Explorer le catalogue de polices</a>
-              <a class="btn btn-ghost" href="fonts.html#groups" data-i18n="fontsPromo.groups">Installer un groupe entier</a>
-            </div>
-          </div>
-          <div class="fonts-promo-stats reveal" data-reveal-delay="100">
-            <div class="font-specimen" aria-hidden="true">
-              <span class="specimen-a">Aa</span>
-              <span class="specimen-text">Anton · Bebas · Montserrat · Playfair</span>
-            </div>
-            <div class="fonts-promo-stat">
-              <strong data-count-to="2014">2 014</strong>
-              <span data-i18n="fontsPromo.stat1">familles disponibles</span>
-            </div>
-            <div class="fonts-promo-stat">
-              <strong>5</strong>
-              <span data-i18n="fontsPromo.stat2">catégories : Sans Serif, Serif, Display, Manuscrite, Monospace</span>
-            </div>
-            <div class="fonts-promo-stat">
-              <strong>912 Mo</strong>
-              <span data-i18n="fontsPromo.stat3">pour le catalogue complet, à la carte sinon</span>
-            </div>
-            <div class="fonts-promo-stat">
-              <strong><span data-count-to="100">100</span> %</strong>
-              <span data-i18n="fontsPromo.stat4">hors ligne dans ClipForge, sous-titres et studio</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="section section-alt" id="install">
-        <div class="wrap install-grid">
-          <div class="reveal">
-            <span class="eyebrow" data-i18n="install.eyebrow">Installation</span>
-            <h2 data-i18n="install.title">Installer ClipForge sur Windows</h2>
-            <p class="section-copy" data-i18n="install.lead">L’installateur 1.6 a été entièrement habillé aux couleurs de ClipForge : page d’accueil obsidian &amp; ember, logo transparent et panneau latéral retravaillé. Il demande votre profil d’usage ainsi que la qualité maximale souhaitée, avec la taille que cela prend.</p>
-
-            <ol class="install-steps">
-              <li>
-                <strong data-i18n="install.step1.title">Téléchargez l’installateur</strong>
-                <span data-i18n="install.step1.desc">Fichier ClipForge-Setup-1.6.0.exe, environ 120 Mo.</span>
-              </li>
-              <li>
-                <strong data-i18n="install.step2.title">Choisissez votre usage et votre qualité</strong>
-                <span data-i18n="install.step2.desc">Dans l’installateur personnalisé, sélectionnez votre profil (équilibré, rapide, qualité maximale ou sans analyse IA) et la qualité maximale des clips : 720p, 1080p ou original, avec la taille que cela prend.</span>
-              </li>
-              <li>
-                <strong data-i18n="install.step3.title">Laissez l’assistant installer les composants</strong>
-                <span data-i18n="install.step3.desc">Au premier lancement, l’assistant reprend vos choix et télécharge exactement les composants et modèles nécessaires : FFmpeg, yt-dlp, Python, faster-whisper et, selon votre profil, Ollama. Tout reste modifiable dans les paramètres.</span>
-              </li>
-              <li>
-                <strong data-i18n="install.step4.title">Importez votre première vidéo</strong>
-                <span data-i18n="install.step4.desc">ClipForge est prêt. Vous pouvez fermer la fenêtre pendant un rendu : il continue en arrière-plan.</span>
-              </li>
-            </ol>
-          </div>
-
-          <aside class="install-side reveal" data-reveal-delay="120">
-            <div class="installer-preview" aria-hidden="true">
-              <div class="installer-preview-side">
-                <img src="assets/icon-128.png" alt="" width="52" height="52" />
-                <strong>ClipForge</strong>
-                <small>1.6.0 · Installation</small>
-                <div class="installer-preview-lines"><span></span><span></span><span class="is-short"></span></div>
-                <div class="installer-preview-glow"></div>
-              </div>
-              <div class="installer-preview-main">
-                <span class="installer-preview-kicker" data-i18n="install.preview.kicker">Bienvenue</span>
-                <h3 data-i18n="install.preview.title">Installons ClipForge ensemble.</h3>
-                <p data-i18n="install.preview.desc">Votre profil d’usage et la qualité maximale se choisissent ici, puis restent modifiables dans l’application.</p>
-                <div class="installer-preview-options" aria-hidden="true">
-                  <span class="is-on"><i></i><b data-i18n="install.preview.opt1">Équilibré</b><small data-i18n="install.preview.opt1Desc">Whisper Small + Qwen 2.5 3B</small></span>
-                  <span><i></i><b data-i18n="install.preview.opt2">Qualité maximale</b><small data-i18n="install.preview.opt2Desc">Whisper Large v3 + Mistral 7B</small></span>
-                  <span><i></i><b data-i18n="install.preview.opt3">Rapide</b><small data-i18n="install.preview.opt3Desc">Whisper Base</small></span>
-                </div>
-                <div class="installer-preview-footer">
-                  <span class="installer-preview-step">1 / 4</span>
-                  <span class="installer-preview-next" data-i18n="install.preview.next">Continuer</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="install-card">
-              <div class="install-card-head">
-                <img src="assets/icon-128.png" alt="" width="48" height="48" />
-                <div>
-                  <h3 data-i18n="install.card.title">ClipForge 1.6.0</h3>
-                  <p data-i18n="install.card.desc">Windows 10 ou 11 · 64 bits · environ 120 Mo · gratuit</p>
-                </div>
-              </div>
-              <a
-                class="btn btn-primary btn-block download-morph"
-                href="https://github.com/perrierilan2011-collab/clipforge/releases/latest/download/ClipForge-Setup-1.6.0.exe"
-                data-download-morph
-              >
-                <span class="download-state download-state-idle">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" /></svg>
-                  <span data-i18n="install.card.download">Télécharger le .exe</span>
-                </span>
-                <span class="download-state download-state-running" aria-hidden="true">
-                  <span class="download-track"><i class="download-fill"></i></span>
-                  <span class="download-pct">0 %</span>
-                </span>
-                <span class="download-state download-state-done" aria-hidden="true">
-                  <svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7" /></svg>
-                  <span data-i18n="download.done">Téléchargement lancé</span>
-                </span>
+              <a class="btn btn-ghost btn-lg" href="extension.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v4a2 2 0 1 0 4 0h1v6h-4a2 2 0 1 0 0 4v1H9v-4a2 2 0 1 0-4 0H4V7h5V3z" /></svg>
+                <span data-i18n="home.hero.extension">Découvrir l’extension Chrome</span>
               </a>
-              <a class="btn btn-ghost btn-block" href="fonts.html" data-i18n="install.card.fonts">Catalogue de polices</a>
-              <div class="notice" data-i18n="install.card.smartscreen">
-                L’application n’est pas signée avec un certificat commercial. Windows peut afficher SmartScreen : cliquez sur « Informations complémentaires » puis « Exécuter quand même ».
-              </div>
-              <div class="requirements">
-                <span data-i18n="install.card.req1">Windows 10/11 64 bits</span>
-                <span data-i18n="install.card.req2">8 Go de RAM recommandés</span>
-                <span data-i18n="install.card.req3">Connexion requise au premier lancement</span>
+            </div>
+            <p class="hero-note" data-i18n="home.hero.note">Windows 10 / 11 · Installateur ClipForge sur mesure · Vos fichiers restent sur votre PC.</p>
+            <div class="hero-stats">
+              <div><strong>100 %</strong><span data-i18n="home.stat.local">local et privé</span></div>
+              <div><strong>2 014</strong><span data-i18n="home.stat.fonts">polices installables</span></div>
+              <div><strong>9</strong><span data-i18n="home.stat.networks">réseaux connectables</span></div>
+              <div><strong data-cf-version>v1.6.1</strong><span data-i18n="home.stat.version">dernière version</span></div>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <div class="app-window" aria-hidden="true">
+              <div class="app-window-bar"><i></i><i></i><i></i><span>ClipForge — Studio</span></div>
+              <div class="app-window-body">
+                <div class="aw-side">
+                  <div class="aw-brand"><img src="assets/icon-64.png" alt="" />ClipForge</div>
+                  <div class="aw-nav is-active" data-i18n="home.mock.nav1">Accueil</div>
+                  <div class="aw-nav" data-i18n="home.mock.nav2">Nouveau projet</div>
+                  <div class="aw-nav" data-i18n="home.mock.nav3">Mes projets</div>
+                  <div class="aw-nav" data-i18n="home.mock.nav4">Mes clips</div>
+                  <div class="aw-nav" data-i18n="home.mock.nav5">Sous-titres</div>
+                  <div class="aw-nav" data-i18n="home.mock.nav6">Réseaux sociaux</div>
+                  <div class="aw-nav" data-i18n="home.mock.nav7">Paramètres</div>
+                </div>
+                <div class="aw-main">
+                  <div class="aw-topbar">
+                    <span data-i18n="home.mock.engine">Moteur vidéo · Transcription · Analyse IA · Musique</span>
+                    <span class="aw-pill" data-i18n="home.mock.ready">Services prêts</span>
+                  </div>
+                  <div class="aw-hero">
+                    <small data-i18n="home.mock.hook">Hook détecté · 3 premières secondes</small>
+                    <strong data-i18n="home.mock.headline">« Personne ne vous dira jamais ça sur YouTube… »</strong>
+                    <p data-i18n="home.mock.desc">Montage sobre · punch-ins 1,05 → 1,18 · cadrage active speaker · musique cinématique à 16 % sous la voix.</p>
+                  </div>
+                  <div class="aw-clips">
+                    <div class="aw-clip" data-t="9:16 · 0:31"><span class="aw-badge">9:16</span></div>
+                    <div class="aw-clip" data-t="9:16 · 0:29"><span class="aw-badge">9:16</span></div>
+                    <div class="aw-clip" data-t="9:16 · 0:27"><span class="aw-badge">9:16</span></div>
+                  </div>
+                </div>
               </div>
             </div>
-          </aside>
+            <div class="hero-float f1"><i></i><span data-i18n="home.mock.float1">Montage IA hook-first</span></div>
+            <div class="hero-float f2"><i></i><span data-i18n="home.mock.float2">Compte lié · extension Chrome</span></div>
+          </div>
         </div>
       </section>
 
-      <section class="section" id="faq">
-        <div class="wrap faq-wrap">
+      <section class="section" id="whats-new">
+        <div class="wrap">
           <div class="section-head reveal">
-            <span class="eyebrow" data-i18n="faq.eyebrow">FAQ</span>
-            <h2 data-i18n="faq.title">Questions fréquentes</h2>
+            <span class="kicker" data-i18n="home.new.kicker">Nouveau dans ClipForge 1.6.1</span>
+            <h2 data-i18n="home.new.title">Tout a été pensé pour <em>aller vite</em>, sans bruit inutile.</h2>
+            <p data-i18n="home.new.desc">Un installateur 100 % ClipForge, un montage IA plus sobre, une musique discrète et des comptes reliés à l’extension Chrome.</p>
           </div>
+          <div class="bento">
+            <article class="bento-card span-6 reveal">
+              <span class="card-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H4zM8 20h8M12 16v4" /><path d="M8 9h8M8 12h5" /></svg>
+              </span>
+              <h3 data-i18n="home.new.installer.title">Un installateur à l’image de ClipForge</h3>
+              <p data-i18n="home.new.installer.desc">Interface obsidian/ember entièrement personnalisée, zéro fenêtre Windows par défaut. Choisissez votre profil (Équilibré, Rapide, Qualité maximale, Sans IA) et la qualité d’export, puis laissez faire.</p>
+            </article>
+            <article class="bento-card span-6 reveal">
+              <span class="card-icon blue">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V6M4 18h16" /><path d="m7 14 3-4 3 2 4-6" /></svg>
+              </span>
+              <h3 data-i18n="home.new.ai.title">Montage IA sobre, hook-first</h3>
+              <p data-i18n="home.new.ai.desc">Fini les zooms répétitifs : punch-ins permanents strictement croissants, coupes franches. Le clip démarre sur la phrase qui rend les trois premières secondes captivantes.</p>
+            </article>
+            <article class="bento-card span-4 reveal">
+              <span class="card-icon amber">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" /><circle cx="6.5" cy="18" r="2.5" /><circle cx="16.5" cy="16" r="2.5" /></svg>
+              </span>
+              <h3 data-i18n="home.new.music.title">Musique en retrait</h3>
+              <p data-i18n="home.new.music.desc">Aucune, choisie par Lia ou ambiance par genre (calme, cinématique, entraînante, émotionnelle, lo-fi), toujours mixée bas sous la voix.</p>
+            </article>
+            <article class="bento-card span-4 reveal">
+              <span class="card-icon green">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2" /><path d="M5 20c.6-4 3.3-6 7-6s6.4 2 7 6" /></svg>
+              </span>
+              <h3 data-i18n="home.new.speaker.title">Cadrage active speaker</h3>
+              <p data-i18n="home.new.speaker.desc">La caméra recadre en douceur la personne qui parle, même quand elles sont plusieurs à l’écran. Le sujet reste au centre, en 9:16.</p>
+            </article>
+            <article class="bento-card span-4 reveal">
+              <span class="card-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" /></svg>
+              </span>
+              <h3 data-i18n="home.new.account.title">Comptes et extension Chrome</h3>
+              <p data-i18n="home.new.account.desc">Un compte ClipForge relie l’application, le site et l’extension : cliquez sur un réseau dans l’extension, il arrive dans vos comptes de publication.</p>
+            </article>
+          </div>
+        </div>
+      </section>
 
-          <div class="faq">
-            <details class="reveal">
-              <summary data-i18n="faq.q1">Est-ce que ClipForge est gratuit ?</summary>
-              <p data-i18n="faq.a1">Oui. L’application et ses fonctionnalités sont gratuites. Elle fonctionne avec des outils locaux et une IA locale ; aucun abonnement n’est requis.</p>
-            </details>
-            <details class="reveal">
-              <summary data-i18n="faq.q2">Mes vidéos sont-elles envoyées sur Internet ?</summary>
-              <p data-i18n="faq.a2">Le montage, la transcription et le rendu restent sur votre ordinateur. Une connexion sert à télécharger les composants, les polices ou une vidéo YouTube publique. Si vous activez la publication automatique, seuls les clips finis sont envoyés aux réseaux que vous avez connectés.</p>
-            </details>
-            <details class="reveal">
-              <summary data-i18n="faq.q3">Pourquoi Windows affiche-t-il un avertissement ?</summary>
-              <p data-i18n="faq.a3">L’installateur n’est pas signé par un certificat commercial. SmartScreen peut donc demander une confirmation. Téléchargez uniquement le fichier depuis cette page officielle.</p>
-            </details>
-            <details class="reveal">
-              <summary data-i18n="faq.q4">Ollama est-il obligatoire ?</summary>
-              <p data-i18n="faq.a4">Non. Sans Ollama, ClipForge utilise une analyse locale par heuristiques. Avec Ollama, la sélection des passages, la génération des hooks et le style de sous-titres IA sont plus fins. Vous pouvez supprimer un modèle inutilisé à tout moment depuis Réglages → IA.</p>
-            </details>
-            <details class="reveal">
-              <summary data-i18n="faq.q5">Comment fonctionne le studio de montage ?</summary>
-              <p data-i18n="faq.a5">Dans chaque clip, l’onglet Montage permet de couper, réordonner, changer la vitesse, zoomer chaque segment, ajouter des transitions (coupe, fondu, flash), des textes animés, des réglages d’image (température, grain, filtres, barre de progression), le tout en plein cadre ou en split-screen vertical. Le panneau Sous-titres liste chaque réplique pour corriger le texte ou les timings et re-rendre le clip en conservant votre montage. L’IA ne rajoute jamais de musique : vous seul pouvez en ajouter une manuellement dans le Studio.</p>
-            </details>
-            <details class="reveal">
-              <summary data-i18n="faq.q6">Comment installer des polices dans ClipForge ?</summary>
-              <p data-i18n="faq.a6">Ouvrez la page Polices du site, sélectionnez une ou plusieurs polices (ou un groupe entier comme le Top 100), puis cliquez sur Installer : ClipForge s’ouvre et télécharge les polices en arrière-plan. Vous pouvez aussi copier le lien et l’utiliser depuis Réglages → Polices → Importer depuis le presse-papiers.</p>
-            </details>
-            <details class="reveal">
-              <summary data-i18n="faq.q7">Puis-je supprimer les modèles IA que je n’utilise pas ?</summary>
-              <p data-i18n="faq.a7">Oui. Dans Réglages → IA, chaque modèle Whisper ou Ollama installé et non actif dispose d’une icône corbeille, et un bouton nettoie d’un coup tous les modèles inutilisés pour libérer de l’espace disque. Le modèle actif est protégé.</p>
-            </details>
-            <details class="reveal">
-              <summary data-i18n="faq.q8">Que choisir dans l’installateur : profil et qualité maximale ?</summary>
-              <p data-i18n="faq.a8">Le profil Équilibré (Whisper Small + Qwen 2.5 3B) convient à la plupart des PC récents. Choisissez Rapide pour une machine modeste, Qualité maximale (Whisper Large v3 + Mistral 7B) pour les grosses configurations, ou Sans analyse IA pour ne télécharger que Whisper Small. La qualité 1080p est recommandée ; 720p produit des fichiers plus légers et Original conserve la résolution de la source.</p>
-            </details>
-            <details class="reveal">
-              <summary data-i18n="faq.q9">Où sont enregistrés les clips ?</summary>
-              <p data-i18n="faq.a9">Par défaut dans %APPDATA%\\ClipForge\\clips. Le dossier est modifiable dans Paramètres → Stockage &amp; export. Les projets restent dans %APPDATA%\\ClipForge.</p>
-            </details>
-            <details class="reveal">
-              <summary data-i18n="faq.q10">Existe-t-il une version macOS ou Linux ?</summary>
-              <p data-i18n="faq.a10">La version actuelle est conçue pour Windows. Aucun installateur macOS ou Linux n’est proposé pour le moment.</p>
-            </details>
-            <details class="reveal">
-              <summary data-i18n="faq.q11">Puis-je utiliser une vidéo YouTube ?</summary>
-              <p data-i18n="faq.a11">Uniquement si vous êtes l’auteur de la vidéo ou si vous disposez des droits nécessaires. ClipForge n’accède qu’aux contenus publics et ne contourne aucune protection.</p>
-            </details>
-            <details class="reveal">
-              <summary data-i18n="faq.q12">Comment fonctionne la publication automatique ?</summary>
-              <p data-i18n="faq.a12">Connectez vos comptes depuis l’onglet Réseaux sociaux, créez un dossier avec les comptes voulus, puis associez ce dossier à un projet. Chaque clip terminé est planifié vers les réseaux du dossier en respectant le délai configuré. Les identifiants sont chiffrés localement avec le coffre-fort Windows et ne sont jamais renvoyés à l’interface.</p>
-            </details>
-            <details class="reveal">
-              <summary data-i18n="faq.q13">Comment fonctionne le style de sous-titres généré par IA ?</summary>
-              <p data-i18n="faq.a13">Lorsque l’IA locale est active, ClipForge envoie le titre et un extrait de transcription à Ollama, qui propose une police, des couleurs, un contour, une position, un rythme et une animation. Le style est vérifié automatiquement pour garantir un contraste lisible. Si Ollama est désactivé ou indisponible, un style local adapté au ton de la vidéo est créé instantanément.</p>
-            </details>
-            <details class="reveal">
-              <summary data-i18n="faq.q14">Puis-je corriger les sous-titres d’un clip déjà rendu ?</summary>
-              <p data-i18n="faq.a14">Oui. Ouvrez le clip, onglet Studio → Sous-titres : chaque réplique est listée avec son texte et ses timings. Corrigez ce que vous voulez puis cliquez sur « Enregistrer et re-rendre ». Le clip est recalculé depuis la source avec vos sous-titres et votre montage en cours est réappliqué.</p>
-            </details>
+      <section class="section section-alt" id="explore">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <span class="kicker" data-i18n="home.explore.kicker">Explorer ClipForge</span>
+            <h2 data-i18n="home.explore.title">Chaque partie a <em>sa propre page</em>.</h2>
+            <p data-i18n="home.explore.desc">Des pages claires, dédiées et bilingues, pour trouver l’essentiel en quelques secondes.</p>
+          </div>
+          <div class="explore-grid">
+            <a class="explore-card reveal" href="extension.html">
+              <span class="card-tag">Chrome</span>
+              <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v4a2 2 0 1 0 4 0h1v6h-4a2 2 0 1 0 0 4v1H9v-4a2 2 0 1 0-4 0H4V7h5V3z" /></svg></span>
+              <h3 data-i18n="home.explore.extension.title">Extension Chrome</h3>
+              <p data-i18n="home.explore.extension.desc">Installez l’extension en deux minutes et connectez vos réseaux d’un clic, guidé pas à pas.</p>
+              <span class="text-link"><span data-i18n="common.discover">Découvrir</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></span>
+            </a>
+            <a class="explore-card reveal" href="comptes.html">
+              <span class="card-tag" data-i18n="home.explore.account.tag">Compte</span>
+              <span class="card-icon blue"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4" /><path d="M5 20c.6-4 3.4-6 7-6s6.4 2 7 6" /></svg></span>
+              <h3 data-i18n="home.explore.account.title">Compte ClipForge</h3>
+              <p data-i18n="home.explore.account.desc">Un seul compte pour l’application, le site et l’extension. Vos connexions suivent partout.</p>
+              <span class="text-link"><span data-i18n="common.discover">Découvrir</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></span>
+            </a>
+            <a class="explore-card reveal" href="fonctionnalites.html">
+              <span class="card-tag" data-i18n="home.explore.features.tag">Produit</span>
+              <span class="card-icon green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17l9-10" /></svg></span>
+              <h3 data-i18n="home.explore.features.title">Fonctionnalités</h3>
+              <p data-i18n="home.explore.features.desc">Montage, sous-titres, polices, publication : tout ce que ClipForge sait faire, en détail.</p>
+              <span class="text-link"><span data-i18n="common.discover">Découvrir</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></span>
+            </a>
+            <a class="explore-card reveal" href="versions.html">
+              <span class="card-tag" data-i18n="home.explore.versions.tag">Historique</span>
+              <span class="card-icon amber"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.5 10a8 8 0 1 1 1.6 6.5" /><path d="M12 8v4l3 2" /></svg></span>
+              <h3 data-i18n="home.explore.versions.title">Historique des versions</h3>
+              <p data-i18n="home.explore.versions.desc">Chaque mise à jour depuis la toute première version, avec ses nouveautés.</p>
+              <span class="text-link"><span data-i18n="common.discover">Découvrir</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></span>
+            </a>
+            <a class="explore-card reveal" href="guides.html">
+              <span class="card-tag" data-i18n="home.explore.guides.tag">Guides</span>
+              <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z" /><path d="M8 9h8M8 13h5" /></svg></span>
+              <h3 data-i18n="home.explore.guides.title">Guides de connexion</h3>
+              <p data-i18n="home.explore.guides.desc">Dix réseaux expliqués pas à pas, avec les champs exacts à copier dans ClipForge.</p>
+              <span class="text-link"><span data-i18n="common.discover">Découvrir</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></span>
+            </a>
+            <a class="explore-card reveal" href="telecharger.html">
+              <span class="card-tag" data-i18n="home.explore.download.tag">Windows</span>
+              <span class="card-icon green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" /></svg></span>
+              <h3 data-i18n="home.explore.download.title">Télécharger ClipForge</h3>
+              <p data-i18n="home.explore.download.desc">L’installateur 1.6.1, la configuration conseillée et les réponses aux questions fréquentes.</p>
+              <span class="text-link"><span data-i18n="common.discover">Découvrir</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="how">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <span class="kicker" data-i18n="home.how.kicker">De la vidéo au clip</span>
+            <h2 data-i18n="home.how.title">Quatre étapes. <em>Zéro corvée.</em></h2>
+          </div>
+          <div class="steps-row">
+            <div class="step-card reveal">
+              <div class="step-num">1</div>
+              <h3 data-i18n="home.how.s1.title">Importez la source</h3>
+              <p data-i18n="home.how.s1.desc">Fichier local ou lien YouTube : ClipForge prépare la vidéo sans quitter votre PC.</p>
+            </div>
+            <div class="step-card reveal">
+              <div class="step-num">2</div>
+              <h3 data-i18n="home.how.s2.title">Laissez l’IA analyser</h3>
+              <p data-i18n="home.how.s2.desc">Transcription locale, détection des moments forts, hook d’ouverture et cadrage de la personne qui parle.</p>
+            </div>
+            <div class="step-card reveal">
+              <div class="step-num">3</div>
+              <h3 data-i18n="home.how.s3.title">Ajustez dans le Studio</h3>
+              <p data-i18n="home.how.s3.desc">Sous-titres, punch-ins, musique, cadrage 9:16 : tout se peaufine en quelques clics.</p>
+            </div>
+            <div class="step-card reveal">
+              <div class="step-num">4</div>
+              <h3 data-i18n="home.how.s4.title">Publiez partout</h3>
+              <p data-i18n="home.how.s4.desc">Exportez en 9:16 ou publiez automatiquement sur vos réseaux connectés.</p>
+            </div>
           </div>
         </div>
       </section>
 
       <section class="download-band">
-        <div class="wrap download-inner reveal">
-          <div>
-            <span class="eyebrow" data-i18n="band.eyebrow">Prêt à commencer ?</span>
-            <h2 data-i18n="band.title">Prêt à transformer votre prochaine vidéo ?</h2>
-            <p data-i18n="band.desc">Installez ClipForge, importez une source et laissez le studio local faire le reste.</p>
+        <div class="wrap">
+          <div class="download-inner reveal">
+            <div>
+              <h2 data-i18n="home.band.title">Prêt à publier votre prochain clip ?</h2>
+              <p data-i18n="home.band.desc">Installez ClipForge 1.6.1 en deux minutes. Sans compte obligatoire, sans envoyer vos vidéos sur Internet.</p>
+            </div>
+            <div class="download-actions">
+              <a class="btn btn-primary btn-lg" href="https://github.com/perrierilan2011-collab/clipforge/releases/latest/download/ClipForge-Setup-1.6.1.exe" data-cf-download>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" /></svg>
+                <span data-i18n="home.band.download">Télécharger pour Windows</span>
+              </a>
+              <a class="btn btn-ghost btn-lg" href="extension.html" data-i18n="home.band.extension">Installer l’extension Chrome</a>
+            </div>
           </div>
-          <a
-            class="btn btn-primary btn-lg download-morph"
-            href="https://github.com/perrierilan2011-collab/clipforge/releases/latest/download/ClipForge-Setup-1.6.0.exe"
-            data-download-morph
-          >
-            <span class="download-state download-state-idle">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" /></svg>
-              <span data-i18n="band.download">Télécharger ClipForge</span>
-            </span>
-            <span class="download-state download-state-running" aria-hidden="true">
-              <span class="download-track"><i class="download-fill"></i></span>
-              <span class="download-pct">0 %</span>
-            </span>
-            <span class="download-state download-state-done" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7" /></svg>
-              <span data-i18n="download.done">Téléchargement lancé</span>
-            </span>
-          </a>
         </div>
       </section>
     </main>
 
     <footer class="site-footer">
-      <div class="wrap footer-inner">
-        <div class="footer-brand">
-          <img src="assets/icon-64.png" alt="" width="28" height="28" />
-          <span>ClipForge</span>
-          <span class="footer-version">v1.6.0</span>
+      <div class="wrap">
+        <div class="footer-grid">
+          <div>
+            <div class="footer-brand">
+              <img src="assets/icon-128.png" alt="" width="28" height="28" />
+              <span>ClipForge</span>
+              <span class="footer-version" data-cf-version>v1.6.1</span>
+            </div>
+            <p class="footer-note" data-i18n="footer.note">Studio de clipping local pour Windows. Vos vidéos restent chez vous.</p>
+          </div>
+          <div class="footer-col">
+            <h4 data-i18n="footer.colProduct">Produit</h4>
+            <a href="fonctionnalites.html" data-i18n="nav.features">Fonctionnalités</a>
+            <a href="extension.html" data-i18n="nav.extension">Extension</a>
+            <a href="versions.html" data-i18n="nav.versions">Versions</a>
+            <a href="telecharger.html" data-i18n="nav.download">Télécharger</a>
+          </div>
+          <div class="footer-col">
+            <h4 data-i18n="footer.colResources">Ressources</h4>
+            <a href="guides.html" data-i18n="nav.guides">Guides</a>
+            <a href="fonts.html" data-i18n="nav.fonts">Polices</a>
+            <a href="comptes.html" data-i18n="nav.account">Compte</a>
+            <a href="telecharger.html#faq" data-i18n="nav.faq">FAQ</a>
+          </div>
+          <div class="footer-col">
+            <h4 data-i18n="footer.colLinks">Liens</h4>
+            <a href="https://github.com/perrierilan2011-collab/clipforge/releases" target="_blank" rel="noopener" data-cf-releases data-i18n="footer.releases">Versions GitHub</a>
+            <a href="https://github.com/perrierilan2011-collab/clipforge" target="_blank" rel="noopener">GitHub</a>
+          </div>
         </div>
-        <p data-i18n="footer.note">Studio de clipping local pour Windows. Vos vidéos restent chez vous.</p>
-        <div class="footer-links">
-          <a href="#versions" data-i18n="nav.versions">Versions</a>
-          <a href="fonts.html" data-i18n="footer.fonts">Polices</a>
-          <a href="guides.html" data-i18n="footer.guides">Guides de connexion</a>
-          <a href="#install" data-i18n="footer.install">Installation</a>
+        <div class="footer-bottom">
+          <span>© <span data-cf-year>2026</span> ClipForge · <span data-i18n="footer.local">100 % local sur Windows</span></span>
+          <div class="footer-links">
+            <a href="versions.html" data-i18n="nav.versions">Versions</a>
+            <a href="guides.html" data-i18n="nav.guides">Guides</a>
+            <a href="extension.html" data-i18n="nav.extension">Extension</a>
+          </div>
         </div>
       </div>
     </footer>
-
-    <div class="scroll-bubble" id="scroll-bubble" aria-hidden="true">
-      <div class="scroll-bubble-body">
-        <span class="scroll-bubble-ring"></span>
-        <span class="scroll-bubble-core"></span>
-        <span class="scroll-bubble-spark"></span>
-      </div>
-    </div>
   </body>
 </html>

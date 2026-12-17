@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0b0a09" />
     <meta
       name="description"
       content="Parcourez 2 014 polices Google Fonts avec un aperçu réel, sélectionnez celles qui vous plaisent et installez-les en un clic dans ClipForge."
@@ -13,54 +14,50 @@
       property="og:description"
       content="2 014 polices Google Fonts à prévisualiser et installer en un clic dans ClipForge, utilisables hors ligne."
     />
-    <meta name="theme-color" content="#09090d" />
     <title>ClipForge — Catalogue de polices</title>
     <link rel="icon" href="assets/icon-256.png" type="image/png" />
     <link rel="apple-touch-icon" href="assets/icon-256.png" />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="site.css" />
     <link rel="stylesheet" href="fonts.css" />
+    <script src="config.js"></script>
+    <script src="i18n.js"></script>
     <script defer src="fonts.js"></script>
   </head>
   <body class="fonts-page">
     <a class="skip-link" href="#main" data-i18n="a11y.skip">Aller au contenu</a>
 
-    <header class="site-header">
+    <header class="site-header" id="site-header">
       <div class="wrap header-inner">
         <a class="brand" href="index.html" aria-label="ClipForge">
-          <img src="assets/icon-128.png" alt="" width="36" height="36" />
+          <img src="assets/icon-128.png" alt="" width="27" height="27" />
           <span>ClipForge</span>
         </a>
-
-        <nav class="nav" aria-label="Navigation">
-          <a href="index.html#features" data-i18n="nav.features">Fonctionnalités</a>
-          <a href="index.html#workflow" data-i18n="nav.workflow">Utilisation</a>
-          <a href="fonts.html" class="is-current" data-i18n="nav.fonts">Polices</a>
-          <a href="index.html#install" data-i18n="nav.install">Installation</a>
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+        <nav class="nav" id="site-nav" aria-label="Navigation">
+          <a href="index.html" data-i18n="nav.home">Accueil</a>
+          <a href="fonctionnalites.html" data-i18n="nav.features">Fonctionnalités</a>
+          <a href="extension.html" data-i18n="nav.extension">Extension</a>
+          <a href="versions.html" data-i18n="nav.versions">Versions</a>
           <a href="guides.html" data-i18n="nav.guides">Guides</a>
-          <a href="index.html#faq" data-i18n="nav.faq">FAQ</a>
+          <a href="fonts.html" class="is-current" aria-current="page" data-i18n="nav.fonts">Polices</a>
+          <a href="telecharger.html" data-i18n="nav.download">Télécharger</a>
         </nav>
-
         <div class="header-actions">
-          <div class="lang-switch" role="group" aria-label="Language">
+          <div class="lang-switch" role="group" aria-label="Langue">
             <button type="button" data-lang="fr" class="is-active">FR</button>
             <button type="button" data-lang="en">EN</button>
           </div>
-          <a
-            class="btn btn-primary btn-sm"
-            href="https://github.com/perrierilan2011-collab/clipforge/releases/latest/download/ClipForge-Setup-1.6.0.exe"
-            data-i18n="nav.download"
-          >
-            Télécharger
-          </a>
+          <a class="btn btn-ghost btn-sm" href="comptes.html" id="cf-account-chip"><span data-account-label>Compte</span></a>
         </div>
       </div>
     </header>
 
-    <main id="main">
+<main id="main">
       <section class="fonts-hero">
         <div class="wrap">
-          <span class="eyebrow">
-            <span class="dot"></span>
+          <span class="kicker">
             <span data-i18n="hero.eyebrow">Bibliothèque de polices · 2 014 familles</span>
           </span>
           <h1 data-i18n="hero.title">
@@ -180,31 +177,31 @@
             <h2 data-i18n="how.title">Comment ça marche ?</h2>
           </div>
 
-          <ol class="steps fonts-how-steps">
-            <li class="step">
-              <span class="step-num">1</span>
+          <div class="steps-row fonts-how-steps">
+            <article class="step-card">
+              <div class="step-num">1</div>
               <h3 data-i18n="how.step1.title">Sélectionnez vos polices</h3>
               <p data-i18n="how.step1.desc">
                 Parcourez le catalogue, filtrez par catégorie et cliquez sur les polices à installer.
               </p>
-            </li>
-            <li class="step">
-              <span class="step-num">2</span>
+            </article>
+<article class="step-card">
+              <div class="step-num">2</div>
               <h3 data-i18n="how.step2.title">Cliquez sur Installer</h3>
               <p data-i18n="how.step2.desc">
                 Votre navigateur demande d’ouvrir ClipForge. Acceptez : l’application s’ouvre et lance le
                 téléchargement des polices.
               </p>
-            </li>
-            <li class="step">
-              <span class="step-num">3</span>
+            </article>
+<article class="step-card">
+              <div class="step-num">3</div>
               <h3 data-i18n="how.step3.title">Retrouvez-les hors ligne</h3>
               <p data-i18n="how.step3.desc">
                 Les polices arrivent dans Réglages → Polices et deviennent disponibles dans les sous-titres
                 et le studio de montage.
               </p>
-            </li>
-          </ol>
+            </article>
+</div>
 
           <div class="fonts-fallback">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -229,7 +226,7 @@
           </div>
           <a
             class="btn btn-primary btn-lg"
-            href="https://github.com/perrierilan2011-collab/clipforge/releases/latest/download/ClipForge-Setup-1.6.0.exe"
+            href="https://github.com/perrierilan2011-collab/clipforge/releases/latest/download/ClipForge-Setup-1.6.1.exe"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" /></svg>
             <span data-i18n="band.download">Télécharger ClipForge</span>
@@ -239,22 +236,48 @@
     </main>
 
     <footer class="site-footer">
-      <div class="wrap footer-inner">
-        <div class="footer-brand">
-          <img src="assets/icon-64.png" alt="" width="28" height="28" />
-          <span>ClipForge</span>
-          <span class="footer-version">v1.6.0</span>
+      <div class="wrap">
+        <div class="footer-grid">
+          <div>
+            <div class="footer-brand">
+              <img src="assets/icon-128.png" alt="" width="28" height="28" />
+              <span>ClipForge</span>
+              <span class="footer-version">v1.6.1</span>
+            </div>
+            <p class="footer-note" data-i18n="footer.note">Studio de clipping local pour Windows. Vos vidéos restent chez vous.</p>
+          </div>
+          <div class="footer-col">
+            <h4 data-i18n="footer.colProduct">Produit</h4>
+            <a href="fonctionnalites.html" data-i18n="nav.features">Fonctionnalités</a>
+            <a href="extension.html" data-i18n="nav.extension">Extension</a>
+            <a href="versions.html" data-i18n="nav.versions">Versions</a>
+            <a href="telecharger.html" data-i18n="nav.download">Télécharger</a>
+          </div>
+          <div class="footer-col">
+            <h4 data-i18n="footer.colResources">Ressources</h4>
+            <a href="guides.html" data-i18n="nav.guides">Guides</a>
+            <a href="fonts.html" data-i18n="nav.fonts">Polices</a>
+            <a href="comptes.html" data-i18n="nav.account">Compte</a>
+            <a href="telecharger.html#faq" data-i18n="nav.faq">FAQ</a>
+          </div>
+          <div class="footer-col">
+            <h4 data-i18n="footer.colLinks">Liens</h4>
+            <a href="https://github.com/perrierilan2011-collab/clipforge/releases" target="_blank" rel="noopener" data-i18n="footer.releases">Versions GitHub</a>
+            <a href="https://github.com/perrierilan2011-collab/clipforge" target="_blank" rel="noopener">GitHub</a>
+          </div>
         </div>
-        <p data-i18n="footer.note">Studio de clipping local pour Windows. Vos vidéos restent chez vous.</p>
-        <div class="footer-links">
-          <a href="fonts.html" data-i18n="footer.fonts">Polices</a>
-          <a href="guides.html" data-i18n="footer.guides">Guides de connexion</a>
-          <a href="index.html#install" data-i18n="footer.install">Installation</a>
+        <div class="footer-bottom">
+          <span>© <span data-cf-year>2026</span> ClipForge · <span data-i18n="footer.local">100 % local sur Windows</span></span>
+          <div class="footer-links">
+            <a href="versions.html" data-i18n="nav.versions">Versions</a>
+            <a href="guides.html" data-i18n="nav.guides">Guides</a>
+            <a href="extension.html" data-i18n="nav.extension">Extension</a>
+          </div>
         </div>
       </div>
     </footer>
 
-    <div class="fonts-dock" id="fonts-dock" aria-live="polite" aria-hidden="true" inert>
+<div class="fonts-dock" id="fonts-dock" aria-live="polite" aria-hidden="true" inert>
       <div class="fonts-dock-info">
         <strong id="fonts-dock-count"></strong>
         <span id="fonts-dock-size"></span>

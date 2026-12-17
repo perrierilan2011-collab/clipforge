@@ -4,49 +4,53 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0b0a09" />
     <meta
       name="description"
-      content="Guides illustrés pour connecter YouTube, TikTok, Instagram, Facebook, X, Threads, LinkedIn, Discord, Telegram et un webhook à ClipForge."
+      content="Guides illustrés pour connecter YouTube, TikTok, Instagram, Facebook, X, Threads, LinkedIn, Discord, Telegram et un webhook à ClipForge, et tutoriel de l’extension Chrome."
     />
     <meta property="og:title" content="ClipForge — Guides de connexion réseau" />
     <meta
       property="og:description"
-      content="Chaque réseau expliqué étape par étape, avec les champs exacts à copier dans ClipForge et les erreurs fréquentes."
+      content="Chaque réseau expliqué étape par étape, avec les champs exacts à copier dans ClipForge, et le tutoriel de l’extension Chrome."
     />
-    <meta name="theme-color" content="#09090d" />
     <title>ClipForge — Guides de connexion réseau</title>
     <link rel="icon" href="assets/icon-256.png" type="image/png" />
     <link rel="apple-touch-icon" href="assets/icon-256.png" />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="site.css" />
     <link rel="stylesheet" href="guides.css" />
+    <script src="config.js"></script>
+    <script src="i18n.js"></script>
+    <script defer src="site.js"></script>
     <script defer src="guides.js"></script>
   </head>
   <body class="guides-page">
-    <a class="skip-link" href="#main">Aller au contenu</a>
+    <a class="skip-link" href="#main" data-i18n="a11y.skip">Aller au contenu</a>
 
-    <header class="site-header">
+    <header class="site-header" id="site-header">
       <div class="wrap header-inner">
         <a class="brand" href="index.html" aria-label="ClipForge">
-          <img src="assets/icon-128.png" alt="" width="36" height="36" />
+          <img src="assets/icon-128.png" alt="" width="27" height="27" />
           <span>ClipForge</span>
         </a>
-
-        <nav class="nav" aria-label="Navigation">
-          <a href="index.html">Accueil</a>
-          <a href="index.html#features">Fonctionnalités</a>
-          <a href="fonts.html">Polices</a>
-          <a href="guides.html" class="is-current">Guides</a>
-          <a href="index.html#install">Installation</a>
-          <a href="index.html#faq">FAQ</a>
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+        <nav class="nav" id="site-nav" aria-label="Navigation">
+          <a href="index.html" data-i18n="nav.home">Accueil</a>
+          <a href="fonctionnalites.html" data-i18n="nav.features">Fonctionnalités</a>
+          <a href="extension.html" data-i18n="nav.extension">Extension</a>
+          <a href="versions.html" data-i18n="nav.versions">Versions</a>
+          <a href="guides.html" class="is-current" aria-current="page" data-i18n="nav.guides">Guides</a>
+          <a href="fonts.html" data-i18n="nav.fonts">Polices</a>
+          <a href="telecharger.html" data-i18n="nav.download">Télécharger</a>
         </nav>
-
         <div class="header-actions">
-          <a
-            class="btn btn-sm btn-primary"
-            href="https://github.com/perrierilan2011-collab/clipforge/releases/latest/download/ClipForge-Setup-1.6.0.exe"
-          >
-            Télécharger
-          </a>
+          <div class="lang-switch" role="group" aria-label="Langue">
+            <button type="button" data-lang="fr" class="is-active">FR</button>
+            <button type="button" data-lang="en">EN</button>
+          </div>
+          <a class="btn btn-ghost btn-sm" href="comptes.html" id="cf-account-chip"><span data-account-label>Compte</span></a>
         </div>
       </div>
     </header>
@@ -54,61 +58,122 @@
     <main id="main">
       <section class="guide-hero">
         <div class="wrap">
-          <span class="eyebrow"><span class="dot"></span> Aide à la connexion · 10 réseaux</span>
-          <h1>Connectez vos comptes.<br /><em>Sans y passer la soirée.</em></h1>
-          <p class="lead">
-            Chaque réseau a ses propres règles, ses portails et ses pièges. Ces guides reprennent
-            les clics, les champs exacts à copier dans ClipForge et les erreurs les plus fréquentes.
-            Les captures sont des schémas annotés : les portails changent souvent, mais la logique
-            reste la même.
+          <span class="eyebrow"><span class="dot"></span><span data-i18n="guides.hero.eyebrow">Aide à la connexion · 10 réseaux</span></span>
+          <h1 data-i18n="guides.hero.title">Connectez vos comptes.<br /><em>Sans y passer la soirée.</em></h1>
+          <p class="lead" data-i18n="guides.hero.lead">
+            Chaque réseau a ses règles, ses portails et ses pièges. Ces guides reprennent les clics, les champs exacts à copier dans ClipForge et les erreurs les plus fréquentes. Les captures sont des schémas annotés : les portails changent souvent, la logique reste la même.
           </p>
           <div class="guide-hero-chips">
-            <span class="guide-chip"><i></i> Guides détaillés en français</span>
-            <span class="guide-chip"><i></i> Champs à copier dans l’app</span>
-            <span class="guide-chip warn"><i></i> Les jetons restent chiffrés sur votre PC</span>
+            <span class="guide-chip"><i></i><span data-i18n="guides.hero.chip1">Guides détaillés en français</span></span>
+            <span class="guide-chip"><i></i><span data-i18n="guides.hero.chip2">Champs à copier dans l’app</span></span>
+            <span class="guide-chip warn"><i></i><span data-i18n="guides.hero.chip3">Les jetons restent chiffrés sur votre PC</span></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="tutoriel-extension" style="padding: 46px 0 8px">
+        <div class="wrap">
+          <div class="section-head reveal" style="margin-bottom: 30px">
+            <span class="kicker" data-i18n="guides.ext.kicker">Nouveau</span>
+            <h2 data-i18n="guides.ext.title" style="font-size: clamp(1.7rem, 3.4vw, 2.5rem); margin: 12px 0 10px">Tutoriel de l’extension Chrome</h2>
+            <p data-i18n="guides.ext.desc">Connectez vos réseaux en un clic depuis Chrome, sans recopier vos jetons : téléchargement du pack, chargement dans Chrome, compte ClipForge et synchronisation avec l’application.</p>
+            <div class="ext-cta-row">
+              <a class="btn btn-primary" href="downloads/clipforge-extension-v1.0.0.zip" data-cf-extension-zip download>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" /></svg>
+                <span data-i18n="ext.hero.download">Télécharger l’extension</span>
+              </a>
+              <a class="btn btn-ghost" href="extension.html" data-i18n="guides.ext.cta">Ouvrir le tutoriel</a>
+            </div>
+          </div>
+          <div class="tutorial-steps" style="gap: 14px">
+            <article class="tutorial-step reveal" style="padding: 22px 20px 20px">
+              <span class="step-num" style="width: 30px; height: 30px; font-size: 12px; margin-bottom: 12px">1</span>
+              <h3 data-i18n="ext.tuto.s1.title" style="font-size: 15px">Téléchargez le pack</h3>
+              <p data-i18n="ext.tuto.s1.desc" style="font-size: 12px">Cliquez sur « Télécharger l’extension » : vous obtenez clipforge-extension-v1.0.0.zip. Décompressez-le dans un dossier que vous garderez (par exemple Documents\ClipForge-Extension).</p>
+            </article>
+            <article class="tutorial-step reveal" style="padding: 22px 20px 20px">
+              <span class="step-num" style="width: 30px; height: 30px; font-size: 12px; margin-bottom: 12px">2</span>
+              <h3 data-i18n="ext.tuto.s2.title" style="font-size: 15px">Chargez-le dans Chrome</h3>
+              <p data-i18n="ext.tuto.s2.desc" style="font-size: 12px">Ouvrez chrome://extensions, activez le mode développeur en haut à droite, cliquez sur « Charger l’extension non empaquetée » puis choisissez le dossier qui contient manifest.json.</p>
+            </article>
+            <article class="tutorial-step reveal" style="padding: 22px 20px 20px">
+              <span class="step-num" style="width: 30px; height: 30px; font-size: 12px; margin-bottom: 12px">3</span>
+              <h3 data-i18n="ext.tuto.s3.title" style="font-size: 15px">Connectez votre compte ClipForge</h3>
+              <p data-i18n="ext.tuto.s3.desc" style="font-size: 12px">Cliquez sur l’icône ClipForge dans la barre Chrome. Créez un compte ou connectez-vous (e-mail, mot de passe ou Google). Si vous êtes déjà connecté sur ce site, la session est transmise automatiquement.</p>
+            </article>
+            <article class="tutorial-step reveal" style="padding: 22px 20px 20px">
+              <span class="step-num" style="width: 30px; height: 30px; font-size: 12px; margin-bottom: 12px">4</span>
+              <h3 data-i18n="ext.tuto.s4.title" style="font-size: 15px">Cliquez sur un réseau</h3>
+              <p data-i18n="ext.tuto.s4.desc" style="font-size: 12px">Choisissez un réseau dans la grille puis connectez-vous dans l’onglet qui s’ouvre. Dès que la pastille passe au vert, le réseau est lié. Retrouvez-le dans ClipForge → Paramètres → Compte → Synchroniser l’extension.</p>
+            </article>
           </div>
         </div>
       </section>
 
       <div class="wrap guides-layout">
         <aside class="guides-nav" id="guides-nav" aria-label="Guides par réseau">
-          <div class="guides-nav-title">Choisir un réseau</div>
+          <div class="guides-nav-title" data-i18n="guides.nav.title">Choisir un réseau</div>
         </aside>
 
         <div class="guides-main">
           <div class="guides-intro">
-            <span>
-              <strong>Comment lire ce guide :</strong> les encadrés bleus donnent les valeurs à
-              coller dans ClipForge. Les encadrés jaunes signalent les limitations des API des
-              réseaux. Ne partagez jamais un jeton ou un secret : ce sont des mots de passe.
+            <span data-i18n="guides.intro">
+              <strong>Comment lire ce guide :</strong> les encadrés bleus donnent les valeurs à coller dans ClipForge. Les encadrés jaunes signalent les limitations des API des réseaux. Ne partagez jamais un jeton ou un secret : ce sont des mots de passe.
             </span>
           </div>
+          <p class="guides-en-note account-notice is-info" data-i18n="guides.enNote">
+            Ces guides détaillés sont pour l’instant rédigés en français. Le tutoriel de l’extension et le reste du site restent disponibles en anglais.
+          </p>
 
           <div id="guides-root"></div>
 
           <div class="guides-footer-note">
-            <strong>Besoin d’aide supplémentaire ?</strong> Ouvrez ClipForge, allez dans
-            <strong>Réseaux sociaux → Comptes → Ajouter un compte</strong>, choisissez le réseau,
-            puis cliquez sur <strong>Guide de connexion</strong>. Le même guide s’ouvre directement
-            sur la bonne section. Pour les réseaux non listés, utilisez le compte
-            <strong>Webhook / universel</strong> avec Make, Zapier, n8n ou Buffer.
+            <span data-i18n="guides.note">
+              <strong>Besoin d’aide supplémentaire ?</strong> Ouvrez ClipForge, allez dans <strong>Réseaux sociaux → Comptes → Ajouter un compte</strong>, choisissez le réseau, puis cliquez sur <strong>Guide de connexion</strong>. Le même guide s’ouvre directement sur la bonne section. Pour les réseaux non listés, utilisez le compte <strong>Webhook / universel</strong> avec Make, Zapier, n8n ou Buffer.
+            </span>
           </div>
         </div>
       </div>
     </main>
 
     <footer class="site-footer">
-      <div class="wrap footer-inner">
-        <div class="footer-brand">
-          <img src="assets/icon-64.png" alt="" width="28" height="28" />
-          <span>ClipForge</span>
-          <span class="footer-version">v1.6.0</span>
+      <div class="wrap">
+        <div class="footer-grid">
+          <div>
+            <div class="footer-brand">
+              <img src="assets/icon-128.png" alt="" width="28" height="28" />
+              <span>ClipForge</span>
+              <span class="footer-version" data-cf-version>v1.6.1</span>
+            </div>
+            <p class="footer-note" data-i18n="footer.note">Studio de clipping local pour Windows. Vos vidéos restent chez vous.</p>
+          </div>
+          <div class="footer-col">
+            <h4 data-i18n="footer.colProduct">Produit</h4>
+            <a href="fonctionnalites.html" data-i18n="nav.features">Fonctionnalités</a>
+            <a href="extension.html" data-i18n="nav.extension">Extension</a>
+            <a href="versions.html" data-i18n="nav.versions">Versions</a>
+            <a href="telecharger.html" data-i18n="nav.download">Télécharger</a>
+          </div>
+          <div class="footer-col">
+            <h4 data-i18n="footer.colResources">Ressources</h4>
+            <a href="guides.html" data-i18n="nav.guides">Guides</a>
+            <a href="fonts.html" data-i18n="nav.fonts">Polices</a>
+            <a href="comptes.html" data-i18n="nav.account">Compte</a>
+            <a href="telecharger.html#faq" data-i18n="nav.faq">FAQ</a>
+          </div>
+          <div class="footer-col">
+            <h4 data-i18n="footer.colLinks">Liens</h4>
+            <a href="https://github.com/perrierilan2011-collab/clipforge/releases" target="_blank" rel="noopener" data-cf-releases data-i18n="footer.releases">Versions GitHub</a>
+            <a href="https://github.com/perrierilan2011-collab/clipforge" target="_blank" rel="noopener">GitHub</a>
+          </div>
         </div>
-        <p>Studio de clipping local pour Windows. Vos vidéos restent chez vous.</p>
-        <div class="footer-links">
-          <a href="index.html">Accueil</a>
-          <a href="fonts.html">Polices</a>
-          <a href="index.html#install">Installation</a>
+        <div class="footer-bottom">
+          <span>© <span data-cf-year>2026</span> ClipForge · <span data-i18n="footer.local">100 % local sur Windows</span></span>
+          <div class="footer-links">
+            <a href="versions.html" data-i18n="nav.versions">Versions</a>
+            <a href="guides.html" data-i18n="nav.guides">Guides</a>
+            <a href="extension.html" data-i18n="nav.extension">Extension</a>
+          </div>
         </div>
       </div>
     </footer>

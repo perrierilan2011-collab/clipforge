@@ -1154,3 +1154,23 @@
     box-shadow: none;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Intégration au site 1.6.1 : en-tête fixe et note de langue
+   -------------------------------------------------------------------------- */
+.guide-hero {
+  padding: calc(var(--header-h, 52px) + 62px) 0 42px;
+}
+
+.guides-nav {
+  top: calc(var(--header-h, 52px) + 22px);
+}
+
+.guides-en-note {
+  display: none;
+  margin: 0 0 18px;
+}
+
+html[lang='en'] .guides-en-note {
+  display: flex;
+}

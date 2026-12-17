@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0b0a09" />
+    <meta
+      name="description"
+      content="Compte ClipForge : connectez-vous pour relier l’application, le site et l’extension Chrome. Vos connexions aux réseaux suivent partout."
+    />
+    <meta property="og:title" content="ClipForge — Compte" />
+    <title>ClipForge — Compte</title>
+    <link rel="icon" href="assets/icon-256.png" type="image/png" />
+    <link rel="apple-touch-icon" href="assets/icon-256.png" />
+    <link rel="stylesheet" href="site.css" />
+    <script src="config.js"></script>
+    <script src="i18n.js"></script>
+    <script defer src="site.js"></script>
+    <script defer src="account.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main" data-i18n="a11y.skip">Aller au contenu</a>
+
+    <header class="site-header" id="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="index.html" aria-label="ClipForge">
+          <img src="assets/icon-128.png" alt="" width="27" height="27" />
+          <span>ClipForge</span>
+        </a>
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+        <nav class="nav" id="site-nav" aria-label="Navigation">
+          <a href="index.html" data-i18n="nav.home">Accueil</a>
+          <a href="fonctionnalites.html" data-i18n="nav.features">Fonctionnalités</a>
+          <a href="extension.html" data-i18n="nav.extension">Extension</a>
+          <a href="versions.html" data-i18n="nav.versions">Versions</a>
+          <a href="guides.html" data-i18n="nav.guides">Guides</a>
+          <a href="fonts.html" data-i18n="nav.fonts">Polices</a>
+          <a href="telecharger.html" data-i18n="nav.download">Télécharger</a>
+        </nav>
+        <div class="header-actions">
+          <div class="lang-switch" role="group" aria-label="Langue">
+            <button type="button" data-lang="fr" class="is-active">FR</button>
+            <button type="button" data-lang="en">EN</button>
+          </div>
+          <a class="btn btn-ghost btn-sm" href="comptes.html" id="cf-account-chip" aria-current="page"><span data-account-label>Compte</span></a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="page-hero">
+        <div class="wrap">
+          <span class="eyebrow"><span class="dot"></span><span data-i18n="acct.hero.eyebrow">Compte ClipForge</span></span>
+          <h1 class="display" data-i18n="acct.hero.title">Un compte. <em>L’app, le site, l’extension.</em></h1>
+          <p class="lead" data-i18n="acct.hero.lead">
+            Connectez-vous une fois pour retrouver vos réseaux partout : dans le site, dans l’extension Chrome et dans l’application ClipForge.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" style="padding-top: 20px">
+        <div class="wrap">
+          <div class="account-layout">
+            <div class="account-card">
+              <div class="account-card-head">
+                <span class="account-badge">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4" /><path d="M5 20c.6-4 3.4-6 7-6s6.4 2 7 6" /></svg>
+                </span>
+                <div>
+                  <h2 data-i18n="acct.hero.eyebrow">Compte ClipForge</h2>
+                  <p data-i18n="acct.hero.lead">Connectez-vous une fois pour retrouver vos réseaux partout : dans le site, dans l’extension Chrome et dans l’application ClipForge.</p>
+                </div>
+              </div>
+
+              <div id="account-relay" hidden></div>
+              <div id="account-auth" aria-live="polite"></div>
+              <div id="account-profile" hidden></div>
+            </div>
+
+            <aside class="account-side">
+              <div class="account-side-card">
+                <h3 data-i18n="acct.side1.title">Comment ça marche</h3>
+                <p data-i18n="acct.side1.desc">Trois étapes, une seule connexion, et vos réseaux arrivent dans l’application.</p>
+                <ol class="step-list">
+                  <li>
+                    <b>1</b>
+                    <span>
+                      <strong data-i18n="acct.side1.s1.title">Créez votre compte ici</strong>
+                      <span data-i18n="acct.side1.s1.desc">E-mail et mot de passe, ou Google. La session est conservée dans votre navigateur.</span>
+                    </span>
+                  </li>
+                  <li>
+                    <b>2</b>
+                    <span>
+                      <strong data-i18n="acct.side1.s2.title">Liez l’extension</strong>
+                      <span data-i18n="acct.side1.s2.desc">La session est transmise automatiquement à l’extension Chrome installée sur ce navigateur.</span>
+                    </span>
+                  </li>
+                  <li>
+                    <b>3</b>
+                    <span>
+                      <strong data-i18n="acct.side1.s3.title">Synchronisez l’application</strong>
+                      <span data-i18n="acct.side1.s3.desc">Dans ClipForge, Paramètres → Compte → Synchroniser l’extension : vos réseaux rejoignent vos comptes de publication.</span>
+                    </span>
+                  </li>
+                </ol>
+              </div>
+
+              <div class="account-side-card">
+                <h3 data-i18n="acct.side2.title">Pas encore l’extension ?</h3>
+                <p data-i18n="acct.side2.desc">Téléchargez le pack Chrome, chargez-le dans chrome://extensions et connectez vos neuf réseaux en un clic.</p>
+                <div class="account-actions" style="margin: 16px 0 0">
+                  <a class="btn btn-primary btn-sm" href="extension.html" data-i18n="acct.side2.cta">Installer l’extension</a>
+                </div>
+              </div>
+
+              <div class="account-side-card">
+                <h3 data-i18n="acct.side3.title">Développeurs</h3>
+                <p data-i18n="acct.side3.desc">Schéma Supabase, URL de redirection OAuth et applications réseau : tout est listé dans la documentation.</p>
+                <div class="account-actions" style="margin: 16px 0 0">
+                  <a class="btn btn-ghost btn-sm" href="https://github.com/perrierilan2011-collab/clipforge/blob/main/docs/COMPTES-ET-EXTENSION.md" target="_blank" rel="noopener" data-cf-docs data-i18n="acct.side3.cta">Lire la documentation</a>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-grid">
+          <div>
+            <div class="footer-brand">
+              <img src="assets/icon-128.png" alt="" width="28" height="28" />
+              <span>ClipForge</span>
+              <span class="footer-version" data-cf-version>v1.6.1</span>
+            </div>
+            <p class="footer-note" data-i18n="footer.note">Studio de clipping local pour Windows. Vos vidéos restent chez vous.</p>
+          </div>
+          <div class="footer-col">
+            <h4 data-i18n="footer.colProduct">Produit</h4>
+            <a href="fonctionnalites.html" data-i18n="nav.features">Fonctionnalités</a>
+            <a href="extension.html" data-i18n="nav.extension">Extension</a>
+            <a href="versions.html" data-i18n="nav.versions">Versions</a>
+            <a href="telecharger.html" data-i18n="nav.download">Télécharger</a>
+          </div>
+          <div class="footer-col">
+            <h4 data-i18n="footer.colResources">Ressources</h4>
+            <a href="guides.html" data-i18n="nav.guides">Guides</a>
+            <a href="fonts.html" data-i18n="nav.fonts">Polices</a>
+            <a href="comptes.html" data-i18n="nav.account">Compte</a>
+            <a href="telecharger.html#faq" data-i18n="nav.faq">FAQ</a>
+          </div>
+          <div class="footer-col">
+            <h4 data-i18n="footer.colLinks">Liens</h4>
+            <a href="https://github.com/perrierilan2011-collab/clipforge/releases" target="_blank" rel="noopener" data-cf-releases data-i18n="footer.releases">Versions GitHub</a>
+            <a href="https://github.com/perrierilan2011-collab/clipforge" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© <span data-cf-year>2026</span> ClipForge · <span data-i18n="footer.local">100 % local sur Windows</span></span>
+          <div class="footer-links">
+            <a href="versions.html" data-i18n="nav.versions">Versions</a>
+            <a href="guides.html" data-i18n="nav.guides">Guides</a>
+            <a href="extension.html" data-i18n="nav.extension">Extension</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
