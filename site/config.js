@@ -6,8 +6,8 @@
  */
 window.CLIPFORGE_CONFIG = {
   // --- Comptes Supabase (facultatif tant que vide : le site reste utilisable) ---
-  supabaseUrl: '',
-  supabaseAnonKey: '',
+  supabaseUrl: 'https://yqbccobogfsrsqdpwfgr.supabase.co',
+  supabaseAnonKey: 'sb_publishable_Utg_2u7TH62vtNn6aDkWag_eu4v9Jwf',
 
   // ID de l'extension Chrome (chrome://extensions ou fiche Chrome Web Store).
   // Permet à comptes.html de pousser automatiquement la session vers l'extension.

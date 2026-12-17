@@ -5,8 +5,8 @@
  */
 export const CONFIG = {
   // Projet Supabase (obligatoire pour lier l'extension au compte ClipForge).
-  supabaseUrl: '',
-  supabaseAnonKey: '',
+  supabaseUrl: 'https://yqbccobogfsrsqdpwfgr.supabase.co',
+  supabaseAnonKey: 'sb_publishable_Utg_2u7TH62vtNn6aDkWag_eu4v9Jwf',
 
   // Site public ClipForge.
   siteUrl: 'https://perrierilan2011-collab.github.io/clipforge',

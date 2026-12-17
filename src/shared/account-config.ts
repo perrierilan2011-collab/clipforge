@@ -9,9 +9,9 @@
  */
 export const ACCOUNT_CONFIG = {
   /** Supabase project URL, e.g. https://abcdefgh.supabase.co */
-  supabaseUrl: '',
+  supabaseUrl: 'https://yqbccobogfsrsqdpwfgr.supabase.co',
   /** Supabase anon (public) key. Never put a service_role key here. */
-  supabaseAnonKey: '',
+  supabaseAnonKey: 'sb_publishable_Utg_2u7TH62vtNn6aDkWag_eu4v9Jwf',
   /** Public website (GitHub Pages). */
   siteUrl: 'https://perrierilan2011-collab.github.io/clipforge',
   /** Public folder hosting the packaged Chrome extension. */
