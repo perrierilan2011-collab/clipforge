@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ClipForge</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="cf-pop">
+      <header class="cf-head">
+        <div class="cf-brand">
+          <img src="icons/icon48.png" width="34" height="34" alt="" />
+          <div>
+            <strong>ClipForge</strong>
+            <span data-i18n="tagline">Connexion aux réseaux</span>
+          </div>
+        </div>
+        <span class="cf-version" id="version">v1.0.0</span>
+      </header>
+
+      <div id="config-banner" class="cf-banner" hidden>
+        <strong data-i18n="configTitle">Comptes ClipForge non configurés</strong>
+        <span data-i18n="configDesc">Renseignez l’URL et la clé publique Supabase dans extension/config.js pour lier vos réseaux à votre compte.</span>
+      </div>
+
+      <section id="account-section" class="cf-account" aria-live="polite"></section>
+
+      <section class="cf-networks">
+        <div class="cf-section-head">
+          <h2 data-i18n="networksTitle">Vos réseaux</h2>
+          <span id="connected-count" class="cf-count"></span>
+        </div>
+        <p class="cf-hint" data-i18n="networksHint">
+          Un clic connecte le réseau à votre compte ClipForge. Connectez-vous dans l’onglet qui s’ouvre : la détection est automatique.
+        </p>
+        <div id="grid" class="cf-grid"></div>
+      </section>
+
+      <footer class="cf-foot">
+        <button type="button" id="open-account" class="cf-link">
+          <span data-i18n="openAccount">Mon compte ClipForge</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+        </button>
+        <span class="cf-foot-tag" data-i18n="local">100 % local · Windows</span>
+      </footer>
+
+      <div id="toast" class="cf-toast" role="status" hidden></div>
+    </div>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

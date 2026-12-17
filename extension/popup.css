@@ -1,0 +1,539 @@
+:root {
+  --bg: #0f0e12;
+  --bg-2: #141218;
+  --card: #1b1720;
+  --card-2: #221c29;
+  --line: #2a2328;
+  --line-soft: rgba(255, 255, 255, 0.07);
+  --cream: #f7f3ee;
+  --dim: #b5aca1;
+  --faint: #847a70;
+  --ember: #ff7a45;
+  --ember-strong: #ec5c25;
+  --green: #34d399;
+  --amber: #fbbf24;
+  --red: #f87171;
+  --radius: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  width: 372px;
+  background: var(--bg);
+  color: var(--cream);
+  font-family: 'Montserrat', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 12.5px;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.cf-pop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 14px 10px;
+  background:
+    radial-gradient(360px 200px at 100% -10%, rgba(255, 122, 69, 0.16), transparent 70%),
+    radial-gradient(260px 180px at 0% 110%, rgba(52, 211, 153, 0.06), transparent 70%),
+    var(--bg);
+}
+
+/* Header */
+.cf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cf-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cf-brand img {
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(236, 92, 37, 0.22);
+}
+
+.cf-brand strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.cf-brand span {
+  display: block;
+  font-size: 10px;
+  color: var(--dim);
+  letter-spacing: 0.02em;
+  margin-top: 2px;
+}
+
+.cf-version {
+  font-size: 9.5px;
+  color: var(--faint);
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.02);
+  padding: 4px 8px;
+  border-radius: 99px;
+}
+
+/* Banners */
+.cf-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  background: rgba(251, 191, 36, 0.07);
+}
+
+.cf-banner strong {
+  font-size: 11.5px;
+  color: var(--amber);
+}
+
+.cf-banner span {
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--dim);
+}
+
+/* Account */
+.cf-account {
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: linear-gradient(165deg, rgba(27, 23, 32, 0.95), rgba(18, 15, 22, 0.95));
+  padding: 12px;
+}
+
+.cf-account-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cf-avatar {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 14px;
+  color: #fff;
+  background: linear-gradient(145deg, #ff9a5c, #ec5c25);
+  box-shadow: 0 6px 16px rgba(236, 92, 37, 0.28);
+}
+
+.cf-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.cf-account-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.cf-account-text small {
+  display: block;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--green);
+  margin-bottom: 2px;
+}
+
+.cf-account-text strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cf-icon-btn {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--dim);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.cf-icon-btn:hover {
+  color: var(--cream);
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.cf-icon-btn svg,
+.cf-link svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cf-tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.02);
+  margin-bottom: 9px;
+}
+
+.cf-tabs button {
+  border: 0;
+  background: transparent;
+  color: var(--dim);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.cf-tabs button.is-active {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--cream);
+}
+
+.cf-form {
+  display: grid;
+  gap: 7px;
+}
+
+.cf-form input {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: rgba(9, 8, 11, 0.6);
+  color: var(--cream);
+  font-size: 11.5px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.cf-form input::placeholder {
+  color: var(--faint);
+}
+
+.cf-form input:focus {
+  border-color: rgba(255, 122, 69, 0.6);
+  box-shadow: 0 0 0 3px rgba(255, 122, 69, 0.14);
+}
+
+.cf-btn {
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: filter 0.15s, opacity 0.15s, background 0.15s, border-color 0.15s;
+}
+
+.cf-btn-primary {
+  color: #fff;
+  background: linear-gradient(145deg, #ff8d54, var(--ember-strong));
+  box-shadow: 0 8px 20px rgba(236, 92, 37, 0.26);
+}
+
+.cf-btn-primary:hover {
+  filter: brightness(1.06);
+}
+
+.cf-btn-ghost {
+  color: var(--dim);
+  background: rgba(255, 255, 255, 0.03);
+  border-color: var(--line);
+}
+
+.cf-btn-ghost:hover {
+  color: var(--cream);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.cf-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.cf-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 9px 0;
+  color: var(--faint);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+
+.cf-divider::before,
+.cf-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.cf-form-error {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(248, 113, 113, 0.28);
+  background: rgba(248, 113, 113, 0.08);
+  color: var(--cream);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+/* Networks */
+.cf-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.cf-section-head h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.cf-count {
+  font-size: 10px;
+  color: var(--dim);
+}
+
+.cf-hint {
+  margin: 0 0 10px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--faint);
+}
+
+.cf-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cf-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 9px 9px;
+  min-height: 92px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  background: linear-gradient(170deg, rgba(27, 23, 32, 0.92), rgba(17, 14, 21, 0.92));
+  color: var(--cream);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s, transform 0.15s, background 0.15s;
+}
+
+.cf-tile:hover {
+  border-color: color-mix(in srgb, var(--net-color, var(--ember)) 55%, var(--line));
+  transform: translateY(-1px);
+}
+
+.cf-tile:disabled {
+  cursor: default;
+  opacity: 0.72;
+}
+
+.cf-tile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.cf-glyph {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--net-color, var(--ember));
+  background: color-mix(in srgb, var(--net-color, var(--ember)) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--net-color, var(--ember)) 38%, transparent);
+}
+
+.cf-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  line-height: 1;
+}
+
+.cf-dot.is-ready {
+  color: #06281c;
+  background: var(--green);
+  font-weight: 900;
+}
+
+.cf-dot.is-partial {
+  color: #2a1c02;
+  background: var(--amber);
+  font-weight: 900;
+}
+
+.cf-dot.is-waiting {
+  border: 2px solid rgba(255, 122, 69, 0.25);
+  border-top-color: var(--ember);
+  animation: cf-spin 0.8s linear infinite;
+}
+
+.cf-dot.is-busy {
+  border: 2px solid rgba(255, 122, 69, 0.25);
+  border-top-color: var(--ember);
+  animation: cf-spin 0.8s linear infinite;
+}
+
+@keyframes cf-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cf-tile-name {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.cf-tile-status {
+  font-size: 9.5px;
+  line-height: 1.25;
+  color: var(--dim);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cf-tile.is-ready .cf-tile-status {
+  color: var(--green);
+}
+
+.cf-tile.is-partial .cf-tile-status {
+  color: var(--amber);
+}
+
+.cf-tile.is-waiting .cf-tile-status {
+  color: var(--ember);
+}
+
+/* Footer */
+.cf-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 9px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.cf-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: transparent;
+  color: var(--ember);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 0;
+  cursor: pointer;
+}
+
+.cf-link:hover {
+  filter: brightness(1.1);
+}
+
+.cf-foot-tag {
+  font-size: 9.5px;
+  color: var(--faint);
+}
+
+/* Toast */
+.cf-toast {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 46px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: #241d2b;
+  border: 1px solid var(--line);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--cream);
+  z-index: 5;
+}
+
+.cf-toast.is-error {
+  border-color: rgba(248, 113, 113, 0.4);
+}
+
+.cf-toast.is-ok {
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+.cf-toast.is-info {
+  border-color: rgba(255, 122, 69, 0.4);
+}
