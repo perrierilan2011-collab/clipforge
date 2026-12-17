@@ -166,7 +166,7 @@ Renseigner `clientId` / `clientSecret` dans `extension/config.js` → `oauth.<r�
 - `src/main/account.ts` — session chiffrée (safeStorage), connexion navigateur
   (serveur loopback), synchronisation `social_connections` → comptes locaux.
 - `src/renderer/components/AccountPanel.tsx` — onglet `Paramètres → Compte`.
-- `site/config.js`, `site/comptes.html`, `site/assets/account.js` — compte côté site.
+- `site/config.js`, `site/comptes.html`, `site/account.js` — compte côté site.
 - `extension/` — extension Chrome MV3 (`manifest.json`, `config.js`,
   `networks.js`, `supabase.js`, `background.js`, `detect.js`, `popup.*`, `icons/`).
 - `site/downloads/clipforge-extension-v1.0.0.zip` — paquet généré par
