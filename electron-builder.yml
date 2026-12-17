@@ -26,6 +26,8 @@ extraResources:
     to: icons
   - from: resources/python
     to: python
+  - from: resources/music
+    to: music
 win:
   target:
     - target: nsis

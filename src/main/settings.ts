@@ -20,6 +20,7 @@ import type {
   SubtitleStyle,
   WhisperModelId,
 } from '../shared/types';
+import { DEFAULT_MUSIC, normalizeMusicOptions } from '../shared/music';
 import { getAllSettingRaws, setSettingRaw } from './db';
 import { getPaths, ensureDir } from './paths';
 
@@ -339,7 +340,8 @@ export function defaultGenerationParams(settings: Settings): GenerationParams {
     quality: settings.exportQuality,
     style: settings.defaultStyle,
     reframe: 'auto',
-    effects: { zoom: true, fade: true, vignette: false, montage: 'dynamic' },
+    effects: { zoom: false, fade: true, vignette: false, montage: 'dynamic' },
+    music: { ...DEFAULT_MUSIC },
     subtitlesEnabled: true,
     subtitlePreset: settings.subtitleStyle.preset,
     reviewBeforeRender: false,
@@ -376,6 +378,7 @@ export function normalizeGenerationParams(input: Partial<GenerationParams> | und
           ? p.effects.montage
           : 'dynamic',
     },
+    music: normalizeMusicOptions(p.music),
     subtitlesEnabled: p.subtitlesEnabled !== false,
     subtitlePreset,
     subtitleStyle: subtitleStyle ? { ...subtitleStyle, preset: subtitlePreset } : undefined,

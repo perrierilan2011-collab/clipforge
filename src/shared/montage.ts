@@ -7,6 +7,7 @@ import type {
   MontageTransition,
   PassageMontage,
 } from './types';
+import { isMusicGenre, suggestMusicGenre } from './music';
 
 const LAYOUTS: ClipLayout[] = ['single', 'split-vertical'];
 const PACINGS: MontagePacing[] = ['calm', 'balanced', 'energetic'];
@@ -27,23 +28,25 @@ function clamp(value: unknown, min: number, max: number, fallback: number): numb
 
 export function defaultMontageCuts(duration: number, pacing: MontagePacing, cutTimes: number[] = [], hookBoost = false): MontageCut[] {
   const safeDuration = Math.max(0.5, Number.isFinite(duration) ? duration : 0.5);
-  const cadence = pacing === 'energetic' ? 2.7 : pacing === 'balanced' ? 4.4 : 7.5;
-  const maxCuts = pacing === 'energetic' ? 10 : pacing === 'balanced' ? 6 : 2;
-  const zooms = pacing === 'energetic' ? [1.14, 1.08, 1.18, 1.1] : pacing === 'balanced' ? [1.1, 1.06, 1.12] : [1.05, 1.04];
+  const cadence = pacing === 'energetic' ? 3.0 : pacing === 'balanced' ? 5.0 : 8.5;
+  const maxCuts = pacing === 'energetic' ? 4 : pacing === 'balanced' ? 3 : 2;
+  // Punch-ins only: the zoom ladder never goes back down, so a cut reads as a
+  // new shot instead of a distracting zoom-out.
+  const zooms = pacing === 'energetic' ? [1.08, 1.12, 1.16, 1.2] : pacing === 'balanced' ? [1.07, 1.11, 1.15] : [1.05, 1.08];
   const times: number[] = [];
 
   const push = (value: number) => {
     const t = round2(value);
-    if (t < 0.45 || t > safeDuration - 0.55) return;
-    if (times.some((existing) => Math.abs(existing - t) < 1.15)) return;
+    if (t < 0.7 || t > safeDuration - 0.55) return;
+    if (times.some((existing) => Math.abs(existing - t) < 1.8)) return;
     times.push(t);
   };
 
-  if (hookBoost && safeDuration > 2.2) push(Math.min(1.1, safeDuration * 0.22));
+  if (hookBoost && safeDuration > 2.6) push(Math.min(1.3, safeDuration * 0.24));
   for (const t of cutTimes) push(t);
   for (let t = cadence; t < safeDuration - 0.4; t += cadence) {
     if (times.length >= maxCuts) break;
-    push(t + ((Math.round(t * 10) % 5) - 2) * 0.12);
+    push(t);
   }
 
   return times
@@ -51,7 +54,7 @@ export function defaultMontageCuts(duration: number, pacing: MontagePacing, cutT
     .slice(0, maxCuts)
     .map((at, index) => ({
       at,
-      zoom: hookBoost && index === 0 ? 1.19 : zooms[index % zooms.length],
+      zoom: hookBoost && index === 0 ? 1.1 : zooms[Math.min(index, zooms.length - 1)],
     }));
 }
 
@@ -75,6 +78,7 @@ export function defaultMontage(opts: {
     pacing,
     cuts,
     transition,
+    music: suggestMusicGenre({ style, pacing, text: opts.text }),
     note: undefined,
   };
 }
@@ -91,6 +95,7 @@ export function normalizeMontage(
     pacing: fallback?.pacing && PACINGS.includes(fallback.pacing) ? fallback.pacing : 'balanced',
     cuts: Array.isArray(fallback?.cuts) ? fallback!.cuts! : defaultMontageCuts(safeDuration, 'balanced'),
     transition: fallback?.transition && TRANSITIONS.includes(fallback.transition) ? fallback.transition : 'cut',
+    music: fallback?.music && isMusicGenre(fallback.music) ? fallback.music : undefined,
     note: fallback?.note,
   };
   if (!input || typeof input !== 'object') return base;
@@ -112,27 +117,39 @@ export function normalizeMontage(
     ? (transitionRaw as MontageTransition)
     : base.transition;
 
-  const cuts: MontageCut[] = [];
+  type CutCandidate = { at: number; zoom: number };
+  const candidates: CutCandidate[] = [];
   const rawCuts = Array.isArray(raw.cuts) ? raw.cuts : Array.isArray(raw.cut) ? raw.cut : [];
-  for (const item of rawCuts.slice(0, 16)) {
+  for (const item of rawCuts.slice(0, 12)) {
     let at: number;
     let zoom: number;
     if (typeof item === 'number') {
       at = item;
-      zoom = 1.1;
+      zoom = 1.08;
     } else if (item && typeof item === 'object') {
       const c = item as Record<string, unknown>;
       at = Number(c.at ?? c.time ?? c.t ?? c.start);
-      zoom = Number(c.zoom ?? 1.1);
+      zoom = Number(c.zoom ?? 1.08);
     } else {
       continue;
     }
-    if (!Number.isFinite(at) || at < 0.35 || at > safeDuration - 0.35) continue;
-    const rounded = round2(at);
-    if (cuts.some((existing) => Math.abs(existing.at - rounded) < 0.45)) continue;
-    cuts.push({ at: rounded, zoom: Math.round(clamp(zoom, 1.02, 1.45, 1.1) * 100) / 100 });
+    if (!Number.isFinite(at) || at < 0.6 || at > safeDuration - 0.4) continue;
+    candidates.push({ at: round2(at), zoom: Math.round(clamp(zoom, 1.05, 1.22, 1.08) * 100) / 100 });
   }
-  cuts.sort((a, b) => a.at - b.at);
+  candidates.sort((a, b) => a.at - b.at);
+  const cuts: MontageCut[] = [];
+  for (const candidate of candidates) {
+    if (cuts.length && candidate.at - cuts[cuts.length - 1].at < 2) continue;
+    // Keep the zoom ladder monotonic: a punch-in must never turn into a
+    // zoom-out a few seconds later. Duplicate levels add nothing.
+    const previous = cuts.length ? cuts[cuts.length - 1].zoom : 1;
+    if (candidate.zoom <= previous + 0.005) continue;
+    cuts.push({ at: candidate.at, zoom: candidate.zoom });
+    if (cuts.length >= 4) break;
+  }
+
+  const musicRaw = raw.music ?? raw.musicGenre ?? raw.music_mood;
+  const music = isMusicGenre(musicRaw) ? musicRaw : base.music;
 
   const noteRaw = typeof raw.note === 'string' ? raw.note.replace(/\s+/g, ' ').trim() : '';
   const note = noteRaw ? noteRaw.slice(0, 180) : base.note;
@@ -142,6 +159,7 @@ export function normalizeMontage(
     pacing,
     cuts: cuts.length || rawCuts.length === 0 ? cuts : base.cuts,
     transition,
+    music,
     note,
   };
 }

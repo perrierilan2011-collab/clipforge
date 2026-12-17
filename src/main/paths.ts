@@ -18,6 +18,7 @@ export interface AppPaths {
   resources: string;
   pyScripts: string;
   icons: string;
+  music: string;
   ffmpegDir: string;
   ffmpeg: string;
   ffprobe: string;
@@ -59,6 +60,7 @@ export function getPaths(): AppPaths {
     resources,
     pyScripts: app.isPackaged ? path.join(resources, 'python') : path.join(resources, 'python'),
     icons: path.join(resources, 'icons'),
+    music: path.join(resources, 'music'),
     ffmpegDir: path.join(runtime, 'ffmpeg'),
     ffmpeg: path.join(runtime, 'ffmpeg', 'bin', 'ffmpeg.exe'),
     ffprobe: path.join(runtime, 'ffmpeg', 'bin', 'ffprobe.exe'),

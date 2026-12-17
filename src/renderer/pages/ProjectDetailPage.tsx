@@ -27,6 +27,7 @@ import {
   Share2,
   Sparkles,
   Timer,
+  Trash2,
   TriangleAlert,
   Volume2,
   Wand2,
@@ -42,6 +43,7 @@ import { useApp } from '../state/AppContext';
 import { errorText, formatDate, percent } from '../lib/helpers';
 import {
   Chip,
+  ConfirmDialog,
   EmptyState,
   Modal,
   ProgressBar,
@@ -69,6 +71,8 @@ export function ProjectDetailPage() {
     bumpGlobal,
     refreshQueue,
     refreshProjects,
+    refreshClips,
+    refreshStats,
     refreshSocial,
   } = useApp();
   const [detail, setDetail] = useState<ProjectDetail | null>(null);
@@ -82,6 +86,8 @@ export function ProjectDetailPage() {
   const [renameName, setRenameName] = useState('');
   const [savingName, setSavingName] = useState(false);
   const [changingFolder, setChangingFolder] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deletingProject, setDeletingProject] = useState(false);
   const [preview, setPreview] = useState<{
     open: boolean;
     loading: boolean;
@@ -271,6 +277,22 @@ export function ProjectDetailPage() {
       pushToast('error', t('common.error'), errorText(err));
     } finally {
       setChangingFolder(false);
+    }
+  };
+
+  const removeProject = async () => {
+    if (!liveProject || deletingProject) return;
+    setDeletingProject(true);
+    try {
+      await window.clipforge.projects.delete(liveProject.id);
+      await Promise.all([refreshProjects(), refreshClips(), refreshQueue(), refreshStats(), refreshSocial()]);
+      setDeleteOpen(false);
+      pushToast('success', t('projects.deleted'), liveProject.title);
+      navigate('projects');
+    } catch (err) {
+      pushToast('error', t('common.error'), errorText(err));
+    } finally {
+      setDeletingProject(false);
     }
   };
 
@@ -465,6 +487,10 @@ export function ProjectDetailPage() {
                 >
                   <Pencil size={15} />
                   {t('project.rename')}
+                </button>
+                <button type="button" className="btn btn-danger-ghost" onClick={() => setDeleteOpen(true)}>
+                  <Trash2 size={15} />
+                  {t('projects.delete')}
                 </button>
               </div>
             </div>
@@ -867,6 +893,23 @@ export function ProjectDetailPage() {
           }}
         />
       )}
+
+      <ConfirmDialog
+        open={deleteOpen}
+        danger
+        busy={deletingProject}
+        title={t('projects.deleteConfirm')}
+        message={
+          liveProject
+            ? t('projects.deleteConfirmDescWithCount', { n: detail?.clips.length ?? liveProject.clipCount, title: liveProject.title })
+            : undefined
+        }
+        confirmLabel={t('projects.delete')}
+        onConfirm={() => void removeProject()}
+        onCancel={() => {
+          if (!deletingProject) setDeleteOpen(false);
+        }}
+      />
     </div>
   );
 }

@@ -14,6 +14,7 @@ import {
   Link2,
   Loader2,
   MonitorPlay,
+  Music,
   Plus,
   Quote,
   ScanFace,
@@ -35,6 +36,12 @@ import {
   QUALITIES,
 } from '../../shared/catalog';
 import { estimateProcessing } from '../../shared/estimate';
+import {
+  DEFAULT_MUSIC,
+  MUSIC_GENRES,
+  MUSIC_VOLUME_MAX,
+  MUSIC_VOLUME_MIN,
+} from '../../shared/music';
 import type {
   AspectRatio,
   ClipStyle,
@@ -84,7 +91,8 @@ export function NewProjectPage() {
     quality: settings.exportQuality,
     style: settings.defaultStyle,
     reframe: 'auto',
-    effects: { zoom: true, fade: true, vignette: false, montage: 'dynamic' },
+    effects: { zoom: false, fade: true, vignette: false, montage: 'dynamic' },
+    music: { ...DEFAULT_MUSIC },
     subtitlesEnabled: true,
     subtitlePreset: settings.subtitleStyle.preset,
     reviewBeforeRender: false,
@@ -593,9 +601,87 @@ export function NewProjectPage() {
             </div>
           </section>
 
-          <section className="form-section">
+          <section className="form-section music-section">
             <div className="form-section-head">
               <span className="form-step">3</span>
+              <div>
+                <h3>{t('new.music')}</h3>
+                <p>{t('new.musicDesc')}</p>
+              </div>
+            </div>
+
+            <div className="music-block">
+              <div className="music-controls">
+                <Segmented
+                  options={
+                    [
+                      { value: 'none', label: t('new.musicNone') },
+                      { value: 'auto', label: t('new.musicAuto') },
+                      { value: 'genre', label: t('new.musicGenre') },
+                    ] as { value: 'none' | 'auto' | 'genre'; label: string }[]
+                  }
+                  value={params.music.mode}
+                  onChange={(mode) => patch({ music: { ...params.music, mode } })}
+                />
+              </div>
+
+              {params.music.mode === 'auto' && (
+                <div className="music-note">
+                  <span className="music-note-icon">
+                    <Sparkles size={14} />
+                  </span>
+                  {t('new.musicAutoDesc')}
+                </div>
+              )}
+
+              {params.music.mode === 'genre' && (
+                <div className="music-genres" role="radiogroup" aria-label={t('new.musicGenreDesc')}>
+                  {MUSIC_GENRES.map((genre) => (
+                    <button
+                      key={genre.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={params.music.genre === genre.id}
+                      className={`music-genre ${params.music.genre === genre.id ? 'is-active' : ''}`}
+                      onClick={() => patch({ music: { ...params.music, genre: genre.id } })}
+                    >
+                      <span className="music-genre-icon">
+                        <Music size={15} />
+                      </span>
+                      <strong>{t(genre.labelKey as any)}</strong>
+                      <span>{t(genre.descKey as any)}</span>
+                      {params.music.genre === genre.id && (
+                        <span className="music-genre-check">
+                          <Check size={11} strokeWidth={3} />
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {params.music.mode !== 'none' && (
+                <label className="music-volume">
+                  <span>{t('new.musicVolume')}</span>
+                  <input
+                    type="range"
+                    min={MUSIC_VOLUME_MIN}
+                    max={MUSIC_VOLUME_MAX}
+                    step={0.01}
+                    value={params.music.volume}
+                    onChange={(e) =>
+                      patch({ music: { ...params.music, volume: Number(e.target.value) || DEFAULT_MUSIC.volume } })
+                    }
+                  />
+                  <em>{Math.round(params.music.volume * 100)}%</em>
+                </label>
+              )}
+            </div>
+          </section>
+
+          <section className="form-section">
+            <div className="form-section-head">
+              <span className="form-step">4</span>
               <div>
                 <h3>{t('new.advanced')}</h3>
                 <p>{t('new.willStart')}</p>
@@ -781,6 +867,16 @@ export function NewProjectPage() {
               <div className="summary-row">
                 <span>{t('new.subtitles')}</span>
                 <strong>{params.subtitlesEnabled ? t('new.subtitlesIncluded') : t('new.subtitlesNone')}</strong>
+              </div>
+              <div className="summary-row">
+                <span>{t('new.music')}</span>
+                <strong>
+                  {params.music.mode === 'none'
+                    ? t('new.musicNone')
+                    : params.music.mode === 'auto'
+                      ? t('new.musicAuto')
+                      : t(`music.genre.${params.music.genre}` as any)}
+                </strong>
               </div>
               <div className="summary-row">
                 <span>{t('new.summaryDest')}</span>

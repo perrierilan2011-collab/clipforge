@@ -22,7 +22,7 @@ import { getSocialPlatform } from '../../shared/social';
 import { mediaUrl } from '../../shared/media';
 import { useApp } from '../state/AppContext';
 import { errorText, formatDate } from '../lib/helpers';
-import { HoldButton, Modal, Segmented, Skeleton, Spinner, StatusBadge } from './ui';
+import { ConfirmDialog, Modal, Segmented, Skeleton, Spinner, StatusBadge } from './ui';
 import { SubtitleEditor, SubtitlePreview } from './SubtitlePreview';
 import { StudioEditor } from './StudioEditor';
 
@@ -54,6 +54,7 @@ export function ClipModal() {
   const [aiStyleBusy, setAiStyleBusy] = useState(false);
   const [regenerating, setRegenerating] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [exportState, setExportState] = useState<'idle' | 'running' | 'done'>('idle');
   const [exportPercent, setExportPercent] = useState(0);
   const exportDoneTimer = useRef<number | null>(null);
@@ -310,6 +311,7 @@ export function ClipModal() {
       await refreshClips();
       await refreshStats();
       await refreshProjects();
+      setDeleteOpen(false);
       pushToast('success', t('clips.deleted'));
       closeClip();
     } catch (err) {
@@ -413,22 +415,16 @@ export function ClipModal() {
               </button>
             </div>
             <div className="clip-modal-foot-right">
-              <HoldButton
-                className="btn btn-danger-ghost btn-sm hold-delete-btn"
-                holdMs={950}
+              <button
+                type="button"
+                className="btn btn-danger-ghost btn-sm"
+                title={t('clips.delete')}
                 disabled={deleting}
-                title={t('clips.holdToDelete')}
-                holdChildren={
-                  <>
-                    <Trash2 size={15} />
-                    {t('clips.holdRelease')}
-                  </>
-                }
-                onComplete={() => void removeClip()}
+                onClick={() => setDeleteOpen(true)}
               >
                 {deleting ? <Spinner size={15} /> : <Trash2 size={15} />}
                 {deleting ? t('common.loading') : t('clips.delete')}
-              </HoldButton>
+              </button>
               <button type="button" className="btn btn-ghost btn-sm" onClick={closeClip}>
                 <X size={15} />
                 {t('common.close')}
@@ -692,6 +688,17 @@ export function ClipModal() {
           </div>
         )}
       </Modal>
+
+      <ConfirmDialog
+        open={deleteOpen}
+        danger
+        busy={deleting}
+        title={t('clips.deleteConfirm')}
+        message={t('clips.deleteConfirmDesc')}
+        confirmLabel={t('clips.delete')}
+        onConfirm={() => void removeClip()}
+        onCancel={() => setDeleteOpen(false)}
+      />
     </>
   );
 }

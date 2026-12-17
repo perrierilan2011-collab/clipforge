@@ -23,6 +23,7 @@ import {
   overlapRatio,
   snapRange,
   type Sentence,
+  type SnappedRange,
 } from './transcript-utils';
 
 export interface AnalyzeOptions {
@@ -117,6 +118,61 @@ const GENERIC_HOOK_PATTERNS = [
   /shocking truth/i, /what nobody tells you/i,
 ];
 
+/** Openers (normalized, no accents) that waste the first seconds of a clip. */
+const FILLER_HOOK_OPENERS = [
+  'et', 'mais', 'donc', 'alors', 'du coup', 'voila', 'bref', 'ensuite', 'apres', 'aussi',
+  'euh', 'bah', 'ben', 'bon', 'ok', 'okay', 'salut', 'bonjour', 'hello', 'hi', 'hey',
+  'and', 'but', 'so', 'then', 'well', 'like', 'you know', 'yeah', 'um', 'uh', 'basically',
+  'aujourd hui', 'today', 'dans cette video', 'in this video',
+];
+
+/**
+ * Score the first sentence as a hook: the first 3 seconds must intrigue.
+ * Positive = strong opening, negative = filler / preamble to skip.
+ */
+function openingHookScore(text: string): number {
+  const first = text.split(/(?<=[.!?…])\s+/).find((part) => part.trim().length > 0) ?? text;
+  const t = norm(first).trim();
+  const words = t.split(/\s+/).filter(Boolean);
+  if (!words.length) return 0;
+  let score = 0;
+  if (/\?/.test(first)) score += 3;
+  if (/\d/.test(first)) score += 2;
+  score += Math.min(4, countHits(t, GENERAL_SIGNALS) * 2);
+  if (words.length >= 4 && words.length <= 16) score += 1;
+  if (words.length < 4) score -= 2;
+  if (FILLER_HOOK_OPENERS.some((c) => t === c || t.startsWith(`${c} `))) score -= 3;
+  if (/[!]/.test(first)) score += 1;
+  return score;
+}
+
+/**
+ * If a passage opens on a filler / preamble sentence, try moving the start to
+ * the next sentence (the actual hook) while keeping the same total duration.
+ */
+function preferHookStart(
+  sentences: Sentence[],
+  range: SnappedRange,
+  targetDuration: number,
+  videoDuration: number,
+): SnappedRange {
+  const startIdx = sentences.findIndex((s) => Math.abs(s.start - range.start) < 0.12);
+  if (startIdx < 0 || startIdx >= sentences.length - 1) return range;
+  const current = openingHookScore(range.text || sentences[startIdx].text);
+  if (current >= 2) return range;
+  const next = sentences[startIdx + 1];
+  const gap = next.start - range.start;
+  // Hop over a short preamble that eats into the first 3 seconds.
+  if (gap > 3.2) return range;
+  if (next.end - range.start > targetDuration * 1.45) return range;
+  const shifted = snapRange(sentences, next.start, range.end + gap, targetDuration, videoDuration);
+  const shiftedIdx = sentences.findIndex((s) => Math.abs(s.start - shifted.start) < 0.12);
+  if (shiftedIdx !== startIdx + 1) return range;
+  if (shifted.end - shifted.start < Math.min(4, targetDuration * 0.5)) return range;
+  const nextScore = openingHookScore(shifted.text);
+  return nextScore >= current + 2.5 ? shifted : range;
+}
+
 const STRUCTURE_FEATURES: Record<Locale, {
   question: string; strong: string; number: string; complete: string; isolated: string;
 }> = {
@@ -169,6 +225,8 @@ export function heuristicScore(
   const trimmed = t.trim();
   const startsWithConnector = OPENING_CONNECTORS.some((c) => trimmed === c || trimmed.startsWith(`${c} `));
   if (startsWithConnector) score -= 6;
+  // Hook-first: the opening seconds carry the most weight for retention.
+  score += Math.max(-6, Math.min(8, openingHookScore(text) * 1.4));
   const complete = /[.!?…]$/.test(text.trim());
   if (complete) score += 4;
   if (style === 'punchlines') {
@@ -443,7 +501,8 @@ function heuristicCandidates(
   for (let i = 0; i < sentences.length; i++) {
     const s = sentences[i];
     if (s.start >= videoDuration - 2) break;
-    const snapped = snapRange(sentences, s.start, s.start + targetDuration, targetDuration, videoDuration);
+    let snapped = snapRange(sentences, s.start, s.start + targetDuration, targetDuration, videoDuration);
+    snapped = preferHookStart(sentences, snapped, targetDuration, videoDuration);
     if (snapped.end - snapped.start < Math.min(4, targetDuration * 0.5)) continue;
     const words = sentences
       .filter((x) => x.start >= snapped.start - 0.05 && x.end <= snapped.end + 0.05)
@@ -576,13 +635,15 @@ function parseJsonLoose<T = unknown>(raw: string): T | null {
 }
 
 const SYSTEM_ANALYSIS = `Tu es un monteur vidéo professionnel spécialisé dans les clips courts viraux à fort potentiel. Tu analyses des transcriptions horodatées et tu repères les moments qui fonctionnent seuls, sans contexte extérieur.
-Méthode obligatoire (hooks d'abord) :
-- Pour chaque moment, tu identifies D'ABORD le hook : la phrase d'accroche la plus forte, placée dans les 2 premières secondes, qui crée curiosité, tension, surprise ou promesse concrète.
-- Tu construis ensuite le passage autour de ce hook : il doit commencer et se terminer sur une phrase complète, sans préambule mollet.
+Règle n°1 — le hook dans les 3 premières secondes :
+- Les 3 premières secondes décident de tout : le passage doit être captivant immédiatement, avec une phrase d'accroche forte qui crée curiosité, tension, surprise ou promesse concrète.
+- Le passage commence EXACTEMENT sur cette phrase-hook (idéalement une question, un chiffre, une erreur, une opposition ou une affirmation contre-intuitive). Aucun préambule, aucune salutation, aucun connecteur (« Et », « Donc », « Alors », « Voilà », « Bref », « Du coup »…), aucune phrase molle avant le hook.
+- Si le hook est précédé d'une phrase de remplissage, avance le "start" jusqu'à la phrase-hook. Termine toujours sur une phrase complète.
 Règles de montage professionnel :
-- Tu proposes un plan de montage réaliste pour chaque moment : "layout" ("single" = plein cadre, ou "split-vertical" = le cadre est coupé en deux, une moitié en haut et l'autre en bas, à choisir quand il faut tout voir en même temps : comparaison, démonstration, interlocuteur + action, schéma, deux sujets distincts), "pacing" ("calm", "balanced" ou "energetic"), "cuts" (punch-ins de zoom : {"at": secondes relatives au début du clip, "zoom": 1.04 à 1.45}, max 8, jamais dans les 0,4 premières secondes), "transition" ("cut", "fade" ou "flash") et "note" (courte justification en une phrase).
-- Un bon montage alterne les valeurs de zoom, respecte le rythme de la parole et ne surcharge pas les clips posés.
-- AUCUNE musique : tu n'ajoutes ni ne suggères jamais de musique ni de piste audio, le son d'origine reste seul.
+- Tu proposes un plan de montage réaliste pour chaque moment : "layout" ("single" = plein cadre, ou "split-vertical" = le cadre est coupé en deux, une moitié en haut et l'autre en bas, à choisir seulement quand il faut tout voir en même temps : comparaison, démonstration, interlocuteur + action, schéma), "pacing" ("calm", "balanced" ou "energetic"), "cuts" (coupes franches de type punch-in : {"at": secondes relatives au début du clip, "zoom": 1.05 à 1.18}, max 4, espacés d'au moins 2 secondes, jamais avant 0,6 s, valeurs STRICTEMENT croissantes pour ne jamais dézoomer), "transition" ("cut", "fade" ou "flash"), "music" (ambiance de fond parmi "calm", "cinematic", "upbeat", "emotional", "lofi") et "note" (courte justification).
+- Préfère des coupes franches qui changent le cadrage à de longs zooms lents ou glissements : pas de zoom lent, pas d'aller-retour de zoom, pas de mouvement de caméra continu.
+- Un bon montage reste sobre : 1 à 4 coupes, calées sur des débuts de phrase ou des relances, sans surcharger les passages posés.
+- La musique est une bande-son de fond : tu choisis seulement l'ambiance "music" selon le ton du passage, sans jamais inventer de paroles ni de citation.
 Règles absolues :
 - Tu respectes strictement le sens des propos : tu n'inventes aucune citation, aucun chiffre et aucun fait.
 - Tu évites les passages répétitifs ou redondants entre eux.
@@ -595,9 +656,10 @@ Méthode obligatoire (hooks d'abord) :
 - Un bon hook part d'un détail précis du passage : une idée contre-intuitive, un chiffre réel, une erreur, une question que le passage résout vraiment.
 - Ensuite seulement tu écris les titres, la description et les hashtags, cohérents avec le meilleur hook.
 Règles de montage :
-- "montage" : {"layout":"single" ou "split-vertical","pacing":"calm" ou "balanced" ou "energetic","cuts":[{"at":secondes relatives au début du clip,"zoom":1.04 à 1.45}],"transition":"cut" ou "fade" ou "flash","note":"..."}.
+- "montage" : {"layout":"single" ou "split-vertical","pacing":"calm" ou "balanced" ou "energetic","cuts":[{"at":secondes relatives au début du clip,"zoom":1.05 à 1.18}],"transition":"cut" ou "fade" ou "flash","music":"calm" ou "cinematic" ou "upbeat" ou "emotional" ou "lofi","note":"..."}.
+- "cuts" : coupes franches (punch-ins), max 3, espacées d'au moins 2 secondes, jamais avant 0,6 s, valeurs strictement croissantes (jamais de dézoom), sur des débuts de phrase. Pas de zoom lent, pas d'aller-retour.
 - Choisis "split-vertical" uniquement quand il faut tout voir en même temps (comparaison, démonstration, deux sujets, schéma) : le cadre est alors coupé en deux, une moitié en haut et l'autre en bas.
-- AUCUNE musique : ne propose ni ne mentionne jamais de musique ou de piste audio.
+- "music" est seulement une ambiance de fond choisie selon le ton du passage (aucune parole inventée).
 Règles absolues :
 - Tu restes strictement fidèle au sens du passage : aucune citation inventée, aucun chiffre inventé, aucune promesse absente du texte.
 - Tu évites les formules creuses et les ouvertures de transcript : « Découvrez », « Plongez », « Dans cette vidéo », « Voici pourquoi », « Incroyable », « Vous ne croirez jamais », « Et », « Donc », « Alors ».
@@ -642,21 +704,21 @@ async function analyzeChunkWithOllama(
 ${chunk.text}
 
 Mission (dans cet ordre) :
-1. Repère d'abord le meilleur HOOK de chaque moment : la phrase d'accroche la plus forte, dès les 2 premières secondes.
+1. Repère d'abord le HOOK de chaque moment : la phrase d'accroche la plus forte qui rend les 3 PREMIÈRES SECONDES du clip captivantes (curiosité, tension, chiffre, question, erreur ou promesse concrète). Le clip doit commencer exactement sur cette phrase, sans préambule ni connecteur (« Et », « Donc », « Alors », « Voilà », « Bref »…).
 2. Style de clipping recherché : ${styleHint}.
 3. Durée cible de chaque clip : ${opts.targetDuration} secondes (tolérance ±25 %).
 4. Propose ${askCount} moments différents et autonomes dans cet extrait.
-5. Pour chaque moment, définis un plan de montage professionnel : "layout" ("single" ou "split-vertical" si et seulement s'il faut tout voir en même temps : comparaison, démonstration, deux sujets, schéma), "pacing" ("calm", "balanced" ou "energetic"), "cuts" (punch-ins {"at": secondes relatives au début du clip, "zoom": 1.04 à 1.45}, 1 à 8 selon le rythme, jamais avant 0,4 s), "transition" ("cut", "fade" ou "flash") et "note".
+5. Pour chaque moment, définis un plan de montage professionnel : "layout" ("single" ou "split-vertical" si et seulement s'il faut tout voir en même temps : comparaison, démonstration, deux sujets, schéma), "pacing" ("calm", "balanced" ou "energetic"), "cuts" (coupes franches {"at": secondes relatives au début du clip, "zoom": 1.05 à 1.18}, max 4, espacés d'au moins 2 s, jamais avant 0,6 s, zooms strictement croissants, jamais de dézoom), "transition" ("cut", "fade" ou "flash"), "music" ("calm", "cinematic", "upbeat", "emotional" ou "lofi") et "note".
 Contraintes :
-- "start" et "end" sont des nombres en secondes, compris entre ${chunk.start.toFixed(1)} et ${chunk.end.toFixed(1)}, alignés sur les bornes des phrases.
+- "start" et "end" sont des nombres en secondes, compris entre ${chunk.start.toFixed(1)} et ${chunk.end.toFixed(1)}, alignés sur les bornes des phrases. "start" tombe sur la phrase-hook.
 - Chaque passage doit être compréhensible sans avoir vu le reste de la vidéo.
 - Ne coupe jamais au milieu d'une phrase et ne propose pas deux moments qui répètent la même idée.
-- "hook" est l'accroche orale de 5 à 10 mots, fidèle, concrète, qui crée une vraie curiosité (question, contraste, chiffre réel ou conséquence). "title" : titre accrocheur et fidèle (80 caractères max), sans point final, aligné sur le hook. "reason" : une phrase expliquant le choix, hook compris. "score" : entier de 0 à 100.
+- "hook" est l'accroche orale de 5 à 10 mots, fidèle, concrète, qui crée une vraie curiosité (question, contraste, chiffre réel ou conséquence). "title" : titre accrocheur et fidèle (80 caractères max), sans point final, aligné sur le hook. "reason" : une phrase expliquant le choix, hook compris. "score" : entier de 0 à 100, où la force des 3 premières secondes pèse le plus.
 - Interdits dans title et hook : « Découvrez », « Plongez », « Dans cette vidéo », « Incroyable », « Vous ne croirez jamais », et toute promesse absente du passage.
-- Aucune musique : ne propose jamais de musique, de beat ou de piste audio ; seul le son original du passage est conservé.
+- Pas de zoom lent ni de mouvement continu : seulement quelques coupes franches qui changent le cadrage. "music" est une simple ambiance de fond, sans paroles inventées.
 - Même langue que la transcription pour title, hook, reason et note.${languageDirective(opts.transcript.language, 'title, hook, reason et note')}
 Réponds uniquement avec ce JSON :
-{"moments":[{"start":0,"end":30,"title":"...","hook":"...","score":80,"reason":"...","montage":{"layout":"single","pacing":"balanced","cuts":[{"at":3.2,"zoom":1.12}],"transition":"cut","note":"..."}}]}`;
+{"moments":[{"start":0,"end":30,"title":"...","hook":"...","score":80,"reason":"...","montage":{"layout":"single","pacing":"balanced","cuts":[{"at":3.2,"zoom":1.1}],"transition":"cut","music":"cinematic","note":"..."}}]}`;
   const raw = await chatOllama(opts.ollamaPort, opts.ollamaModel, SYSTEM_ANALYSIS, user, {
     temperature: opts.temperature,
     json: true,
@@ -723,13 +785,13 @@ async function enrichWithOllama(
 2. "titles" : 4 titres accrocheurs et fidèles (80 caractères max chacun), classés du plus fort au plus faible, cohérents avec les hooks.
 3. "description" : 1 à 2 phrases de description fidèles.
 4. "hashtags" : 6 hashtags pertinents (chacun commençant par #), en lien direct avec le contenu.
-5. "montage" : plan de montage professionnel du passage : {"layout":"single" ou "split-vertical","pacing":"calm" ou "balanced" ou "energetic","cuts":[{"at":secondes relatives au début du passage,"zoom":1.04 à 1.45}],"transition":"cut" ou "fade" ou "flash","note":"courte justification"}. Choisis "split-vertical" seulement s'il faut tout voir en même temps (comparaison, démonstration, deux sujets, schéma) : le cadre est coupé en deux, une moitié en haut et l'autre en bas. Les coupes tombent sur des débuts de phrases, jamais avant 0,4 s, et restent sobres sur un passage posé.
-Aucune musique : ne propose jamais de musique, de beat ou de piste audio. Ne recopie pas forcément les titres et hooks actuels : propose de vraies alternatives, sans inventer de citation ni de chiffre. Garde la langue du passage.${languageDirective(opts.transcript.language, 'titles, hooks, description et note')}
+5. "montage" : plan de montage professionnel du passage : {"layout":"single" ou "split-vertical","pacing":"calm" ou "balanced" ou "energetic","cuts":[{"at":secondes relatives au début du passage,"zoom":1.05 à 1.18}],"transition":"cut" ou "fade" ou "flash","music":"calm" ou "cinematic" ou "upbeat" ou "emotional" ou "lofi","note":"courte justification"}. Choisis "split-vertical" seulement s'il faut tout voir en même temps (comparaison, démonstration, deux sujets, schéma) : le cadre est coupé en deux, une moitié en haut et l'autre en bas. Les coupes sont des coupes franches (max 3), espacées d'au moins 2 s, jamais avant 0,6 s, sur des débuts de phrase, avec des zooms strictement croissants (jamais de dézoom). Pas de zoom lent ni d'aller-retour : mieux vaut couper que glisser longtemps.
+"music" est seulement une ambiance de fond choisie selon le ton ; pas de paroles inventées. Ne recopie pas forcément les titres et hooks actuels : propose de vraies alternatives, sans inventer de citation ni de chiffre. Garde la langue du passage.${languageDirective(opts.transcript.language, 'titles, hooks, description et note')}
 
 ${blocks}
 
 Réponds uniquement avec ce JSON :
-{"clips":[{"index":0,"hooks":["...","...","...","..."],"titles":["...","...","...","..."],"description":"...","hashtags":["#...","#..."],"montage":{"layout":"single","pacing":"balanced","cuts":[{"at":3.2,"zoom":1.12}],"transition":"cut","note":"..."}}]}`;
+{"clips":[{"index":0,"hooks":["...","...","...","..."],"titles":["...","...","...","..."],"description":"...","hashtags":["#...","#..."],"montage":{"layout":"single","pacing":"balanced","cuts":[{"at":3.2,"zoom":1.1}],"transition":"cut","music":"cinematic","note":"..."}}]}`;
     try {
       const raw = await chatOllama(opts.ollamaPort, opts.ollamaModel, SYSTEM_ENRICH, user, {
         temperature: Math.max(0.2, opts.temperature),
@@ -966,13 +1028,14 @@ export async function analyzeTranscript(opts: AnalyzeOptions): Promise<AnalyzeRe
         }
         for (const m of moments) {
           if (!(m.end > m.start)) continue;
-          const snapped = snapRange(sentences, m.start, m.end, opts.targetDuration, videoDuration);
+          let snapped = snapRange(sentences, m.start, m.end, opts.targetDuration, videoDuration);
+          snapped = preferHookStart(sentences, snapped, opts.targetDuration, videoDuration);
           const duration = snapped.end - snapped.start;
           if (duration < Math.min(4, opts.targetDuration * 0.5)) continue;
           const text = snapped.text || chunk.sentences.find((s) => s.start >= m.start)?.text || '';
           if (!text.trim()) continue;
           const h = heuristicScore(text, text.split(/\s+/).length, duration, opts.style);
-          const score = Math.round(Math.min(99, Math.max(10, m.score * 0.8 + h.score * 0.2)));
+          const score = Math.round(Math.min(99, Math.max(10, m.score * 0.72 + h.score * 0.28)));
           aiPassages.push({
             start: snapped.start,
             end: snapped.end,

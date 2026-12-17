@@ -8,7 +8,7 @@ import type {
   ClipStyle,
   GenerationParams,
   MontageCut,
-  MontageIntensity,
+  MusicGenre,
   PassageMontage,
   Project,
   RenderParams,
@@ -44,6 +44,8 @@ export interface RenderClipOptions {
   previewHeight?: number;
   edit?: ClipEdit | null;
   montage?: PassageMontage | null;
+  /** Resolved background music bed (path + relative level). */
+  music?: { path: string; volume: number; genre: MusicGenre } | null;
   onProgress?: (percent: number) => void;
   onStage?: (stage: 'face' | 'render' | 'thumbnail', percent: number) => void;
 }
@@ -72,92 +74,39 @@ function safeUnlink(file: string | null | undefined): void {
 }
 
 /**
- * Pick the moments where a punch-in feels natural: sentence starts, emphatic
- * words and a musical fallback cadence when the transcript is sparse.
- */
-function buildPunchTimes(
-  words: WordTiming[],
-  start: number,
-  end: number,
-  intensity: MontageIntensity,
-): number[] {
-  const duration = Math.max(0.5, end - start);
-  const local = words
-    .filter((word) => word.end > start && word.start < end)
-    .map((word) => ({
-      text: word.word.trim(),
-      start: Math.max(0, word.start - start),
-      end: Math.min(duration, word.end - start),
-    }))
-    .sort((a, b) => a.start - b.start);
-
-  const times: number[] = [];
-  const push = (value: number) => {
-    const time = Math.max(0.08, Math.min(duration - 0.35, value));
-    if (times.every((existing) => Math.abs(existing - time) > 0.62)) times.push(time);
-  };
-
-  if (local.length) push(0.12);
-  for (let index = 1; index < local.length; index++) {
-    const previous = local[index - 1];
-    const current = local[index];
-    if (current.start - previous.end >= 0.34) push(current.start);
-  }
-  for (const word of local) {
-    const letters = word.text.replace(/[^\p{L}\p{N}]/gu, '');
-    const emphatic = /[!?]$/.test(word.text) || (letters.length >= 7 && /^[\p{Lu}\p{N}]/u.test(word.text));
-    if (emphatic) push(word.start);
-  }
-
-  // Guarantee a minimum rhythm even when the transcript has very few pauses.
-  const cadence = intensity === 'dynamic' ? 2.4 : 3.4;
-  for (let time = 1.1; time < duration - 0.5; time += cadence) push(time);
-
-  return times.slice(0, 16).sort((a, b) => a - b);
-}
-
-/**
- * Build the FFmpeg zoompan expression: an optional slow push-in plus decaying
- * zoom punches. The decay keeps the motion smooth instead of a hard jump cut.
+ * Build the FFmpeg zoompan expression: an optional subtle slow push-in plus
+ * clean, permanent punch-in cuts. No decaying pulses or zoom-outs: every AI
+ * cut holds its framing until the next cut, so the edit reads as a new shot.
  */
 function buildSmartZoomExpr(
   opts: {
     duration: number;
     fps: number;
     slowZoom: boolean;
-    montage: MontageIntensity;
-    punchTimes: number[];
     cuts?: MontageCut[];
   },
 ): string | null {
   const frames = Math.max(1, Math.round(opts.duration * opts.fps));
-  const baseAmount = opts.slowZoom ? 0.05 : 0;
-  const pulseAmount =
-    opts.montage === 'dynamic' ? 0.075 : opts.montage === 'soft' ? 0.042 : 0;
+  const baseAmount = opts.slowZoom ? 0.03 : 0;
   const cuts = (opts.cuts ?? []).filter((cut) => cut.at > 0.05 && cut.at < opts.duration - 0.05);
-  if (baseAmount <= 0 && pulseAmount <= 0 && !cuts.length) return null;
+  if (baseAmount <= 0 && !cuts.length) return null;
 
-  const decay = opts.montage === 'dynamic' ? 0.24 : 0.34;
   const fps = Number(opts.fps.toFixed(3));
   let expression = `1+${baseAmount}*on/${frames}`;
-  if (pulseAmount > 0) {
-    for (const time of opts.punchTimes) {
-      expression += `+${pulseAmount}*if(gte(on/${fps},${time.toFixed(2)}),exp(-(on/${fps}-${time.toFixed(2)})/${decay}),0)`;
-    }
-  }
-  // AI plan cuts: hard zoom jumps (punch-ins) that stay until the next cut.
+  // AI plan cuts: hard punch-ins that stay until the next cut. Targets are
+  // locked to 1.05 – 1.22 and already sorted in increasing order.
   if (cuts.length) {
     let previous = 1;
     for (const cut of cuts) {
-      const target = Math.min(1.45, Math.max(1.02, cut.zoom));
+      const target = Math.min(1.22, Math.max(1.05, cut.zoom));
       const delta = target - previous;
-      previous = target;
+      previous = Math.max(previous, target);
       if (Math.abs(delta) > 0.005) {
         expression += `+(${delta.toFixed(3)})*gte(on/${fps},${cut.at.toFixed(2)})`;
       }
     }
   }
-  return `min(max(${expression},1),1.5)`;
+  return `min(max(${expression},1),1.28)`;
 }
 
 export async function renderClip(opts: RenderClipOptions): Promise<RenderClipResult> {
@@ -239,7 +188,8 @@ export async function renderClip(opts: RenderClipOptions): Promise<RenderClipRes
       const facesDir = path.join(workspaceDir, 'faces');
       fs.mkdirSync(facesDir, { recursive: true });
       const stamp = Math.round(fs.statSync(sourcePath).mtimeMs);
-      const faceFile = path.join(facesDir, `f-${stamp}-${Math.round(start * 10)}-${Math.round(end * 10)}.json`);
+      // v2: includes mouth-motion scores for active-speaker framing.
+      const faceFile = path.join(facesDir, `f2-${stamp}-${Math.round(start * 10)}-${Math.round(end * 10)}.json`);
       opts.onStage?.('face', 0);
       const faceData = await detectFacesForClip({
         videoPath: sourcePath,
@@ -285,21 +235,18 @@ export async function renderClip(opts: RenderClipOptions): Promise<RenderClipRes
     cropFilter = `crop=w=${cw}:h=${ch}:x=${Math.round(centerX)}:y=${Math.round(centerY)}`;
   }
 
-  const montageCuts = montage?.cuts ?? [];
   const montageIntensity = params.effects.montage ?? 'dynamic';
+  const montageCuts = montageIntensity === 'off' ? [] : (montage?.cuts ?? []);
   let zoomExpr: string | null = null;
-  if (duration > 1 && (params.effects.zoom || montageIntensity !== 'off' || montageCuts.length > 0)) {
-    const punchTimes = montageIntensity === 'off' ? [] : buildPunchTimes(opts.words, start, end, montageIntensity);
+  if (duration > 1 && (params.effects.zoom || montageCuts.length > 0)) {
     zoomExpr = buildSmartZoomExpr({
       duration,
       fps: srcFps,
       slowZoom: params.effects.zoom,
-      montage: montageIntensity,
-      punchTimes,
       cuts: montageCuts,
     });
     if (zoomExpr) {
-      log('debug', 'render', `Smart montage: ${punchTimes.length} punch-ins, ${montageCuts.length} AI cuts, intensity=${montageIntensity}, layout=${montage?.layout ?? 'single'}`);
+      log('debug', 'render', `Smart montage: ${montageCuts.length} punch-in cuts, slowZoom=${params.effects.zoom}, intensity=${montageIntensity}, layout=${montage?.layout ?? 'single'}`);
     }
   }
   const zoomFilter = zoomExpr
@@ -317,13 +264,14 @@ export async function renderClip(opts: RenderClipOptions): Promise<RenderClipRes
     tailFilters.push(`fade=t=in:st=0:d=${fadeDur},fade=t=out:st=${(duration - fadeDur).toFixed(3)}:d=${fadeDur}`);
   }
   if (montage?.transition === 'flash' && montageCuts.length) {
-    for (const cut of montageCuts) {
-      const from = Math.max(0, cut.at - 0.05);
-      const to = Math.min(duration, cut.at + 0.09);
-      tailFilters.push(
-        `drawbox=x=0:y=0:w=iw:h=ih:color=white@0.5:t=fill:enable='between(t,${from.toFixed(2)},${to.toFixed(2)})'`,
-      );
-    }
+    // One short accent on the first cut only: flashing on every punch-in
+    // quickly looks like a strobing glitch.
+    const cut = montageCuts[0];
+    const from = Math.max(0, cut.at - 0.05);
+    const to = Math.min(duration, cut.at + 0.09);
+    tailFilters.push(
+      `drawbox=x=0:y=0:w=iw:h=ih:color=white@0.5:t=fill:enable='between(t,${from.toFixed(2)},${to.toFixed(2)})'`,
+    );
   }
   tailFilters.push('format=yuv420p');
 
@@ -361,23 +309,47 @@ export async function renderClip(opts: RenderClipOptions): Promise<RenderClipRes
     const fadeDur = 0.3;
     audioFilters.push(`afade=t=in:st=0:d=${fadeDur}`, `afade=t=out:st=${(duration - fadeDur).toFixed(3)}:d=${fadeDur}`);
   }
+  const music = opts.music && fs.existsSync(opts.music.path) ? opts.music : null;
+  const musicVolume = music ? Math.min(0.5, Math.max(0.02, music.volume)) : 0;
+  let audioComplex: string | null = null;
+  if (music) {
+    // Loop the bed under the clip, fade it in/out and mix it low under the
+    // original voice so speech stays intelligible.
+    const fadeOutStart = Math.max(0.2, duration - 0.9);
+    const bedChain = `volume=${musicVolume.toFixed(3)},afade=t=in:st=0:d=0.7,afade=t=out:st=${fadeOutStart.toFixed(3)}:d=0.9`;
+    if (hasAudio) {
+      const voiceChain = audioFilters.length ? audioFilters.join(',') : 'anull';
+      audioComplex = `[0:a]${voiceChain}[voice];[1:a]${bedChain}[bed];[voice][bed]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[aout]`;
+    } else {
+      audioComplex = `[1:a]${bedChain}[aout]`;
+    }
+  }
 
   const buildArgs = (encoderId: typeof hw.id): string[] => {
-    const videoArgs: string[] = filterComplex
-      ? ['-filter_complex', filterComplex, '-map', '[vout]']
-      : ['-vf', filterChain, '-map', '0:v:0'];
+    const inputs: string[] = ['-y', '-ss', start.toFixed(3), '-i', sourcePath];
+    if (music) inputs.push('-stream_loop', '-1', '-i', music.path);
+    inputs.push('-t', duration.toFixed(3));
+
+    let videoArgs: string[];
+    let audioMap: string[];
+    if (filterComplex) {
+      const fc = audioComplex ? `${filterComplex};${audioComplex}` : filterComplex;
+      videoArgs = ['-filter_complex', fc, '-map', '[vout]'];
+      audioMap = audioComplex ? ['-map', '[aout]'] : ['-map', '0:a:0?'];
+    } else if (audioComplex) {
+      const fc = `[0:v]${filterChain}[vout];${audioComplex}`;
+      videoArgs = ['-filter_complex', fc, '-map', '[vout]'];
+      audioMap = ['-map', '[aout]'];
+    } else {
+      videoArgs = ['-vf', filterChain, '-map', '0:v:0'];
+      audioMap = ['-map', '0:a:0?'];
+    }
+
     const args: string[] = [
-      '-y',
-      '-ss',
-      start.toFixed(3),
-      '-i',
-      sourcePath,
-      '-t',
-      duration.toFixed(3),
+      ...inputs,
       ...videoArgs,
       ...encoderArgs(encoderId, outW, outH, srcFps, qualityForEncoder),
-      '-map',
-      '0:a:0?',
+      ...audioMap,
       '-c:a',
       'aac',
       '-b:a',
@@ -385,7 +357,7 @@ export async function renderClip(opts: RenderClipOptions): Promise<RenderClipRes
       '-ar',
       '48000',
     ];
-    if (audioFilters.length) args.push('-af', audioFilters.join(','));
+    if (audioFilters.length && !music) args.push('-af', audioFilters.join(','));
     args.push('-movflags', '+faststart', '-max_muxing_queue_size', '2048', '-metadata', `title=${project.title}`, tempOut);
     return args;
   };
@@ -471,6 +443,7 @@ export async function renderClip(opts: RenderClipOptions): Promise<RenderClipRes
     hasAudio,
     edit: opts.edit ?? null,
     montage: montage ?? null,
+    music: music ? { genre: music.genre, volume: musicVolume } : null,
   };
   log('info', 'render', `Rendered ${path.basename(outputPath)} (${outW}x${outH}, encoder=${usedEncoder}, tracking=${tracking}, layout=${montage?.layout ?? 'single'})`);
   return {

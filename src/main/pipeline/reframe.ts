@@ -146,14 +146,21 @@ export function computeCropPath(opts: {
   let sawFace = false;
 
   for (const pt of points) {
+    const faces = (pt.faces ?? []).filter((f) => {
+      const [, , w, h, score = 0.8] = f;
+      return w >= 0.015 && h >= 0.015 && w <= 0.95 && h <= 0.95 && score >= 0.4;
+    });
+    const maxSpeak = faces.reduce((max, f) => Math.max(max, Number(f[5] ?? 0)), 0);
     let chosen: number[] | null = null;
     let bestScore = -Infinity;
-    for (const f of pt.faces ?? []) {
+    for (const f of faces) {
       const [cx, cy, w, h, score = 0.8] = f;
-      if (w < 0.015 || h < 0.015 || w > 0.95 || h > 0.95) continue;
-      if (score < 0.4) continue;
+      const speak = Number(f[5] ?? 0);
       const area = w * h;
-      let s = area * Math.sqrt(score);
+      // Active-speaker hint: boost the face whose mouth moves the most in the
+      // current sample, so the crop follows the person actually talking.
+      const relSpeak = maxSpeak > 0.03 ? clamp(speak / maxSpeak, 0, 1) : 0;
+      let s = area * Math.sqrt(score) * (1 + 1.4 * relSpeak);
       if (prevCx !== null && prevCy !== null) {
         const dist = Math.hypot(cx - prevCx, cy - prevCy);
         s *= 1 - Math.min(0.55, dist * 1.4);

@@ -13,7 +13,7 @@ import { mediaUrl } from '../../shared/media';
 import type { Project } from '../../shared/types';
 import { useApp } from '../state/AppContext';
 import { errorText, formatDate } from '../lib/helpers';
-import { EmptyState, HoldButton, PageHeader, ProgressBar, Spinner, StatusBadge } from '../components/ui';
+import { ConfirmDialog, EmptyState, PageHeader, ProgressBar, Spinner, StatusBadge } from '../components/ui';
 import { QueuePanel } from '../components/QueuePanel';
 
 type Filter = 'all' | 'active' | 'queued' | 'done' | 'failed';
@@ -46,6 +46,7 @@ export function ProjectsPage() {
   const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirmProject, setConfirmProject] = useState<Project | null>(null);
 
   const completedCount = projects.filter((p) => p.status === 'completed').length;
 
@@ -64,6 +65,7 @@ export function ProjectsPage() {
     try {
       await window.clipforge.projects.delete(project.id);
       await Promise.all([refreshProjects(), refreshQueue(), refreshStats()]);
+      setConfirmProject(null);
       pushToast('success', t('projects.deleted'), project.title);
     } catch (err) {
       pushToast('error', t('common.error'), errorText(err));
@@ -147,16 +149,19 @@ export function ProjectsPage() {
                 <span className={`project-card-source ${project.sourceType}`}>
                   {project.sourceType === 'youtube' ? t('source.badge.youtube') : t('source.badge.file')}
                 </span>
-                <HoldButton
+                <button
+                  type="button"
                   className="project-card-delete"
-                  holdMs={800}
                   disabled={deletingId === project.id}
-                  title={t('projects.holdToDelete')}
-                  ariaLabel={t('projects.holdToDelete')}
-                  onComplete={() => void removeProject(project)}
+                  title={t('projects.delete')}
+                  aria-label={t('projects.delete')}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setConfirmProject(project);
+                  }}
                 >
                   {deletingId === project.id ? <Spinner size={14} /> : <Trash2 size={15} />}
-                </HoldButton>
+                </button>
               </div>
               <div className="project-card-body">
                 <div className="project-card-top">
@@ -199,6 +204,25 @@ export function ProjectsPage() {
           ))}
         </div>
       )}
+
+      <ConfirmDialog
+        open={!!confirmProject}
+        danger
+        busy={!!confirmProject && deletingId === confirmProject.id}
+        title={t('projects.deleteConfirm')}
+        message={
+          confirmProject
+            ? t('projects.deleteConfirmDescWithCount', { n: confirmProject.clipCount, title: confirmProject.title })
+            : undefined
+        }
+        confirmLabel={t('projects.delete')}
+        onConfirm={() => {
+          if (confirmProject) void removeProject(confirmProject);
+        }}
+        onCancel={() => {
+          if (!deletingId) setConfirmProject(null);
+        }}
+      />
     </div>
   );
 }

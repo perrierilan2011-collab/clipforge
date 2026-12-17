@@ -10,6 +10,18 @@ export type SourceType = 'youtube' | 'file';
 
 export type MontageIntensity = 'off' | 'soft' | 'dynamic';
 
+export type MusicMode = 'none' | 'auto' | 'genre';
+export type MusicGenre = 'calm' | 'cinematic' | 'upbeat' | 'emotional' | 'lofi';
+
+/** Background music bed mixed under the original voice. */
+export interface MusicOptions {
+  /** none = original audio only, auto = Lia picks a mood, genre = user choice. */
+  mode: MusicMode;
+  genre: MusicGenre;
+  /** Music level relative to the voice (0.04 – 0.4). */
+  volume: number;
+}
+
 export interface EffectsOptions {
   /** Slow cinematic push-in across the clip. */
   zoom: boolean;
@@ -27,6 +39,7 @@ export interface GenerationParams {
   style: ClipStyle;
   reframe: 'auto' | 'center';
   effects: EffectsOptions;
+  music: MusicOptions;
   subtitlesEnabled: boolean;
   subtitlePreset: string;
   /** Per-project subtitle overrides (font, colors, position…). */
@@ -366,13 +379,16 @@ export interface MontageCut {
 
 /**
  * Professional edit plan produced by the AI (or by the local heuristic).
- * No music is ever planned here: AI renders keep the original audio only.
+ * The AI may suggest a music mood, but the final audio choice always follows
+ * the project's MusicOptions (none / auto / explicit genre).
  */
 export interface PassageMontage {
   layout: ClipLayout;
   pacing: MontagePacing;
   cuts: MontageCut[];
   transition: MontageTransition;
+  /** Music mood suggested by Lia for this passage. */
+  music?: MusicGenre;
   /** Short human-readable reason for the layout/pacing choice. */
   note?: string;
 }
@@ -586,6 +602,8 @@ export interface RenderParams {
   edit: ClipEdit | null;
   /** AI montage plan used for this render (split-screen, cuts…). */
   montage?: PassageMontage | null;
+  /** Music bed used for this render, if any. */
+  music?: { genre: MusicGenre; volume: number } | null;
   /** CapCut-style timeline edit applied on top of the rendered clip. */
   studio?: ClipStudio | null;
 }

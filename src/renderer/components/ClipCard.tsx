@@ -14,13 +14,14 @@ import { formatDuration } from '../../shared/catalog';
 import { mediaUrl } from '../../shared/media';
 import { useApp } from '../state/AppContext';
 import { formatDate } from '../lib/helpers';
-import { HoldButton } from './ui';
+import { ConfirmDialog } from './ui';
 
 export function ClipCard({ clip, compact }: { clip: Clip; compact?: boolean }) {
   const { t, settings, openClip, pushToast, refreshClips, refreshStats } = useApp();
   const [busy, setBusy] = useState<null | 'regenerate' | 'delete' | 'export'>(null);
   const [exportPct, setExportPct] = useState(0);
   const [exportDone, setExportDone] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const exportDoneTimer = useRef<number | null>(null);
 
   useEffect(
@@ -93,11 +94,13 @@ export function ClipCard({ clip, compact }: { clip: Clip; compact?: boolean }) {
   };
 
   const remove = async () => {
+    if (busy === 'delete') return;
     setBusy('delete');
     try {
       await window.clipforge.clips.delete(clip.id);
       await refreshClips();
       await refreshStats();
+      setDeleteOpen(false);
       pushToast('success', t('clips.deleted'));
     } catch (err) {
       pushToast('error', t('common.error'), err instanceof Error ? err.message : String(err));
@@ -184,16 +187,19 @@ export function ClipCard({ clip, compact }: { clip: Clip; compact?: boolean }) {
               )}
               {busy === 'export' && <span className="clip-hover-progress" aria-hidden="true" />}
             </button>
-            <HoldButton
+            <button
+              type="button"
               className="clip-hover-btn danger"
-              holdMs={750}
+              title={t('clips.delete')}
+              aria-label={t('clips.delete')}
               disabled={!!busy}
-              title={t('clips.holdToDelete')}
-              ariaLabel={t('clips.holdToDelete')}
-              onComplete={() => void remove()}
+              onClick={(e) => {
+                e.stopPropagation();
+                setDeleteOpen(true);
+              }}
             >
-              <Trash2 size={15} />
-            </HoldButton>
+              {busy === 'delete' ? <Loader2 size={15} className="spin" /> : <Trash2 size={15} />}
+            </button>
           </div>
         </div>
         <div className="clip-body">
@@ -221,6 +227,16 @@ export function ClipCard({ clip, compact }: { clip: Clip; compact?: boolean }) {
         </div>
       </div>
 
+      <ConfirmDialog
+        open={deleteOpen}
+        danger
+        busy={busy === 'delete'}
+        title={t('clips.deleteConfirm')}
+        message={t('clips.deleteConfirmDesc')}
+        confirmLabel={t('clips.delete')}
+        onConfirm={() => void remove()}
+        onCancel={() => setDeleteOpen(false)}
+      />
     </>
   );
 }

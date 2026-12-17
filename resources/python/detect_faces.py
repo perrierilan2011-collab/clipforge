@@ -71,6 +71,25 @@ def main() -> int:
         frame_index = 0
         last_progress = -1
         duration_ms = max(1.0, args.duration * 1000.0)
+        prev_faces = []
+
+        def mouth_signature(frame, cx, cy, w, h, fw, fh):
+            """Normalized grayscale patch of the mouth area, relative to the face box."""
+            x0 = (cx - w / 2.0) * fw
+            y0 = (cy - h / 2.0) * fh
+            bw = w * fw
+            bh = h * fh
+            mx0 = int(max(0, x0 + bw * 0.16))
+            mx1 = int(min(fw, x0 + bw * 0.84))
+            my0 = int(max(0, y0 + bh * 0.52))
+            my1 = int(min(fh, y0 + bh * 0.96))
+            if mx1 - mx0 < 6 or my1 - my0 < 3:
+                return None
+            patch = frame[my0:my1, mx0:mx1]
+            if patch.ndim == 3:
+                patch = cv2.cvtColor(patch, cv2.COLOR_BGR2GRAY)
+            patch = cv2.resize(patch, (32, 16), interpolation=cv2.INTER_AREA).astype(np.float32)
+            return (patch - float(patch.mean())) / (float(patch.std()) + 1e-3)
 
         while True:
             ok, frame = cap.read()
@@ -84,7 +103,7 @@ def main() -> int:
             if current_ms >= next_sample_ms:
                 next_sample_ms = current_ms + sample * 1000.0
                 rel_t = max(0.0, (current_ms - start_ms) / 1000.0)
-                faces = []
+                raw_faces = []
                 # Downscale for faster detection
                 scale = min(1.0, 720.0 / max(width, height))
                 small = cv2.resize(frame, (max(2, int(width * scale)), max(2, int(height * scale)))) if scale < 1.0 else frame
@@ -98,7 +117,7 @@ def main() -> int:
                                 x, y, w, h, score = det[0], det[1], det[2], det[3], det[-1]
                                 cx = (x + w / 2.0) / sw
                                 cy = (y + h / 2.0) / sh
-                                faces.append([float(cx), float(cy), float(w / sw), float(h / sh), float(score)])
+                                raw_faces.append([float(cx), float(cy), float(w / sw), float(h / sh), float(score)])
                     except Exception as exc:
                         print(f"YUNET_DETECT_WARN: {exc}", file=sys.stderr, flush=True)
                 elif cascade is not None:
@@ -110,11 +129,44 @@ def main() -> int:
                         for (x, y, w, h) in rects:
                             cx = (x + w / 2.0) / sw
                             cy = (y + h / 2.0) / sh
-                            faces.append([float(cx), float(cy), float(w / sw), float(h / sh), 0.8])
+                            raw_faces.append([float(cx), float(cy), float(w / sw), float(h / sh), 0.8])
                     except Exception as exc:
                         print(f"HAAR_WARN: {exc}", file=sys.stderr, flush=True)
-                faces.sort(key=lambda f: f[2] * f[3], reverse=True)
-                points.append({"t": round(rel_t, 3), "faces": faces[:3]})
+
+                # Active-speaker hint: compare the mouth patch with the same face
+                # at the previous sample. The face whose mouth moves the most is
+                # most likely the person currently speaking.
+                raw_faces.sort(key=lambda f: f[2] * f[3], reverse=True)
+                next_prev = []
+                for f in raw_faces[:6]:
+                    cx, cy, w, h, score = f[0], f[1], f[2], f[3], f[4]
+                    sig = mouth_signature(small, cx, cy, w, h, sw, sh)
+                    match = None
+                    best_dist = 1e9
+                    for pf in prev_faces:
+                        psize = max(0.04, (pf["w"] + pf["h"]) / 2.0)
+                        size = max(0.04, (w + h) / 2.0)
+                        ratio = size / psize
+                        if ratio < 0.55 or ratio > 1.8:
+                            continue
+                        dist = ((cx - pf["cx"]) ** 2 + (cy - pf["cy"]) ** 2) ** 0.5 / max(psize, size)
+                        if dist < 0.7 and dist < best_dist:
+                            best_dist = dist
+                            match = pf
+                    motion = 0.0
+                    if sig is not None and match is not None and match.get("sig") is not None:
+                        motion = float(np.mean(np.abs(sig - match["sig"])))
+                    level = float(min(1.0, motion / 1.15))
+                    if match is not None:
+                        level = 0.4 * float(match.get("speak", 0.0)) + 0.6 * level
+                    if sig is not None:
+                        next_prev.append({"cx": cx, "cy": cy, "w": w, "h": h, "sig": sig, "speak": level})
+                    f.append(round(level, 4))
+                for f in raw_faces:
+                    if len(f) < 6:
+                        f.append(0.0)
+                prev_faces = next_prev
+                points.append({"t": round(rel_t, 3), "faces": [[round(v, 4) for v in f[:6]] for f in raw_faces[:3]]})
                 progress = int(min(99, max(0, ((current_ms - start_ms) / duration_ms) * 100)))
                 if progress != last_progress:
                     last_progress = progress

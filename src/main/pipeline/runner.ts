@@ -2,10 +2,12 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { sanitizeFileName } from '../../shared/catalog';
+import { musicTrackFilename, normalizeMusicOptions, resolveMusicGenre } from '../../shared/music';
 import { translate, type TranslationKey } from '../../shared/i18n';
 import type {
   Clip,
   ClipEdit,
+  MusicGenre,
   Passage,
   Project,
   RenderParams,
@@ -68,6 +70,19 @@ function enqueuePublishing(clipId: string): void {
     // Publishing must never interrupt a render.
     log('warn', 'social', `Could not queue clip ${clipId} for publishing`, err);
   }
+}
+
+/** Resolve the bundled music bed for a clip from the user's music setting. */
+function resolveMusicBed(
+  params: Project['params'],
+  montage: Passage['montage'] | null | undefined,
+): { path: string; volume: number; genre: MusicGenre } | null {
+  const genre = resolveMusicGenre(params.music, montage, params.style);
+  if (!genre) return null;
+  const file = path.join(getPaths().music, musicTrackFilename(genre));
+  if (!fs.existsSync(file)) return null;
+  const music = normalizeMusicOptions(params.music);
+  return { path: file, volume: music.volume, genre };
 }
 
 function tr(settings: Settings, key: TranslationKey, vars?: Record<string, string | number>): string {
@@ -498,6 +513,7 @@ export async function runPipeline(ctx: RunnerContext): Promise<PipelineOutcome> 
         signal: ctx.signal,
         edit: passage.edit ?? null,
         montage: passage.montage ?? null,
+        music: resolveMusicBed(params, passage.montage),
         onProgress: (pct) => {
           report(5, (i + pct / 100) / total, `${t('step.detail.render', { i: i + 1, n: total })} ${Math.round(pct)}%`);
         },
@@ -655,6 +671,7 @@ export async function renderPreviewPassage(opts: {
     settings,
     edit: opts.edit ?? null,
     montage: opts.montage ?? null,
+    music: resolveMusicBed(previewParams, opts.montage),
     signal: opts.signal,
     previewHeight: 480,
     onProgress: opts.onProgress,
