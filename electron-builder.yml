@@ -37,28 +37,14 @@ win:
   artifactName: ClipForge-Setup-${version}.${ext}
   requestedExecutionLevel: asInvoker
 nsis:
-  oneClick: false
+  script: build/installer.nsi
   perMachine: false
-  allowElevation: true
-  allowToChangeInstallationDirectory: true
-  multiLanguageInstaller: true
-  installerLanguages:
-    - fr_FR
-    - en_US
-  displayLanguageSelector: false
-  installerHeader: build/installerHeader.bmp
-  installerSidebar: build/installerSidebar.bmp
-  uninstallerSidebar: build/uninstallerSidebar.bmp
-  include: build/installer.nsh
   createDesktopShortcut: true
   createStartMenuShortcut: true
   shortcutName: ClipForge
   menuCategory: false
   installerIcon: build/icon.ico
   uninstallerIcon: build/icon.ico
-  installerHeaderIcon: build/icon.ico
   uninstallDisplayName: ClipForge
-  deleteAppDataOnUninstall: false
-  runAfterFinish: true
   differentialPackage: false
 npmRebuild: true

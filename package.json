@@ -1,7 +1,7 @@
 {
   "name": "clipforge",
   "productName": "ClipForge",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "ClipForge — Studio de clipping automatique propulsé par l'IA locale",
   "main": "dist/main/main.cjs",
   "author": {

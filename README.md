@@ -129,7 +129,8 @@ scripts/
   build.mjs             build production
   icons.mjs             génération des icônes
 build/
-  make-installer-assets.ps1  bandeaux NSIS personnalisés
+  installer.nsi             installateur / désinstalleur NSIS 100 % custom
+  make-installer-ui-assets.ps1  visuels de l'installateur (héros, halo, icônes)
   make-brand-assets.cjs      icônes et assets de marque
 electron-builder.yml    configuration NSIS
 ```
