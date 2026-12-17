@@ -6,6 +6,16 @@ import type { AppEventMap } from '../shared/types';
 const invoke = (channel: string, ...args: unknown[]): Promise<unknown> => ipcRenderer.invoke(channel, ...args);
 
 const api: ClipForgeApi = {
+  account: {
+    state: () => invoke('account:state') as Promise<any>,
+    signIn: (email, password) => invoke('account:sign-in', email, password) as Promise<any>,
+    signUp: (email, password) => invoke('account:sign-up', email, password) as Promise<any>,
+    signOut: () => invoke('account:sign-out') as Promise<void>,
+    startBrowserSignIn: () => invoke('account:browser-sign-in') as Promise<any>,
+    cancelBrowserSignIn: () => invoke('account:browser-cancel') as Promise<void>,
+    syncExtension: () => invoke('account:sync-extension') as Promise<any>,
+    openSite: (target) => invoke('account:open-site', target) as Promise<void>,
+  },
   app: {
     info: () => invoke('app:info') as Promise<any>,
     stats: () => invoke('app:stats') as Promise<any>,

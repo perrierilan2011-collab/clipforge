@@ -807,9 +807,51 @@ export interface ClipUpdatePatch {
   hashtags?: string[];
 }
 
+/* ---------- ClipForge account (Supabase) ---------- */
+
+export interface AccountUser {
+  id: string;
+  email: string;
+  name: string | null;
+  avatarUrl: string | null;
+}
+
+export interface AccountState {
+  configured: boolean;
+  siteUrl: string;
+  accountPageUrl: string;
+  extensionPageUrl: string;
+  signedIn: boolean;
+  user: AccountUser | null;
+  expiresAt: number | null;
+  browserPending: boolean;
+}
+
+export interface AccountActionResult {
+  ok: boolean;
+  message?: string;
+  needsConfirmation?: boolean;
+}
+
+export interface AccountPendingConnection {
+  platform: SocialPlatformId;
+  name: string;
+  missing: string[];
+  status: string;
+}
+
+export interface AccountSyncResult {
+  ok: boolean;
+  imported: string[];
+  updated: string[];
+  pending: AccountPendingConnection[];
+  message?: string;
+}
+
 /* ---------- Events ---------- */
 
 export type AppEventMap = {
+  'account:update': AccountState;
   'deps:update': DepsSnapshot;
   'services:update': ServicesState;
   'queue:update': QueueTask[];

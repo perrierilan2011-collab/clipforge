@@ -1,4 +1,7 @@
 import type {
+  AccountActionResult,
+  AccountState,
+  AccountSyncResult,
   AppEventMap,
   AppInfo,
   Clip,
@@ -35,6 +38,16 @@ import type {
 } from './types';
 
 export interface ClipForgeApi {
+  account: {
+    state(): Promise<AccountState>;
+    signIn(email: string, password: string): Promise<AccountActionResult>;
+    signUp(email: string, password: string): Promise<AccountActionResult>;
+    signOut(): Promise<void>;
+    startBrowserSignIn(): Promise<AccountActionResult>;
+    cancelBrowserSignIn(): Promise<void>;
+    syncExtension(): Promise<AccountSyncResult>;
+    openSite(target: 'account' | 'extension'): Promise<void>;
+  };
   app: {
     info(): Promise<AppInfo>;
     stats(): Promise<Stats>;
@@ -140,6 +153,7 @@ export interface ClipForgeApi {
 }
 
 export const EVENT_CHANNELS = [
+  'account:update',
   'deps:update',
   'services:update',
   'queue:update',

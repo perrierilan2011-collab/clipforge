@@ -2,6 +2,7 @@ import path from 'node:path';
 import { app, dialog } from 'electron';
 import { translate, type TranslationKey } from '../shared/i18n';
 import { registerMediaScheme, registerMediaProtocol } from './protocol';
+import { account } from './account';
 import { parseFontDeepLink } from '../shared/fonts-link';
 import { fontLibrary } from './fonts';
 import { initPaths, getPaths } from './paths';
@@ -161,6 +162,13 @@ function bootstrap(): void {
 
     queue.init();
     publishing.init();
+    account.init();
+    const initialAccountState = account.state();
+    log(
+      'info',
+      'account',
+      `Account system ${initialAccountState.configured ? 'configured' : 'not configured'} (signedIn=${initialAccountState.signedIn})`,
+    );
     deps.refresh().catch((err) => log('warn', 'app', 'Dependency refresh failed', err));
     if (!settings.setupCompleted) {
       log('info', 'app', 'First launch: setup assistant not completed yet');
@@ -193,6 +201,7 @@ function bootstrap(): void {
   app.on('will-quit', () => {
     try {
       publishing.shutdown();
+      account.shutdown();
       killAllChildren();
       stopOllamaServer();
     } catch {

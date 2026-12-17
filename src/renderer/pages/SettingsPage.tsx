@@ -18,6 +18,7 @@ import {
   Trash2,
   TriangleAlert,
   Type,
+  UserRound,
   Wand2,
   Zap,
 } from 'lucide-react';
@@ -45,11 +46,13 @@ import {
   StatusBadge,
   Toggle,
 } from '../components/ui';
+import { AccountPanel } from '../components/AccountPanel';
 
-type SettingsTab = 'general' | 'storage' | 'ai' | 'performance' | 'fonts' | 'components' | 'updates';
+type SettingsTab = 'general' | 'account' | 'storage' | 'ai' | 'performance' | 'fonts' | 'components' | 'updates';
 
 const TABS: { id: SettingsTab; labelKey: string; icon: typeof Settings2 }[] = [
   { id: 'general', labelKey: 'settings.tab.general', icon: Settings2 },
+  { id: 'account', labelKey: 'settings.tab.account', icon: UserRound },
   { id: 'storage', labelKey: 'settings.tab.storage', icon: HardDrive },
   { id: 'ai', labelKey: 'settings.tab.ai', icon: BrainCircuit },
   { id: 'performance', labelKey: 'settings.tab.performance', icon: Zap },
@@ -1227,6 +1230,8 @@ export function SettingsPage() {
               </section>
             </>
           )}
+
+          {tab === 'account' && <AccountPanel />}
 
           {tab === 'updates' && (
             <>

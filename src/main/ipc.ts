@@ -48,6 +48,7 @@ import { fontLibrary } from './fonts';
 import { cleanupTemporaryFiles, getAppInfo, getStats, openLogsFolder } from './system';
 import { checkForUpdates } from './updater';
 import { listProjects } from './db';
+import { account } from './account';
 import { publishing } from './social/publishing';
 import { requestQuit } from './window';
 import { ollamaManifestPath } from './ollama-runtime';
@@ -300,6 +301,16 @@ export function registerIpcHandlers(): void {
   handle('queue:resume-interrupted', () => queue.resumeInterrupted());
 
   /* ------------------------------ Social ----------------------------- */
+  /* ----------------------------- Account ----------------------------- */
+  handle('account:state', () => account.state());
+  handle('account:sign-in', (email: string, password: string) => account.signIn(email, password));
+  handle('account:sign-up', (email: string, password: string) => account.signUp(email, password));
+  handle('account:sign-out', () => account.signOut());
+  handle('account:browser-sign-in', () => account.startBrowserSignIn());
+  handle('account:browser-cancel', () => account.cancelBrowserSignIn());
+  handle('account:sync-extension', () => account.syncExtension());
+  handle('account:open-site', (target: string) => account.openSite(String(target)));
+
   handle('social:overview', () => publishing.overview());
   handle('social:save-account', (input: any) => publishing.saveAccount(input));
   handle('social:set-account-enabled', (id: string, enabled: boolean) => {
