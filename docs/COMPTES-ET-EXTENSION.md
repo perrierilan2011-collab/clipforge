@@ -68,11 +68,21 @@ RLS (chaque utilisateur ne lit/écrit que ses lignes) et le trigger
 
 1. **Email** : activé. Si « Confirm email » est activé, l'utilisateur reçoit un
    lien de confirmation puis se connecte dans l'application ou l'extension.
-2. **Google** (facultatif, pour « Continuer avec Google ») :
-   - Google Cloud Console → APIs & Services → Credentials → OAuth client ID
-     → type **Web application**.
-   - URI de redirection autorisée : `https://<project-ref>.supabase.co/auth/v1/callback`.
-   - Copier Client ID + Client Secret dans Supabase → Auth → Providers → Google.
+2. **Google** (facultatif, pour « Continuer avec Google ») : sans cette
+   activation, le bouton Google est automatiquement masqué sur le site et dans
+   l'extension et seule la connexion e-mail / mot de passe est proposée.
+   - **Google Cloud Console** (console.cloud.google.com) → créer ou choisir un
+     projet → **APIs & Services → OAuth consent screen** : type **External**,
+     nom de l'application, e-mail support, e-mail développeur → **Save**.
+     En mode « Testing », ajoutez votre adresse Gmail dans **Test users**
+     (ou cliquez sur **Publish app** pour ouvrir à tous).
+   - **APIs & Services → Credentials → Create credentials → OAuth client ID**
+     → type **Web application** → dans **Authorized redirect URIs**, ajoutez :
+     `https://yqbccobogfsrsqdpwfgr.supabase.co/auth/v1/callback` → **Create**.
+   - Copier **Client ID** + **Client secret** dans **Supabase → Authentication
+     → Providers → Google** → activer le fournisseur → **Save**.
+   - Recharger `comptes.html` (ou rouvrir le popup de l'extension) : le bouton
+     « Continuer avec Google » apparaît automatiquement et fonctionne.
 3. **URL Configuration** (Supabase → Auth → URL Configuration) :
    - **Site URL** : `https://perrierilan2011-collab.github.io/clipforge/`
    - **Redirect URLs** (ajouter chacune) :

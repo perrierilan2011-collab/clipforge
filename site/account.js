@@ -20,8 +20,22 @@
   const t = (key, vars) => (window.CF && window.CF.t ? window.CF.t(key, vars) : key);
   const $ = (id) => document.getElementById(id);
 
+  const STORAGE_RELAY = 'cf_relay';
   const params = new URLSearchParams(window.location.search);
-  const appRelay = params.get('app') === '1' && /^\d{2,5}$/.test(params.get('port') || '') && Boolean(params.get('state'));
+  let relayInfo = null;
+  if (params.get('app') === '1' && /^\d{2,5}$/.test(params.get('port') || '') && Boolean(params.get('state'))) {
+    relayInfo = { port: params.get('port'), state: params.get('state') };
+  } else {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(STORAGE_RELAY) || 'null');
+      if (saved && /^\d{2,5}$/.test(String(saved.port || '')) && saved.state) {
+        relayInfo = { port: String(saved.port), state: String(saved.state) };
+      }
+    } catch {
+      relayInfo = null;
+    }
+  }
+  const appRelay = Boolean(relayInfo);
 
   let session = null;
   let authMode = 'signin';
@@ -30,6 +44,7 @@
   let extensionStatus = ''; // '', 'linked', 'missing', 'error', 'unconfigured'
   let connections = { state: 'idle', rows: [], error: '' };
   let relayed = false;
+  let googleEnabled = false;
 
   const configured = () => Boolean(config.supabaseUrl && config.supabaseAnonKey);
 
@@ -188,14 +203,44 @@
     return { verifier, challenge: b64url(digest) };
   }
 
+  async function detectGoogle() {
+    if (!configured()) return false;
+    try {
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 4000);
+      const response = await fetch(`${baseUrl()}/auth/v1/settings`, {
+        headers: { apikey: config.supabaseAnonKey, Accept: 'application/json' },
+        signal: controller.signal,
+      });
+      window.clearTimeout(timer);
+      if (!response.ok) return false;
+      const data = await response.json();
+      return Boolean(data && data.external && data.external.google);
+    } catch {
+      return false;
+    }
+  }
+
   async function signInWithGoogle() {
-    if (!configured()) return;
+    if (!configured() || busy) return;
+    if (!googleEnabled) {
+      notice = { kind: 'error', text: t('acct.googleUnavailable') };
+      render();
+      return;
+    }
     busy = true;
     notice = null;
     render();
     try {
       const { verifier, challenge } = await createPkce();
       localStorage.setItem(STORAGE_PKCE, verifier);
+      if (appRelay && relayInfo) {
+        try {
+          sessionStorage.setItem(STORAGE_RELAY, JSON.stringify(relayInfo));
+        } catch {
+          // stockage de session indisponible
+        }
+      }
       const redirectTo = `${String(config.siteUrl || window.location.origin).replace(/\/+$/, '')}/comptes.html`;
       const url =
         `${baseUrl()}/auth/v1/authorize?provider=google` +
@@ -243,9 +288,9 @@
   /* -------------------------- Application & extension ------------------------ */
 
   function relayToApp() {
-    if (!appRelay || !session) return false;
-    const port = params.get('port');
-    const state = params.get('state');
+    if (!appRelay || !relayInfo || !session) return false;
+    const port = relayInfo.port;
+    const state = relayInfo.state;
     const url =
       `http://127.0.0.1:${port}/callback?access_token=${encodeURIComponent(session.access_token)}` +
       `&refresh_token=${encodeURIComponent(session.refresh_token)}` +
@@ -253,6 +298,11 @@
       `&state=${encodeURIComponent(state)}`;
     relayed = true;
     render();
+    try {
+      sessionStorage.removeItem(STORAGE_RELAY);
+    } catch {
+      // ignore
+    }
     window.setTimeout(() => {
       window.location.href = url;
     }, 450);
@@ -260,6 +310,11 @@
   }
 
   function cancelRelay() {
+    try {
+      sessionStorage.removeItem(STORAGE_RELAY);
+    } catch {
+      // ignore
+    }
     try {
       const url = new URL(window.location.href);
       url.searchParams.delete('app');
@@ -272,29 +327,43 @@
     }
   }
 
-  function pushSessionToExtension() {
+  function pushSessionToExtension(manual = false) {
     if (!session || !configured()) return;
     if (!config.extensionId) {
-      extensionStatus = 'unconfigured';
+      if (manual) {
+        extensionStatus = 'unconfigured';
+        render();
+      }
       return;
     }
     if (!window.chrome || !window.chrome.runtime || typeof window.chrome.runtime.sendMessage !== 'function') {
-      extensionStatus = 'missing';
+      if (manual) {
+        extensionStatus = 'missing';
+        render();
+      }
       return;
     }
-    extensionStatus = 'linking';
+    if (manual) extensionStatus = 'linking';
     try {
       window.chrome.runtime.sendMessage(
         config.extensionId,
         { type: 'clipforge:session', session },
         (response) => {
           const failed = window.chrome.runtime.lastError;
-          extensionStatus = !failed && response && response.ok ? 'linked' : 'missing';
-          render();
+          if (!failed && response && response.ok) {
+            extensionStatus = 'linked';
+            render();
+          } else if (manual) {
+            extensionStatus = 'missing';
+            render();
+          }
         },
       );
     } catch {
-      extensionStatus = 'missing';
+      if (manual) {
+        extensionStatus = 'missing';
+        render();
+      }
     }
   }
 
@@ -540,7 +609,12 @@
       onclick: () => void signInWithGoogle(),
     });
 
-    root.append(tabs, form, noticeNode(), el('div', { class: 'account-divider' }, [el('span', { text: t('acct.or') })]), google);
+    root.append(tabs, form);
+    const authNotice = noticeNode();
+    if (authNotice) root.append(authNotice);
+    if (googleEnabled) {
+      root.append(el('div', { class: 'account-divider' }, [el('span', { text: t('acct.or') })]), google);
+    }
   }
 
   function renderProfile() {
@@ -573,13 +647,16 @@
           el('strong', { text: user.email || user.name || '' }),
         ]),
       ]),
-      noticeNode(),
+    );
+    const profileNotice = noticeNode();
+    if (profileNotice) root.append(profileNotice);
+    root.append(
       el('div', { class: 'account-actions' }, [
-        el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: t('acct.pushExt'), onclick: () => pushSessionToExtension() }),
+        el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: t('acct.pushExt'), onclick: () => pushSessionToExtension(true) }),
         el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: t('acct.signOut'), onclick: () => void signOut() }),
       ]),
-      extText ? el('div', { class: `account-notice ${extKind}`.trim(), text: extText }) : null,
     );
+    if (extText) root.append(el('div', { class: `account-notice ${extKind}`.trim(), text: extText }));
 
     const list = el('div', { class: 'connections-list' });
     if (connections.state === 'loading' && connections.rows.length === 0) {
@@ -625,6 +702,12 @@
     if (session) {
       const fresh = await ensureFresh().catch(() => null);
       if (!fresh) session = null;
+    }
+    if (configured()) {
+      void detectGoogle().then((enabled) => {
+        googleEnabled = enabled;
+        renderAuth();
+      });
     }
     render();
     await handleOAuthCallback();

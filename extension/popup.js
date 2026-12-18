@@ -44,6 +44,7 @@ const STRINGS = {
     forgot: '{name} a été retiré de votre compte ClipForge.',
     genericError: 'Une erreur est survenue.',
     networkError: 'Impossible de joindre le serveur des comptes ClipForge.',
+    providerDisabled: 'La connexion Google n’est pas activée dans Supabase. Utilisez votre e-mail et votre mot de passe.',
   },
   en: {
     tagline: 'Connect your networks',
@@ -85,6 +86,7 @@ const STRINGS = {
     forgot: '{name} was removed from your ClipForge account.',
     genericError: 'Something went wrong.',
     networkError: 'Could not reach the ClipForge accounts server.',
+    providerDisabled: 'Google sign-in is not enabled in Supabase. Use your email and password instead.',
   },
 };
 
@@ -326,7 +328,10 @@ function renderAccount() {
       try {
         const result = await send({ type: 'cf:oauth', provider: 'google' });
         if (result && result.state) state = result.state;
-        if (!result || !result.ok) authError = (result && result.message) || tr('genericError');
+        if (!result || !result.ok) {
+          const message = result && result.message;
+          authError = message === 'provider_disabled' ? tr('providerDisabled') : message || tr('genericError');
+        }
       } catch (err) {
         authError = err && err.message ? err.message : tr('genericError');
       } finally {
@@ -337,13 +342,11 @@ function renderAccount() {
   });
   googleBtn.append(icon('google'), document.createTextNode(tr('google')));
 
-  section.append(
-    tabs,
-    form,
-    authError ? el('div', { class: 'cf-form-error', text: authError }) : '',
-    el('div', { class: 'cf-divider' }, el('span', { text: tr('or') })),
-    googleBtn,
-  );
+  const googleAvailable = Boolean(state.providers && state.providers.google);
+  section.append(tabs, form, authError ? el('div', { class: 'cf-form-error', text: authError }) : '');
+  if (googleAvailable) {
+    section.append(el('div', { class: 'cf-divider' }, el('span', { text: tr('or') })), googleBtn);
+  }
 }
 
 /* -------------------------------- Networks -------------------------------- */

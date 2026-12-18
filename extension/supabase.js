@@ -7,8 +7,32 @@ import { CONFIG } from './config.js';
 const STORAGE_SESSION = 'cf_session';
 const STORAGE_VERIFIER = 'cf_oauth_verifier';
 
+let providersCache = null;
+
 export function configReady() {
   return Boolean(CONFIG.supabaseUrl && CONFIG.supabaseAnonKey);
+}
+
+/** Fournisseurs OAuth réellement activés dans Supabase (cache mémoire). */
+export async function getEnabledProviders() {
+  if (providersCache) return providersCache;
+  if (!configReady()) return { google: false };
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3500);
+    const response = await fetch(`${baseUrl()}/auth/v1/settings`, {
+      headers: { apikey: CONFIG.supabaseAnonKey, Accept: 'application/json' },
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (!response.ok) return { google: false };
+    const data = await response.json();
+    const providers = { google: Boolean(data && data.external && data.external.google) };
+    providersCache = providers;
+    return providers;
+  } catch {
+    return { google: false };
+  }
 }
 
 function baseUrl() {
@@ -200,6 +224,8 @@ async function createPkce() {
 /** Connexion OAuth Supabase (Google, etc.) via chrome.identity.launchWebAuthFlow. */
 export async function signInWithProvider(provider) {
   if (!configReady()) return { ok: false, message: 'config_missing' };
+  const providers = await getEnabledProviders();
+  if (!providers[provider]) return { ok: false, message: 'provider_disabled' };
   try {
     const { verifier, challenge } = await createPkce();
     await chrome.storage.local.set({ [STORAGE_VERIFIER]: verifier });

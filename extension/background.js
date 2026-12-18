@@ -11,6 +11,7 @@ import {
   clearSession,
   configReady,
   ensureSession,
+  getEnabledProviders,
   getSession,
   saveSession,
   signIn,
@@ -506,12 +507,14 @@ async function buildState() {
   const session = await ensureSession();
   const connections = await getConnections();
   const waiting = await getWaiting();
+  const providers = await getEnabledProviders();
   return {
     configured: configReady(),
     siteUrl: CONFIG.siteUrl,
     session,
     connections,
     waiting,
+    providers,
     oauth: NETWORKS.filter((network) => oauthConfigured(network)).map((network) => network.id),
     version: chrome.runtime.getManifest().version,
   };
@@ -533,7 +536,10 @@ async function handleMessage(message) {
       return { ...result, state: await buildState() };
     }
     case 'cf:oauth': {
-      const result = await signInWithProvider(message.provider || 'google');
+      const provider = message.provider || 'google';
+      const providers = await getEnabledProviders();
+      if (!providers[provider]) return { ok: false, message: 'provider_disabled', state: await buildState() };
+      const result = await signInWithProvider(provider);
       if (result.ok) await flushConnections();
       return { ...result, state: await buildState() };
     }
