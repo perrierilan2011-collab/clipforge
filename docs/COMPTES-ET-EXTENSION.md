@@ -89,7 +89,7 @@ RLS (chaque utilisateur ne lit/écrit que ses lignes) et le trigger
      - `https://perrierilan2011-collab.github.io/clipforge/comptes.html`
      - `https://perrierilan2011-collab.github.io/clipforge/comptes.html?*` (retour OAuth avec paramètres)
      - `http://localhost:5173/comptes.html*` (dev site éventuel)
-     - `https://<ID-EXTENSION>.chromiumapp.org/*` (connexion Google depuis l'extension — voir § 4)
+     - `https://jkfjebemdobabjodaaiigfpmkdibamjk.chromiumapp.org/*` (connexion Google depuis l'extension — voir § 4)
 4. **Email templates** (facultatif) : personnaliser l'objet et le texte en
    français aux couleurs de ClipForge.
 
@@ -100,27 +100,30 @@ Dans `site/config.js` :
 | Clé | Valeur |
 | --- | --- |
 | `supabaseUrl` / `supabaseAnonKey` | mêmes valeurs que Supabase |
-| `extensionId` | ID de l'extension Chrome (chrome://extensions → ID, ou ID de la fiche Chrome Web Store) — permet à `comptes.html` de pousser la session à l'extension via `chrome.runtime.sendMessage` |
+| `extensionId` | `jkfjebemdobabjodaaiigfpmkdibamjk` (ID fixe dérivé de la clé publique `key` de `extension/manifest.json`) — permet à `comptes.html` de pousser la session à l'extension via `chrome.runtime.sendMessage` |
 | `siteUrl` | `https://perrierilan2011-collab.github.io/clipforge` |
 | `latestVersion` / `installerFile` | `1.6.1` / `ClipForge-Setup-1.6.1.exe` |
 
-Sans `extensionId`, la liaison automatique site → extension est simplement
-ignorée ; l'utilisateur peut toujours se connecter dans l'extension.
+Renseigné : `extensionId: 'jkfjebemdobabjodaaiigfpmkdibamjk'`. Cet ID est **fixe**
+car `extension/manifest.json` contient une clé publique `key` : l'extension
+chargée non empaquetée dans n'importe quel dossier Chrome reçoit toujours cet
+ID. Après mise à jour, recharger l'extension dans `chrome://extensions` (↻) et
+vérifier que l'ID affiché est bien `jkfjebemdobabjodaaiigfpmkdibamjk`.
+En cas de publication Chrome Web Store, si la fiche attribue un autre ID,
+reporter cet ID dans `site/config.js` (`extensionId`) et dans les redirect URLs.
 
 ## 4. Extension Chrome — éléments à fournir
 
-1. **ID d'extension** :
-   - Test local : charger `extension/` non empaquetée dans
-     `chrome://extensions` (mode développeur → « Charger l'extension non
-     empaquetée »), puis copier l'ID affiché (32 lettres).
-   - Publication : Chrome Web Store Developer Dashboard (compte développeur
-     **5 $ US une fois**), nouvelle fiche, uploader le ZIP généré par
-     `npm run pack:extension`.
-   - Reporter l'ID dans `site/config.js` (`extensionId`).
+1. **ID d'extension** : fixe (`jkfjebemdobabjodaaiigfpmkdibamjk`) tant que le
+   manifest contient la clé `key` (c'est le cas). Test local : charger
+   `extension/` non empaquetée dans `chrome://extensions` (mode développeur →
+   « Charger l'extension non empaquetée »). Publication : Chrome Web Store
+   Developer Dashboard (compte développeur **5 $ US une fois**), nouvelle
+   fiche, uploader le ZIP généré par `npm run pack:extension`.
 2. **Google OAuth depuis l'extension** (facultatif) : ajouter dans Supabase →
    Auth → URL Configuration la redirect URL
-   `https://<ID-EXTENSION>.chromiumapp.org/*` (affichée aussi par
-   `chrome.identity.getRedirectURL('clipforge')`).
+   `https://jkfjebemdobabjodaaiigfpmkdibamjk.chromiumapp.org/*` (affichée aussi
+   par `chrome.identity.getRedirectURL('clipforge')`).
 3. **Permissions** demandées par `extension/manifest.json` (à justifier dans
    la fiche Chrome Web Store) :
    - `storage` : session et connexions locales ;
@@ -137,11 +140,11 @@ ignorée ; l'utilisateur peut toujours se connecter dans l'extension.
 
 | Réseau | Console développeur | Produit / API | Redirect URI à déclarer | Champs remplis par l'extension |
 | --- | --- | --- | --- | --- |
-| YouTube | console.cloud.google.com | YouTube Data API v3 (OAuth Web) | `https://<ID-EXTENSION>.chromiumapp.org/net-youtube` | `clientId`, `clientSecret`, `refreshToken` |
-| TikTok | developers.tiktok.com | Content Posting API + Login Kit | `https://<ID-EXTENSION>.chromiumapp.org/net-tiktok` (et l'URL de `https://<ID-EXTENSION>.chromiumapp.org/`) | `accessToken`, `openId` |
-| Instagram | developers.facebook.com | Instagram Graph API + Facebook Login | `https://<ID-EXTENSION>.chromiumapp.org/net-instagram` | `accessToken` (`igUserId` et `publicBaseUrl` à compléter) |
-| Threads | developers.facebook.com | Threads API | `https://<ID-EXTENSION>.chromiumapp.org/net-threads` | `accessToken`, `threadsUserId` (`publicBaseUrl` à compléter) |
-| LinkedIn | developer.linkedin.com | Sign In with LinkedIn + Share on LinkedIn | `https://<ID-EXTENSION>.chromiumapp.org/net-linkedin` | `accessToken`, `authorUrn` |
+| YouTube | console.cloud.google.com | YouTube Data API v3 (OAuth Web) | `https://jkfjebemdobabjodaaiigfpmkdibamjk.chromiumapp.org/net-youtube` | `clientId`, `clientSecret`, `refreshToken` |
+| TikTok | developers.tiktok.com | Content Posting API + Login Kit | `https://jkfjebemdobabjodaaiigfpmkdibamjk.chromiumapp.org/net-tiktok` (et l'URL de `https://jkfjebemdobabjodaaiigfpmkdibamjk.chromiumapp.org/`) | `accessToken`, `openId` |
+| Instagram | developers.facebook.com | Instagram Graph API + Facebook Login | `https://jkfjebemdobabjodaaiigfpmkdibamjk.chromiumapp.org/net-instagram` | `accessToken` (`igUserId` et `publicBaseUrl` à compléter) |
+| Threads | developers.facebook.com | Threads API | `https://jkfjebemdobabjodaaiigfpmkdibamjk.chromiumapp.org/net-threads` | `accessToken`, `threadsUserId` (`publicBaseUrl` à compléter) |
+| LinkedIn | developer.linkedin.com | Sign In with LinkedIn + Share on LinkedIn | `https://jkfjebemdobabjodaaiigfpmkdibamjk.chromiumapp.org/net-linkedin` | `accessToken`, `authorUrn` |
 | X (Twitter) | developer.x.com | API v1.1 media/upload (OAuth 1.0a) | — (OAuth 1.0a non géré par l'extension) | détection seulement |
 | Facebook | developers.facebook.com | Graph API (page token) | — | détection seulement |
 | Discord | discord.com/developers | Webhook de salon | — | détection seulement (webhook à coller) |

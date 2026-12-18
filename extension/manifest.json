@@ -3,6 +3,7 @@
   "name": "ClipForge — Connexion aux réseaux",
   "short_name": "ClipForge",
   "version": "1.0.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuNsJPJScVvOAk5KUCUGCZZbA3DRnVa71bQJB4tV16VkPQgD66GL7Y30y1M6uYaVvn1Y1uxfAyfd8rAACTcjVz2afnSw3Qg82JmpgNOC8u/tsew89EgkGBs2i9sAcZ4wdlUX5klb50+xLR8nLSRCZBVI1Q9vqbM2tOudu6uSLJBy1Sp0Y5ni0q40ctYQWy/dtmm9c4nVSKhaC5trI+l99Xwb+Aabu7jqBIg8oKfyDRNqqyhca2ck6/p2HEAu6xSNcThq50XflEHBkLx4+zSRj5ch9ZQvhRmlH014Mjz7Z05+zGNI0tMj+jGykhU3+KIWsIwADagPTJCSseUjvyw//GQIDAQAB",
   "description": "Connectez YouTube, TikTok, Instagram, Facebook, X, Threads, LinkedIn, Discord et Telegram à votre compte ClipForge en un clic.",
   "minimum_chrome_version": "116",
   "icons": {

@@ -11,7 +11,7 @@ window.CLIPFORGE_CONFIG = {
 
   // ID de l'extension Chrome (chrome://extensions ou fiche Chrome Web Store).
   // Permet à comptes.html de pousser automatiquement la session vers l'extension.
-  extensionId: '',
+  extensionId: 'jkfjebemdobabjodaaiigfpmkdibamjk',
 
   // --- Site & versions ---
   siteUrl: 'https://perrierilan2011-collab.github.io/clipforge',
