@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0b0a09" />
-    <meta name="description" content="Historique complet des versions de ClipForge : de la 1.1.0 à la 1.6.1, chaque nouveauté de l’application, de l’extension Chrome et du site." />
+    <meta name="description" content="Historique complet des versions de ClipForge : de la 1.1.0 à la 1.6.2, chaque nouveauté de l’application, de l’extension Chrome et du site." />
     <meta property="og:title" content="ClipForge — Historique des versions" />
     <title>ClipForge — Historique des versions</title>
     <link rel="icon" href="assets/icon-256.png" type="image/png" />
@@ -51,7 +51,7 @@
         <div class="wrap">
           <span class="eyebrow"><span class="dot"></span><span data-i18n="history.eyebrow">Historique des versions</span></span>
           <h1 class="display" data-i18n="history.title">Chaque mise à jour, <em>depuis la toute première</em>.</h1>
-          <p class="lead" data-i18n="history.lead">De la 1.1.0 à la 1.6.1 : retrouvez toutes les nouveautés de ClipForge, version par version, application et extension comprises.</p>
+          <p class="lead" data-i18n="history.lead">De la 1.1.0 à la 1.6.2 : retrouvez toutes les nouveautés de ClipForge, version par version, application et extension comprises.</p>
         </div>
       </section>
 
@@ -59,6 +59,7 @@
         <div class="wrap">
           <div class="release-filter" role="group" aria-label="Versions de ClipForge" data-i18n-aria="history.tabsLabel">
             <button type="button" class="is-active" data-release-filter="all" aria-pressed="true" data-i18n="history.tab.all">Toutes les versions</button>
+            <button type="button" data-release-filter="1.6.2" aria-pressed="false">v1.6.2</button>
             <button type="button" data-release-filter="1.6.1" aria-pressed="false">v1.6.1</button>
             <button type="button" data-release-filter="1.6.0" aria-pressed="false">v1.6.0</button>
             <button type="button" data-release-filter="1.5.0" aria-pressed="false">v1.5.0</button>
@@ -69,11 +70,32 @@
             <button type="button" data-release-filter="1.1.0" aria-pressed="false">v1.1.0</button>
           </div>
           <div class="release-timeline">
-          <article class="release-card is-featured" data-release="1.6.1">
+          <article class="release-card is-featured" data-release="1.6.2">
+            <div class="release-head">
+              <span class="release-version">1.6.2</span>
+              <span class="release-date" data-i18n="history.v162.date">19 décembre 2026</span>
+              <span class="release-tag is-latest" data-i18n="history.badge.current">Version actuelle</span>
+              <span class="release-tag" data-i18n="history.v162.tag">Montage &amp; sous-titres</span>
+            </div>
+            <h2 data-i18n="history.v162.title">Cadrage locuteur actif, sous-titres TikTok et téléchargement direct</h2>
+            <ul class="release-list">
+                <li><strong data-i18n="history.v162.f1.title">Cadrage actif avec coupes entre locuteurs</strong> <span data-i18n="history.v162.f1.desc">Le cadre suit la personne qui parle puis coupe franc sur le nouveau locuteur, visage ancré dans le tiers supérieur, au lieu de glisser entre deux visages.</span></li>
+                <li><strong data-i18n="history.v162.f2.title">Punch-ins jusqu’à 1.45× et remise à zéro</strong> <span data-i18n="history.v162.f2.desc">Le zoom progresse par paliers francs dans une prise de parole et revient au cadrage medium à chaque changement de locuteur pour un rendu type TikTok.</span></li>
+                <li><strong data-i18n="history.v162.f3.title">Sous-titres style TikTok affinés</strong> <span data-i18n="history.v162.f3.desc">Montserrat ExtraBold en majuscules, mot actif vert néon, texte plus compact centré à 81 %, lignes équilibrées et largeur contenue.</span></li>
+                <li><strong data-i18n="history.v162.f4.title">Téléchargement direct de l’installateur</strong> <span data-i18n="history.v162.f4.desc">Tous les boutons Download du site pointent vers le fichier .exe exact de la version en cours, sans étape intermédiaire.</span></li>
+            </ul>
+            <div class="release-foot">
+              <a class="btn btn-ghost btn-sm" href="https://github.com/perrierilan2011-collab/clipforge/releases/tag/v1.6.2" target="_blank" rel="noopener">
+                <span data-i18n="history.releaseLink">Notes de version</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+              </a>
+            </div>
+          </article>
+
+          <article class="release-card" data-release="1.6.1">
             <div class="release-head">
               <span class="release-version">1.6.1</span>
               <span class="release-date" data-i18n="history.v161.date">17 décembre 2026</span>
-              <span class="release-tag is-latest" data-i18n="history.badge.current">Version actuelle</span>
               <span class="release-tag" data-i18n="history.v161.tag">Installateur &amp; comptes</span>
             </div>
             <h2 data-i18n="history.v161.title">Installateur sur mesure, comptes et extension Chrome</h2>
@@ -265,10 +287,10 @@
           <div class="download-inner reveal">
             <div>
               <h2 data-i18n="home.band.title">Prêt à publier votre prochain clip ?</h2>
-              <p data-i18n="home.band.desc">Installez ClipForge 1.6.1 en deux minutes. Sans compte obligatoire, sans envoyer vos vidéos sur Internet.</p>
+              <p data-i18n="home.band.desc">Installez ClipForge 1.6.2 en deux minutes. Sans compte obligatoire, sans envoyer vos vidéos sur Internet.</p>
             </div>
             <div class="download-actions">
-              <a class="btn btn-primary btn-lg" href="https://github.com/perrierilan2011-collab/clipforge/releases/latest/download/ClipForge-Setup-1.6.1.exe" data-cf-download>
+              <a class="btn btn-primary btn-lg" href="https://github.com/perrierilan2011-collab/clipforge/releases/download/v1.6.2/ClipForge-Setup-1.6.2.exe" data-cf-download>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" /></svg>
                 <span data-i18n="home.band.download">Télécharger pour Windows</span>
               </a>
@@ -285,7 +307,7 @@
             <div class="footer-brand">
               <img src="assets/icon-128.png" alt="" width="28" height="28" />
               <span>ClipForge</span>
-              <span class="footer-version" data-cf-version>v1.6.1</span>
+              <span class="footer-version" data-cf-version>v1.6.2</span>
             </div>
             <p class="footer-note" data-i18n="footer.note">Studio de clipping local pour Windows. Vos vidéos restent chez vous.</p>
           </div>

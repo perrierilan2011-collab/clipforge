@@ -73,7 +73,8 @@
 
   function releaseUrl() {
     const base = (config.releasesUrl || 'https://github.com/perrierilan2011-collab/clipforge/releases').replace(/\/+$/, '');
-    return `${base}/latest/download/${config.installerFile || 'ClipForge-Setup-1.6.1.exe'}`;
+    const version = String(config.latestVersion || '1.6.2').replace(/^v/, '');
+    return `${base}/download/v${version}/${config.installerFile || 'ClipForge-Setup-1.6.2.exe'}`;
   }
 
   function extensionUrl() {
@@ -90,9 +91,9 @@
       link.setAttribute('href', `${(config.releasesUrl || '').replace(/\/+$/, '')}`);
     }
     for (const link of document.querySelectorAll('[data-cf-docs]')) link.setAttribute('href', config.docsUrl || '#');
-    for (const node of document.querySelectorAll('[data-cf-version]')) node.textContent = `v${config.latestVersion || '1.6.1'}`;
+    for (const node of document.querySelectorAll('[data-cf-version]')) node.textContent = `v${config.latestVersion || '1.6.2'}`;
     for (const node of document.querySelectorAll('[data-cf-ext-version]')) node.textContent = `v${config.extensionVersion || '1.0.0'}`;
-    for (const node of document.querySelectorAll('[data-cf-setup-name]')) node.textContent = config.installerFile || 'ClipForge-Setup-1.6.1.exe';
+    for (const node of document.querySelectorAll('[data-cf-setup-name]')) node.textContent = config.installerFile || 'ClipForge-Setup-1.6.2.exe';
     for (const link of document.querySelectorAll('[data-cf-account-page]')) {
       link.setAttribute('href', 'comptes.html');
     }

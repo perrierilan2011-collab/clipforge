@@ -102,7 +102,7 @@ Dans `site/config.js` :
 | `supabaseUrl` / `supabaseAnonKey` | mêmes valeurs que Supabase |
 | `extensionId` | `jkfjebemdobabjodaaiigfpmkdibamjk` (ID fixe dérivé de la clé publique `key` de `extension/manifest.json`) — permet à `comptes.html` de pousser la session à l'extension via `chrome.runtime.sendMessage` |
 | `siteUrl` | `https://perrierilan2011-collab.github.io/clipforge` |
-| `latestVersion` / `installerFile` | `1.6.1` / `ClipForge-Setup-1.6.1.exe` |
+| `latestVersion` / `installerFile` | `1.6.2` / `ClipForge-Setup-1.6.2.exe` |
 
 Renseigné : `extensionId: 'jkfjebemdobabjodaaiigfpmkdibamjk'`. Cet ID est **fixe**
 car `extension/manifest.json` contient une clé publique `key` : l'extension
