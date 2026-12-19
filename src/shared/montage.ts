@@ -30,9 +30,9 @@ export function defaultMontageCuts(duration: number, pacing: MontagePacing, cutT
   const safeDuration = Math.max(0.5, Number.isFinite(duration) ? duration : 0.5);
   const cadence = pacing === 'energetic' ? 3.0 : pacing === 'balanced' ? 5.0 : 8.5;
   const maxCuts = pacing === 'energetic' ? 4 : pacing === 'balanced' ? 3 : 2;
-  // Punch-ins only: the zoom ladder never goes back down, so a cut reads as a
-  // new shot instead of a distracting zoom-out.
-  const zooms = pacing === 'energetic' ? [1.08, 1.12, 1.16, 1.2] : pacing === 'balanced' ? [1.07, 1.11, 1.15] : [1.05, 1.08];
+  // Punch-ins only within a speaker turn: targets stay bounded so the framing
+  // climbs from medium to close-up. Speaker switches reset to the medium shot.
+  const zooms = pacing === 'energetic' ? [1.1, 1.22, 1.34, 1.44] : pacing === 'balanced' ? [1.08, 1.18, 1.3] : [1.05, 1.1];
   const times: number[] = [];
 
   const push = (value: number) => {
@@ -54,7 +54,7 @@ export function defaultMontageCuts(duration: number, pacing: MontagePacing, cutT
     .slice(0, maxCuts)
     .map((at, index) => ({
       at,
-      zoom: hookBoost && index === 0 ? 1.1 : zooms[Math.min(index, zooms.length - 1)],
+      zoom: hookBoost && index === 0 ? 1.12 : zooms[Math.min(index, zooms.length - 1)],
     }));
 }
 
@@ -134,17 +134,19 @@ export function normalizeMontage(
       continue;
     }
     if (!Number.isFinite(at) || at < 0.6 || at > safeDuration - 0.4) continue;
-    candidates.push({ at: round2(at), zoom: Math.round(clamp(zoom, 1.05, 1.22, 1.08) * 100) / 100 });
+    candidates.push({ at: round2(at), zoom: Math.round(clamp(zoom, 1.05, 1.45, 1.08) * 100) / 100 });
   }
   candidates.sort((a, b) => a.at - b.at);
   const cuts: MontageCut[] = [];
   for (const candidate of candidates) {
     if (cuts.length && candidate.at - cuts[cuts.length - 1].at < 2) continue;
-    // Keep the zoom ladder monotonic: a punch-in must never turn into a
-    // zoom-out a few seconds later. Duplicate levels add nothing.
+    // Keep the zoom ladder monotonic inside a shot: a punch-in must never turn
+    // into a zoom-out later in the same speaker turn. If the model proposed a
+    // weaker level, lift it to the next step instead of dropping the cut.
     const previous = cuts.length ? cuts[cuts.length - 1].zoom : 1;
-    if (candidate.zoom <= previous + 0.005) continue;
-    cuts.push({ at: candidate.at, zoom: candidate.zoom });
+    const nextZoom = Math.max(candidate.zoom, Math.round((previous + 0.06) * 100) / 100);
+    if (nextZoom > 1.45 + 0.001) continue;
+    cuts.push({ at: candidate.at, zoom: Math.round(nextZoom * 100) / 100 });
     if (cuts.length >= 4) break;
   }
 

@@ -73,10 +73,16 @@ function safeUnlink(file: string | null | undefined): void {
   }
 }
 
+/** Upper framing bound for AI punch-ins (medium → close → extreme close). */
+const MAX_PUNCH_ZOOM = 1.45;
+/** Vertical point kept stable while zooming, matching the reframed face anchor. */
+const ZOOM_FOCUS_Y = 0.31;
+
 /**
  * Build the FFmpeg zoompan expression: an optional subtle slow push-in plus
- * clean, permanent punch-in cuts. No decaying pulses or zoom-outs: every AI
- * cut holds its framing until the next cut, so the edit reads as a new shot.
+ * clean, permanent punch-in cuts. Returns to the medium shot (zoom 1) on
+ * active-speaker switches so every new speaker starts on a fresh framing,
+ * like the reference TikTok edits. No decaying pulses.
  */
 function buildSmartZoomExpr(
   opts: {
@@ -84,29 +90,53 @@ function buildSmartZoomExpr(
     fps: number;
     slowZoom: boolean;
     cuts?: MontageCut[];
+    resets?: number[];
   },
 ): string | null {
   const frames = Math.max(1, Math.round(opts.duration * opts.fps));
   const baseAmount = opts.slowZoom ? 0.03 : 0;
-  const cuts = (opts.cuts ?? []).filter((cut) => cut.at > 0.05 && cut.at < opts.duration - 0.05);
-  if (baseAmount <= 0 && !cuts.length) return null;
+  const events: { at: number; zoom: number }[] = [];
+  for (const cut of opts.cuts ?? []) {
+    if (cut.at > 0.05 && cut.at < opts.duration - 0.05) {
+      events.push({ at: cut.at, zoom: clampZoom(cut.zoom) });
+    }
+  }
+  for (const reset of opts.resets ?? []) {
+    if (reset > 0.05 && reset < opts.duration - 0.05) {
+      events.push({ at: reset, zoom: 1 });
+    }
+  }
+  events.sort((a, b) => a.at - b.at);
+  // A speaker switch and a punch-in landing together: start the new speaker
+  // on the medium framing rather than keeping the previous close-up zoom.
+  const merged: { at: number; zoom: number }[] = [];
+  for (const event of events) {
+    const prev = merged[merged.length - 1];
+    if (prev && event.at - prev.at < 0.15) {
+      if (event.zoom <= 1.001) merged[merged.length - 1] = event;
+      continue;
+    }
+    merged.push(event);
+  }
+  if (baseAmount <= 0 && !merged.length) return null;
 
   const fps = Number(opts.fps.toFixed(3));
   let expression = `1+${baseAmount}*on/${frames}`;
-  // AI plan cuts: hard punch-ins that stay until the next cut. Targets are
-  // locked to 1.05 – 1.22 and already sorted in increasing order.
-  if (cuts.length) {
-    let previous = 1;
-    for (const cut of cuts) {
-      const target = Math.min(1.22, Math.max(1.05, cut.zoom));
-      const delta = target - previous;
-      previous = Math.max(previous, target);
-      if (Math.abs(delta) > 0.005) {
-        expression += `+(${delta.toFixed(3)})*gte(on/${fps},${cut.at.toFixed(2)})`;
-      }
+  let previous = 1;
+  for (const event of merged) {
+    const delta = event.zoom - previous;
+    previous = event.zoom;
+    if (Math.abs(delta) > 0.004) {
+      expression += `+(${delta.toFixed(3)})*gte(on/${fps},${event.at.toFixed(2)})`;
     }
   }
-  return `min(max(${expression},1),1.28)`;
+  return `min(max(${expression},1),${(MAX_PUNCH_ZOOM + 0.06).toFixed(2)})`;
+}
+
+function clampZoom(zoom: number): number {
+  const n = Number(zoom);
+  if (!Number.isFinite(n)) return 1.08;
+  return Math.min(MAX_PUNCH_ZOOM, Math.max(1.02, n));
 }
 
 export async function renderClip(opts: RenderClipOptions): Promise<RenderClipResult> {
@@ -189,7 +219,7 @@ export async function renderClip(opts: RenderClipOptions): Promise<RenderClipRes
       fs.mkdirSync(facesDir, { recursive: true });
       const stamp = Math.round(fs.statSync(sourcePath).mtimeMs);
       // v2: includes mouth-motion scores for active-speaker framing.
-      const faceFile = path.join(facesDir, `f2-${stamp}-${Math.round(start * 10)}-${Math.round(end * 10)}.json`);
+      const faceFile = path.join(facesDir, `f3-${stamp}-${Math.round(start * 10)}-${Math.round(end * 10)}.json`);
       opts.onStage?.('face', 0);
       const faceData = await detectFacesForClip({
         videoPath: sourcePath,
@@ -244,13 +274,14 @@ export async function renderClip(opts: RenderClipOptions): Promise<RenderClipRes
       fps: srcFps,
       slowZoom: params.effects.zoom,
       cuts: montageCuts,
+      resets: cropPath.switches,
     });
     if (zoomExpr) {
-      log('debug', 'render', `Smart montage: ${montageCuts.length} punch-in cuts, slowZoom=${params.effects.zoom}, intensity=${montageIntensity}, layout=${montage?.layout ?? 'single'}`);
+      log('debug', 'render', `Smart montage: ${montageCuts.length} punch-in cuts, ${cropPath.switches.length} speaker switches, slowZoom=${params.effects.zoom}, intensity=${montageIntensity}, layout=${montage?.layout ?? 'single'}`);
     }
   }
   const zoomFilter = zoomExpr
-    ? `zoompan=z='${zoomExpr}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=${outW}x${outH}:fps=${Number(srcFps.toFixed(3))}`
+    ? `zoompan=z='${zoomExpr}':x='iw/2-(iw/zoom/2)':y='(ih-ih/zoom)*${ZOOM_FOCUS_Y}':d=1:s=${outW}x${outH}:fps=${Number(srcFps.toFixed(3))}`
     : null;
 
   const tailFilters: string[] = [];

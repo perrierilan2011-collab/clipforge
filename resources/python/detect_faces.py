@@ -19,7 +19,7 @@ def main() -> int:
     parser.add_argument("--duration", type=float, required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--model", default="")
-    parser.add_argument("--sample", type=float, default=0.5)
+    parser.add_argument("--sample", type=float, default=0.35)
     args = parser.parse_args()
 
     try:
@@ -65,7 +65,7 @@ def main() -> int:
                 cascade = None
 
         cv2.setNumThreads(2)
-        sample = max(0.2, args.sample)
+        sample = max(0.15, args.sample)
         next_sample_ms = start_ms
         points = []
         frame_index = 0

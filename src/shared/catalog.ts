@@ -231,16 +231,16 @@ export const SUBTITLE_PRESETS: SubtitlePresetDef[] = [
       ...DEFAULT_SUBTITLE_STYLE,
       preset: 'tiktok',
       font: 'Montserrat ExtraBold',
-      fontSize: 68,
+      fontSize: 37,
       uppercase: true,
       color: '#FFFFFF',
-      highlightColor: '#FFE45C',
+      highlightColor: '#00FE20',
       outlineColor: '#000000',
-      outlineWidth: 7,
+      outlineWidth: 5,
       shadow: 0,
-      positionY: 78,
-      maxWords: 3,
-      animation: true,
+      positionY: 81,
+      maxWords: 5,
+      animation: false,
     },
   },
   {
@@ -662,12 +662,29 @@ export function layoutCaptionLines(
   });
   if (current.length) lines.push(current);
 
-  // Avoid a lonely last word when the previous line can donate one word.
+  // Avoid a lonely last word when the previous line can donate one word,
+  // but only when doing so actually balances the two lines. Moving a word
+  // blindly turns a balanced caption like "ÉTUDIANT QUI / INSCRIVAIT" into a
+  // lopsided "ÉTUDIANT / QUI INSCRIVAIT".
   if (lines.length >= 2) {
     const last = lines[lines.length - 1];
     const previous = lines[lines.length - 2];
     if (last.length === 1 && previous.length > 1) {
-      last.unshift(previous.pop() as number);
+      const textOf = (index: number): string => {
+        const text = words[index].text;
+        return uppercase ? text.toLocaleUpperCase() : text;
+      };
+      const lineChars = (line: number[]): number =>
+        line.reduce((sum, index, k) => sum + textOf(index).length + (k > 0 ? 1 : 0), 0);
+      const moved = previous[previous.length - 1];
+      const before = lineChars(previous);
+      const after = lineChars(last);
+      const movedLength = textOf(moved).length;
+      const balancedBefore = Math.abs(before - after);
+      const balancedAfter = Math.abs(before - movedLength - 1 - (after + movedLength + 1));
+      if (balancedAfter < balancedBefore) {
+        last.unshift(previous.pop() as number);
+      }
     }
   }
   return lines;
@@ -765,9 +782,25 @@ export function sanitizeFileName(name: string): string {
 }
 
 /** Approximate max characters per caption line at a given font size and frame width. */
-export function captionCharCapacity(frameWidth: number, fontPx: number): number {
+export function captionCharCapacity(
+  frameWidth: number,
+  fontPx: number,
+  lineFraction = 0.86,
+): number {
   // 0.64 average glyph width is conservative for bold/uppercase Montserrat.
-  return Math.max(6, Math.floor((frameWidth * 0.86) / (fontPx * 0.64)));
+  return Math.max(6, Math.floor((frameWidth * lineFraction) / (fontPx * 0.64)));
+}
+
+/** Max caption line width as a fraction of the frame width. */
+export function subtitleMaxLineFraction(style: Pick<SubtitleStyle, 'preset'>): number {
+  // TikTok-style captions stay inside a narrow central column so the speaker
+  // remains visible; other presets keep the wider default block.
+  return style.preset === 'tiktok' ? 0.66 : 0.86;
+}
+
+/** Line height multiplier for a subtitle style (tight for TikTok captions). */
+export function subtitleLineHeight(style: Pick<SubtitleStyle, 'preset'>): number {
+  return style.preset === 'tiktok' ? 0.9 : SUBTITLE_LINE_HEIGHT;
 }
 
 export interface CaptionCue {

@@ -6,7 +6,8 @@ import {
   fontUsesBoldFlag,
   layoutCaptionLines,
   rgbToAss,
-  SUBTITLE_LINE_HEIGHT,
+  subtitleLineHeight,
+  subtitleMaxLineFraction,
 } from '../../shared/catalog';
 import type { SubtitleStyle, WordTiming } from '../../shared/types';
 import { assFontSizeFactor, fontTextWidthEm } from '../font-metrics';
@@ -105,7 +106,7 @@ export function buildAss(opts: {
     .sort((a, b) => a.start - b.start);
 
   const fontPx = Math.max(8, Math.min(height * 0.22, style.fontSize * scale));
-  const capacity = captionCharCapacity(width, fontPx);
+  const capacity = captionCharCapacity(width, fontPx, subtitleMaxLineFraction(style));
   const cues = buildCaptionCues(captions, style.maxWords);
 
   const fontName = style.font.replace(/,/g, ' ');
@@ -136,7 +137,7 @@ export function buildAss(opts: {
   // vertically centred on the whole caption block.
   const topPct = Math.min(96, Math.max(4, style.positionY));
   const posY = (topPct / 100) * height;
-  const lineHeightPx = fontPx * SUBTITLE_LINE_HEIGHT;
+  const lineHeightPx = fontPx * subtitleLineHeight(style);
 
   const styleLine = [
     'Style: Default',

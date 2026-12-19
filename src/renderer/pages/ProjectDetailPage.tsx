@@ -1500,7 +1500,7 @@ function PassageDetailModal({
               </span>
               <span className="montage-fact">
                 <strong>{t('project.montageCuts', { n: summary.cuts })}</strong>
-                {summary.cuts === 0 ? t('project.montageCutsNone') : `${summary.cuts} × 1.04–1.45`}
+                {summary.cuts === 0 ? t('project.montageCutsNone') : `${summary.cuts} × 1.05–1.45`}
               </span>
               <span className="montage-fact">
                 <strong>{t('project.montageTransition')}</strong>

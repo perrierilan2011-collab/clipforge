@@ -7,7 +7,8 @@ import {
   hexToRgba,
   layoutCaptionLines,
   SUBTITLE_FONTS,
-  SUBTITLE_LINE_HEIGHT,
+  subtitleLineHeight,
+  subtitleMaxLineFraction,
   type SubtitlePresetView,
 } from '../../shared/catalog';
 import type { AspectRatio, SubtitleStyle, WordTiming } from '../../shared/types';
@@ -80,7 +81,7 @@ export function SubtitleOverlay({
   const { width, height } = size;
   const scale = height / 1080;
   const fontPx = Math.max(8, style.fontSize * scale);
-  const capacity = captionCharCapacity(width, fontPx);
+  const capacity = captionCharCapacity(width, fontPx, subtitleMaxLineFraction(style));
   const outlinePx = style.background ? 0 : Math.max(0, style.outlineWidth * scale);
   const shadowPx = style.background ? 0 : Math.max(0, style.shadow * scale);
   const fontWeight = fontUsesBoldFlag(style.font, style.bold) ? 700 : 400;
@@ -107,7 +108,7 @@ export function SubtitleOverlay({
       fontFamily: family,
       fontWeight,
       fontSize: `${fontPx}px`,
-      lineHeight: SUBTITLE_LINE_HEIGHT,
+      lineHeight: subtitleLineHeight(style),
       letterSpacing: `${style.letterSpacing * scale}px`,
       color: style.color,
       textTransform: style.uppercase ? 'uppercase' : 'none',
